@@ -11,6 +11,7 @@ const COL = { G: '#29a04d', O: '#ef7d22', B: '#2b2b2b', W: '#ede8de' };
 const TXT = { G: '#fff', O: '#fff', B: '#fff', W: '#211f1f' };
 const ORG = { R: '#e0453a', Y: '#f2c11b', G: '#6cc04a', B: '#1ea8e0', W: '#f6f6f4', P: '#8e4fa3' };
 const FORME = ['arch', 'burrower', 'armored', 'swimmer', 'flyer'];
+const AI_FORMA = { arch: 'Agli Archetipi', burrower: 'Agli Scavatori', armored: 'Ai Corazzati', swimmer: 'Ai Nuotatori', flyer: 'Ai Volatori' };
 const FORMA_PL = { arch: 'Archetipi', burrower: 'Scavatori', armored: 'Corazzati', swimmer: 'Nuotatori', flyer: 'Volatori' };
 const ESITO = { libero: 'posto libero', vince: 'vinci la contesa', perde: 'perdi la contesa' };
 
@@ -144,7 +145,7 @@ function turno(s, g) {
       for (const ch of Object.keys(perCarta)) {
         const [x0] = perCarta[ch][0];
         const d = el('div', { classe: 'carta' }, [el('img', { src: imgCarta(x0.c), tocca: () => { grande = [imgCarta(x0.c), imgCarta(x0.c, true)]; disegna(); } }), el('div', { classe: 'costo', testo: 'costo ' + [0, 2, 4, 6, 8][x0.i] })]);
-        for (const [x, k] of perCarta[ch]) d.appendChild(el('button', { classe: 'lime', testo: `${FORMA_PL[x.f]} (${x.costo})`, tocca: () => manda(k) }));
+        for (const [x, k] of perCarta[ch]) d.appendChild(el('button', { classe: 'lime', testo: AI_FORMA[x.f] + (x.costo !== [0, 2, 4, 6, 8][x.i] ? ` (costo ${x.costo})` : ''), tocca: () => manda(k) }));
         cc.appendChild(d);
       }
       box.appendChild(cc);
@@ -154,7 +155,7 @@ function turno(s, g) {
       box.appendChild(el('h2', { testo: 'Promuovi' }));
       for (const [x, k] of prom) {
         const od = MUT[x.c][x.o];
-        box.appendChild(el('button', { classe: x.spec ? 'lime' : 'ocra', testo: (x.spec ? `Nuova specie di ${FORMA_PL[x.spec]}: ` : `${FORMA_PL[x.f]}: `) + `«${MUT[x.c].n}» → «${od.n}»`, tocca: () => manda(k) }));
+        box.appendChild(el('button', { classe: x.spec ? 'lime' : 'ocra', testo: (x.spec ? `Nuova specie di ${FORMA_PL[x.spec]}: ` : `Promuovi (${FORMA_PL[x.f]}): `) + `«${MUT[x.c].n}» → «${od.n}»`, tocca: () => manda(k) }));
       }
     }
     box.appendChild(el('h2', { testo: 'Altre azioni' }));
