@@ -18,6 +18,7 @@ var aiuto_k := -1
 var W := 1920.0
 var H := 1080.0
 var _ri: Rect2                   # zona della mappa
+var _due_file := false
 var _pannello: Control
 var _fondo: TextureRect
 var _ultima_riga := ""
@@ -47,8 +48,8 @@ func aggiorna(mm: Motore) -> void:
 	W = size.x
 	H = size.y
 	UI.svuota(_pannello)
-	var L := clampf(W * 0.235, 340, 470)
-	var Rw := clampf(W * 0.225, 330, 460)
+	var L := clampf(W * 0.235, 300, 470)
+	var Rw := clampf(W * 0.225, 290, 460)
 	var top := 66.0
 	var cx := L + 10
 	var cw := W - L - Rw - 20
@@ -56,6 +57,16 @@ func aggiorna(mm: Motore) -> void:
 	var cardw := minf((cw - 120) / 10.0 - 6, 150)
 	var cardh := cardw * 1.527
 	var disph := cardh + 58
+	_due_file = cardw < 90
+	if _due_file:
+		# schermo stretto (iPad): due file da cinque, con il nome della fila a sinistra
+		cardw = minf((cw - 130) / 5.0 - 6, 150)
+		cardh = cardw * 1.527
+		var maxh := H * 0.36
+		if 2 * (cardh + 22) + 16 > maxh:
+			cardh = (maxh - 16) / 2.0 - 22
+			cardw = cardh / 1.527
+		disph = 2 * (cardh + 22) + 16
 	_ri = Rect2(cx, top + 4, cw, H - top - disph - 12)
 	mappa.position = _ri.position
 	mappa.size = _ri.size
@@ -281,11 +292,18 @@ func _esposizione(r: Rect2, cw: float, ch: float) -> void:
 	var x := r.position.x + 10
 	var opz := _opzioni_muta()
 	for riga in ["ry", "bg"]:
+		var y0 := r.position.y + 26
+		var x0 := x
 		var et := UI.testo("METABOLISMO" if riga == "ry" else "DARWIN", 17, UI.OCRA if riga == "ry" else UI.BLU, UI.font_cond_b, false)
-		UI.metti(_pannello, et, Rect2(x, r.position.y + 4, cw * 5, 22))
+		if _due_file:
+			y0 = r.position.y + 8 + (0.0 if riga == "ry" else ch + 22)
+			x0 = r.position.x + 120
+			UI.metti(_pannello, et, Rect2(r.position.x + 10, y0 + ch / 2 - 11, 108, 22))
+		else:
+			UI.metti(_pannello, et, Rect2(x, r.position.y + 4, cw * 5, 22))
 		for i in 5:
 			var id := int(s.esp[riga][i])
-			var cr := Rect2(x + i * (cw + 6), r.position.y + 26, cw, ch)
+			var cr := Rect2(x0 + i * (cw + 6), y0, cw, ch)
 			var costo := UI.testo("costo %d" % Motore.COSTI_ESPOSTE[i], 16, UI.CARTA2, UI.font_cond, false)
 			costo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			UI.metti(_pannello, costo, Rect2(cr.position.x, cr.end.y + 2, cw, 22))
@@ -669,11 +687,27 @@ func _colonna_specie(f: Control, g: int, ff: String, r: Rect2, promo: Dictionary
 		var aw := minf(r.size.x - 20, 300)
 		gh = aw * 0.6
 		UI.metti(f, UI.quadro(UI.img("arch_%s.webp" % col), Vector2(aw, gh)), Rect2(r.position.x + 10, y, aw, gh))
-		UI.metti(f, UI.testo("Genotipo: archetipo", 18, Color.WHITE, UI.font_cond_b, false), Rect2(r.position.x + 18, y + gh - 28, aw - 16, 24))
+		if r.size.x - aw - 30 >= 140:
+			UI.metti(f, UI.testo("Genotipo: archetipo", 18, UI.INCHIOSTRO, UI.font_cond_b, false), Rect2(r.position.x + aw + 20, y + 4, r.size.x - aw - 30, 24))
+		else:
+			UI.metti(f, UI.testo("Genotipo: archetipo", 18, UI.INCHIOSTRO, UI.font_cond_b, false), Rect2(r.position.x + 10, y + gh + 2, aw, 24))
+			gh += 26
 	else:
 		var od: Dictionary = Motore.MUT[int(sp.gen.c)][sp.gen.o]
-		UI.metti(f, UI.testo("Genotipo: %s (taglia massima %d)" % [od.n, int(od.max)], 19, UI.INCHIOSTRO, UI.font_gras), Rect2(r.position.x + 10, y, r.size.x - 20, 50))
-		gh = 50
+		var gw := 110.0
+		gh = gw * 1.527
+		var q := UI.quadro(UI.carta(int(sp.gen.c), true), Vector2(gw, gh))
+		if sp.gen.o == "B":
+			q.pivot_offset = Vector2(gw, gh) / 2
+			q.rotation = PI
+		UI.metti(f, q, Rect2(r.position.x + 10, y, gw, gh))
+		var idg := int(sp.gen.c)
+		var bg := Button.new()
+		bg.flat = true
+		bg.focus_mode = FOCUS_NONE
+		bg.pressed.connect(func(): lente_mutazione(idg))
+		UI.metti(f, bg, Rect2(r.position.x + 10, y, gw, gh))
+		UI.metti(f, UI.testo("Genotipo:\n%s" % od.n, 19, UI.INCHIOSTRO, UI.font_gras), Rect2(r.position.x + gw + 20, y + 4, r.size.x - gw - 30, 60))
 	y += gh + 6
 	# organi basali
 	var bas := Disegno.new(func(c: Control):
