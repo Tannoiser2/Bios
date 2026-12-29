@@ -902,7 +902,7 @@ func opzioni_azioni(g: int) -> Array:
 		var nn := non_nati(g, f)
 		if nn > 0:
 			var q := mini(nn, 1 + organi(sp, "B"))
-			o.append({"k": "popola", "f": f, "n": q, "t": "Popola: %d nuov%s %s" % [q, "o" if q == 1 else "i", NOME_FORMA_PL[f]]})
+			o.append({"k": "popola", "f": f, "n": q, "t": "Popola: %d nuov%s %s" % [q, "o" if q == 1 else "i", NOME_FORMA[f] if q == 1 else NOME_FORMA_PL[f]]})
 	var bas := false
 	for f in p.specie:
 		if not p.specie[f].bas.is_empty():

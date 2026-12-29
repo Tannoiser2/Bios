@@ -167,7 +167,7 @@ func _disegna_gruppo(lista: Array, c: Vector2, s: Dictionary) -> void:
 		var p := c + Vector2(x0 + passo * k, 0)
 		if n > 2:
 			p = c + Vector2(x0 * 0.7 + passo * 0.7 * k, 0)
-		UI.disegna_creeple(self, p, alt * (0.8 if cr.p else 1.0), cr.f, col, cr.p)
+		UI.disegna_creeple(self, p, alt * (0.8 if cr.p else 1.0), cr.f, col, cr.p, _xf_vera())
 
 func _esa(c: Vector2, r: float) -> PackedVector2Array:
 	var p := PackedVector2Array()
@@ -240,8 +240,8 @@ func _gui_input(ev: InputEvent) -> void:
 			return
 		if _ruota:
 			var c := size / 2
-			var a1 := (ev.position - ev.relative - c).angle()
-			var a2 := (ev.position - c).angle()
+			var a1: float = (ev.position - ev.relative - c).angle()
+			var a2: float = (ev.position - c).angle()
 			ang += a2 - a1
 			_auto = false
 			queue_redraw()

@@ -1,0 +1,666 @@
+extends Control
+## Menu, preparazione, partita (sullo schermo, sulla TV con i telefoni, tutorial), IA, rete e salvataggi.
+
+const NOMI_IA := {"G": "Gaia", "O": "Ostrea", "B": "Blatta", "W": "Wallace"}
+const VERSIONE_SALVA := 1
+
+var rete: Rete
+var tav: Tavolo
+var strato: Control
+var m: Motore
+var modo := ""                  # locale, tv, tutorial
+var schermata := "splash"
+var scelte := {"n": 2, "posti": [], "audio": true, "nome": "Giocatore", "casuali": true}
+var posti_tv := []              # TV: {g, uid, nome}
+var url_stanza := ""
+var codice_partita := ""
+var salvata := ""
+var registro := []              # tutte le decisioni della partita (LOG per l'IA)
+var guida: Guida
+var _attesa_ia := 0.0
+var _v := 0                     # versione dello stato (per i telefoni)
+var _pubblica := false
+var _replay := -1.0
+var errore := ""
+
+func _ready() -> void:
+	randomize()
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	theme = UI.tema()
+	Motore.carica()
+	tav = Tavolo.new()
+	add_child(tav)
+	tav.visible = false
+	tav.scelta.connect(_scelta_locale)
+	tav.menu.connect(_menu_partita)
+	tav.regole.connect(func(): _regole())
+	tav.consiglio.connect(_consiglio)
+	strato = Control.new()
+	strato.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	strato.mouse_filter = MOUSE_FILTER_IGNORE
+	strato.z_index = 100
+	add_child(strato)
+	rete = Rete.new()
+	add_child(rete)
+	rete.evento.connect(_evento)
+	var t := rete.carica("bios_scelte")
+	var j = JSON.parse_string(t) if t != "" else null
+	if j is Dictionary:
+		scelte.merge(Motore.intero(j), true)
+	salvata = rete.carica("bios_partita")
+	codice_partita = rete.carica("bios_codice")
+	if codice_partita == "":
+		codice_partita = _nuovo_codice()
+		rete.salva("bios_codice", codice_partita)
+	resized.connect(_ridisegna)
+	_splash()
+
+func _dim() -> Vector2:
+	return get_viewport_rect().size
+
+func _nuovo_codice() -> String:
+	var L := "ABCDEFGHJKLMNPQRSTUVWXYZ"
+	var c := ""
+	for i in 6:
+		c += L[randi() % L.length()]
+	return c
+
+func _ridisegna() -> void:
+	match schermata:
+		"splash": _splash()
+		"menu": _menu()
+		"prepara": _prepara()
+		"stanza": _stanza()
+		"fine": _fine()
+		"gioco":
+			if m:
+				tav.aggiorna(m)
+
+func _pagina(sfondo := "sfondo_menu.webp") -> Control:
+	UI.svuota(strato)
+	tav.visible = false
+	var c := Control.new()
+	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	strato.add_child(c)
+	var s := UI.quadro(UI.img(sfondo), _dim(), true)
+	s.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	c.add_child(s)
+	return c
+
+# ---------------------------------------------------------------- splash
+func _splash() -> void:
+	schermata = "splash"
+	var c := _pagina()
+	var W := _dim().x
+	var H := _dim().y
+	var cw := minf(W * 0.9, H * 1.9)
+	var ch := cw * 418.0 / 1480.0
+	var cop := UI.quadro(UI.img("copertina.webp"), Vector2(cw, ch))
+	UI.metti(c, cop, Rect2((W - cw) / 2, H * 0.38, cw, ch))
+	var lw := minf(W * 0.78, 1300)
+	var lh := lw * 123.0 / 1340.0
+	UI.metti(c, UI.quadro(UI.img("logo.webp"), Vector2(lw, lh)), Rect2((W - lw) / 2, H * 0.08, lw, lh))
+	var se := UI.testo("SECONDA EDIZIONE", 30, UI.CARTA2, UI.font_cond_b, false)
+	se.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UI.metti(c, se, Rect2(0, H * 0.08 - 40, W, 40))
+	var mt := UI.titolo("MUTA, CREA SPECIE, POPOLA", 44, UI.LIME)
+	mt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UI.metti(c, mt, Rect2(0, H * 0.08 + lh + 16, W, 56))
+	var au := UI.testo("di Phil Eklund, Jon Manker e Andrew Doull · Sierra Madre Games", 24, UI.CARTA2, UI.font_cond, false)
+	au.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UI.metti(c, au, Rect2(0, H * 0.38 + ch + 14, W, 34))
+	var tp := UI.testo("Tocca per cominciare", 30, UI.OCRA, UI.font_cond_b, false)
+	tp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UI.metti(c, tp, Rect2(0, H - 70, W, 40))
+	var tw := tp.create_tween().set_loops()
+	tw.tween_property(tp, "modulate:a", 0.35, 0.9)
+	tw.tween_property(tp, "modulate:a", 1.0, 0.9)
+	var bt := Button.new()
+	bt.flat = true
+	bt.focus_mode = FOCUS_NONE
+	bt.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	bt.pressed.connect(func(): tw.kill(); _menu())
+	c.add_child(bt)
+	var q := rete.parametri()
+	if q.has("riprendi"):
+		_carica_codice(str(q.riprendi))
+
+# ---------------------------------------------------------------- menu
+func _menu() -> void:
+	schermata = "menu"
+	m = null
+	modo = ""
+	var c := _pagina()
+	var W := _dim().x
+	var H := _dim().y
+	var lw := minf(W * 0.5, 820)
+	var lh := lw * 123.0 / 1340.0
+	UI.metti(c, UI.quadro(UI.img("logo.webp"), Vector2(lw, lh)), Rect2(W * 0.05, H * 0.07, lw, lh))
+	var mt := UI.titolo("MUTA, CREA SPECIE, POPOLA", 30, UI.LIME)
+	UI.metti(c, mt, Rect2(W * 0.05, H * 0.07 + lh + 10, lw, 40))
+	var intro := UI.testo("Dall'invasione delle terre emerse, 450 milioni di anni fa, fino alla fine del Mesozoico. Guida il tuo phylum (piante e funghi, molluschi, artropodi o vertebrati) attraverso mutazioni, nuove specie ed emozioni, e popola il supercontinente prima degli altri.", 25, UI.CARTA)
+	UI.metti(c, intro, Rect2(W * 0.05, H * 0.07 + lh + 64, lw, 200))
+	var cw := minf(W * 0.45, 760)
+	var ch := cw * 418.0 / 1480.0
+	UI.metti(c, UI.quadro(UI.img("copertina.webp"), Vector2(cw, ch)), Rect2(W * 0.05, H - ch - H * 0.06, cw, ch))
+	var x := W * 0.58
+	var w := W - x - W * 0.05
+	var B := []
+	if salvata != "":
+		B.append(["Riprendi la partita", "Continua da dove eri rimasto", func(): _riprendi(salvata)])
+	B.append(["Nuova partita", "Su questo schermo: contro l'IA o passandovi il dispositivo", func(): modo = "locale"; _prepara()])
+	B.append(["Sulla TV con i telefoni", "Lo schermo fa da tavolo, ognuno gioca dal suo telefono con il QR code", func(): modo = "tv"; _prepara()])
+	B.append(["Tutorial guidato", "Una partita a turni guidati per imparare passo passo", func(): _tutorial()])
+	B.append(["Regolamento illustrato", "Tutte le regole del gioco Dente e Artiglio", func(): _regole()])
+	B.append(["Riprendi con un codice", "Partita salvata online: il tuo codice è %s" % codice_partita, func(): _chiedi_codice()])
+	var bh := minf((H * 0.82) / B.size() - 12, 104)
+	var y := H * 0.08
+	for b in B:
+		var bt := UI.bottone("", b[2], 30)
+		UI.metti(c, bt, Rect2(x, y, w, bh))
+		var t1 := UI.titolo(b[0].to_upper(), int(clampf(bh * 0.30, 20, 30)))
+		UI.metti(bt, t1, Rect2(24, bh * 0.14, w - 48, bh * 0.42))
+		var t2 := UI.testo(b[1], int(clampf(bh * 0.22, 16, 22)), UI.GRIGIO)
+		UI.metti(bt, t2, Rect2(24, bh * 0.54, w - 48, bh * 0.44))
+		y += bh + 12
+	if errore != "":
+		var e := UI.testo(errore, 22, UI.ROSSO)
+		UI.metti(c, e, Rect2(x, H - 44, w, 34))
+
+# ---------------------------------------------------------------- preparazione
+func _prepara() -> void:
+	schermata = "prepara"
+	var c := _pagina()
+	var W := _dim().x
+	var H := _dim().y
+	if scelte.posti.is_empty() or scelte.posti.size() != 4:
+		scelte.posti = [{"col": "W", "tipo": "umano"}, {"col": "B", "tipo": "ia2"}, {"col": "O", "tipo": "ia2"}, {"col": "G", "tipo": "ia2"}]
+	var p := UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true)
+	var pw := minf(W - 60, 1500)
+	var ph := minf(H - 60, 900)
+	var px := (W - pw) / 2
+	var py := (H - ph) / 2
+	UI.metti(c, p, Rect2(px, py, pw, ph))
+	var tit := "Nuova partita su questo schermo" if modo == "locale" else "Partita sulla TV con i telefoni"
+	UI.metti(c, UI.titolo(tit.to_upper(), 34), Rect2(px + 30, py + 24, pw - 60, 44))
+	var sp := "Gioco Dente e Artiglio: 2 ere, 11 turni. Da 2 a 4 phylum; i posti senza persona li gioca l'IA."
+	if modo == "tv":
+		sp = "I posti «Telefono» si occupano inquadrando il QR code nella schermata successiva. Gli altri li gioca l'IA."
+	UI.metti(c, UI.testo(sp, 22, UI.GRIGIO), Rect2(px + 30, py + 72, pw - 60, 34))
+	# numero di giocatori
+	var y := py + 120
+	UI.metti(c, UI.testo("Giocatori:", 26, UI.INCHIOSTRO, UI.font_gras, false), Rect2(px + 30, y + 10, 150, 40))
+	for n in [2, 3, 4]:
+		var nn: int = n
+		var bt := UI.bottone("%d" % n, func(): scelte.n = nn; _prepara(), 28, UI.OCRA if int(scelte.n) == n else UI.CARTA2)
+		UI.metti(c, bt, Rect2(px + 190 + (n - 2) * 90, y, 76, 56))
+	y += 76
+	var colw := (pw - 60) / 4.0
+	for i in 4:
+		var x := px + 30 + i * colw
+		var att: bool = i < int(scelte.n)
+		var pp: Dictionary = scelte.posti[i]
+		var box := UI.pannello(UI.GIOCATORE[pp.col] if att else Color(0.8, 0.78, 0.74), Color(0, 0, 0, 0.3), 2, 14, false)
+		UI.metti(c, box, Rect2(x, y, colw - 16, ph - (y - py) - 110))
+		if not att:
+			continue
+		var tc: Color = UI.TESTO_SU[pp.col]
+		UI.metti(c, UI.titolo(Motore.PHYLUM[pp.col].to_upper(), 22, tc), Rect2(x + 14, y + 14, colw - 44, 30))
+		UI.metti(c, UI.testo(Motore.SOTTO[pp.col] + ". Numero scheletrico %d." % Motore.SCHELETRO[pp.col], 19, tc), Rect2(x + 14, y + 48, colw - 44, 54))
+		var ar := UI.quadro(UI.img("arch_%s.webp" % pp.col), Vector2(colw - 44, (colw - 44) * 0.5), true)
+		UI.metti(c, ar, Rect2(x + 14, y + 108, colw - 44, (colw - 44) * 0.5))
+		var yy := y + 118 + (colw - 44) * 0.5
+		var tipi := [["umano", "Persona" if modo == "locale" else "Telefono"], ["ia1", "IA facile"], ["ia2", "IA normale"], ["ia3", "IA esperta"]]
+		for tp in tipi:
+			var ii: int = i
+			var tt: String = tp[0]
+			var bt := UI.bottone(tp[1], func(): scelte.posti[ii].tipo = tt; _prepara(), 21, UI.OCRA if pp.tipo == tp[0] else UI.CARTA)
+			UI.metti(c, bt, Rect2(x + 14, yy, colw - 44, 44))
+			yy += 50
+		var cambia := UI.bottone("Cambia phylum", func(): _cambia_colore(i), 19, UI.CARTA2)
+		UI.metti(c, cambia, Rect2(x + 14, yy + 6, colw - 44, 42))
+	var by := py + ph - 86
+	UI.metti(c, UI.bottone("Indietro", _menu, 26), Rect2(px + 30, by, 220, 60))
+	UI.metti(c, UI.bottone("Inizia" if modo == "locale" else "Apri la stanza", _avvia_preparata, 28, UI.LIME), Rect2(px + pw - 330, by, 300, 60))
+
+func _cambia_colore(i: int) -> void:
+	var usati := []
+	for k in int(scelte.n):
+		if k != i:
+			usati.append(scelte.posti[k].col)
+	var cols := Motore.COLORI
+	var j := cols.find(scelte.posti[i].col)
+	for d in range(1, 5):
+		var c2: String = cols[(j + d) % 4]
+		if not usati.has(c2):
+			# scambia con il posto spento che lo aveva
+			for k in range(int(scelte.n), 4):
+				if scelte.posti[k].col == c2:
+					scelte.posti[k].col = scelte.posti[i].col
+			scelte.posti[i].col = c2
+			break
+	_prepara()
+
+func _salva_scelte() -> void:
+	rete.salva("bios_scelte", JSON.stringify(scelte))
+
+func _avvia_preparata() -> void:
+	_salva_scelte()
+	if modo == "tv":
+		posti_tv = []
+		for i in int(scelte.n):
+			if scelte.posti[i].tipo == "umano":
+				posti_tv.append({"g": i, "uid": "", "nome": ""})
+		rete.avvia()
+		_stanza()
+		return
+	_nuova_partita()
+
+func _cfg() -> Dictionary:
+	var gg := []
+	for i in int(scelte.n):
+		var pp: Dictionary = scelte.posti[i]
+		var ia: bool = pp.tipo != "umano"
+		var nome: String = NOMI_IA[pp.col] if ia else Motore.NOME_COLORE[pp.col]
+		if modo == "tv" and not ia:
+			for pt in posti_tv:
+				if int(pt.g) == i and pt.nome != "":
+					nome = pt.nome
+		gg.append({"col": pp.col, "nome": nome, "ia": ia, "liv": int(pp.tipo.right(1)) if ia else 2})
+	return {"giocatori": gg, "seme": randi()}
+
+func _nuova_partita() -> void:
+	m = Motore.new()
+	m.nuova(_cfg())
+	registro = []
+	codice_partita = _nuovo_codice()
+	rete.salva("bios_codice", codice_partita)
+	guida = null
+	_entra_gioco()
+
+func _entra_gioco() -> void:
+	schermata = "gioco"
+	UI.svuota(strato)
+	tav.visible = true
+	tav.locali = []
+	for g in m.s.giocatori.size():
+		if m.s.giocatori[g].ia:
+			continue
+		if modo == "tv":
+			continue
+		tav.locali.append(g)
+	tav.aggiorna(m)
+	_dopo_scelta()
+
+# ---------------------------------------------------------------- stanza TV
+func _stanza() -> void:
+	schermata = "stanza"
+	var c := _pagina()
+	var W := _dim().x
+	var H := _dim().y
+	var p := UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true)
+	var pw := minf(W - 60, 1400)
+	var ph := minf(H - 60, 860)
+	var px := (W - pw) / 2
+	var py := (H - ph) / 2
+	UI.metti(c, p, Rect2(px, py, pw, ph))
+	UI.metti(c, UI.titolo("INQUADRA IL CODICE CON IL TELEFONO", 32), Rect2(px + 30, py + 24, pw - 60, 44))
+	var qs := minf(ph - 220, pw * 0.42)
+	var qr := QR.new()
+	qr.dati = rete.qr(url_stanza) if url_stanza != "" else ""
+	UI.metti(c, qr, Rect2(px + 30, py + 90, qs, qs))
+	var tx := "Stanza %s\n%s" % [rete.codice if rete.codice != "" else "...", url_stanza if url_stanza != "" else "Apertura della stanza su Firebase..."]
+	if not rete.web:
+		tx = "La stanza online si apre solo nella versione web del gioco."
+	UI.metti(c, UI.testo(tx, 22, UI.GRIGIO), Rect2(px + 30, py + 100 + qs, qs, 90))
+	var x := px + 60 + qs
+	var y := py + 100
+	UI.metti(c, UI.testo("Posti dei telefoni:", 26, UI.INCHIOSTRO, UI.font_gras), Rect2(x, y, pw - qs - 90, 36))
+	y += 46
+	var pronti := true
+	for pt in posti_tv:
+		var col: String = scelte.posti[int(pt.g)].col
+		var b := UI.pannello(UI.GIOCATORE[col], Color(0, 0, 0, 0.3), 2, 12, false)
+		UI.metti(c, b, Rect2(x, y, pw - qs - 90, 60))
+		var nm: String = pt.nome if pt.uid != "" else "in attesa di un telefono..."
+		if pt.uid == "":
+			pronti = false
+		UI.metti(c, UI.testo("%s: %s" % [Motore.PHYLUM[col], nm], 24, UI.TESTO_SU[col], UI.font_cond_b, false), Rect2(x + 16, y + 14, pw - qs - 120, 34))
+		y += 70
+	var ia := 0
+	for i in int(scelte.n):
+		if scelte.posti[i].tipo != "umano":
+			ia += 1
+	UI.metti(c, UI.testo("Posti dell'IA: %d" % ia, 22, UI.GRIGIO), Rect2(x, y + 10, pw - qs - 90, 34))
+	UI.metti(c, UI.bottone("Annulla", func(): rete.chiudi(); _prepara(), 24), Rect2(px + pw - 560, py + ph - 86, 220, 60))
+	var go := UI.bottone("Si comincia", func(): _avvia_tv(), 26, UI.LIME if pronti else UI.CARTA2)
+	go.disabled = not pronti and rete.web
+	UI.metti(c, go, Rect2(px + pw - 320, py + ph - 86, 290, 60))
+
+func _avvia_tv() -> void:
+	m = Motore.new()
+	m.nuova(_cfg())
+	registro = []
+	codice_partita = rete.codice if rete.codice != "" else _nuovo_codice()
+	rete.salva("bios_codice", codice_partita)
+	_entra_gioco()
+
+func _evento(e: Dictionary) -> void:
+	match e.e:
+		"stanza":
+			url_stanza = e.url
+			if schermata == "stanza":
+				_stanza()
+		"entra":
+			if schermata == "stanza":
+				var gia := false
+				for pt in posti_tv:
+					if pt.uid == e.uid:
+						pt.nome = e.nome
+						gia = true
+				if not gia:
+					for pt in posti_tv:
+						if pt.uid == "":
+							pt.uid = e.uid
+							pt.nome = e.nome
+							break
+				_stanza()
+			_pubblica = true
+		"esce":
+			pass
+		"azione":
+			_azione_remota(e)
+		"campionato":
+			if str(e.get("dati", "")) != "":
+				_riprendi(str(e.dati))
+			else:
+				errore = "Nessuna partita salvata con il codice %s." % e.get("codice", "")
+				_menu()
+		"errore":
+			errore = str(e.get("msg", ""))
+			if schermata == "menu":
+				_menu()
+
+func _seggio(uid: String) -> int:
+	for pt in posti_tv:
+		if pt.uid == uid:
+			return int(pt.g)
+	return -1
+
+func _azione_remota(e: Dictionary) -> void:
+	if m == null or schermata != "gioco":
+		return
+	var g := _seggio(str(e.uid))
+	var p = JSON.parse_string(str(e.p)) if e.p is String else e.p
+	if g < 0 or not (p is Dictionary):
+		return
+	if int(p.get("v", -1)) != _v:
+		return
+	if e.k == "scelta":
+		_applica(g, int(p.k))
+
+# ---------------------------------------------------------------- ciclo di gioco
+func _scelta_locale(k: int) -> void:
+	if m == null:
+		return
+	var g := m.chi_sceglie()
+	if guida and not guida.permetti(m, k):
+		guida.mostra_avviso(tav)
+		return
+	_applica(g, k)
+
+func _applica(g: int, k: int) -> void:
+	var r: Dictionary = m.s.rich
+	if r.is_empty() or int(r.g) != g:
+		return
+	var o: Dictionary = r.opz[k]
+	registro.append({"turno": int(m.s.turno), "era": int(m.s.era), "g": g, "col": m.s.giocatori[g].col, "tipo": r.tipo, "scelta": o.duplicate(), "opzioni": r.opz.size()})
+	if not m.scegli(g, k):
+		return
+	tav.aiuto_k = -1
+	_dopo_scelta()
+
+func _dopo_scelta() -> void:
+	_v += 1
+	tav.chiudi()
+	tav.aggiorna(m)
+	_pubblica = true
+	_salva()
+	if guida:
+		guida.passo(m, tav)
+	if m.s.fine:
+		await get_tree().create_timer(1.2).timeout
+		_fine()
+
+func _process(d: float) -> void:
+	if _pubblica and rete.web and modo == "tv":
+		_pubblica = false
+		_manda_stato()
+	if m == null or schermata != "gioco" or m.s.fine:
+		return
+	var g := m.chi_sceglie()
+	if g < 0:
+		return
+	if m.s.giocatori[g].ia:
+		_attesa_ia += d
+		var t := 0.55 if m.s.rich.tipo == "azione" else 0.35
+		if _attesa_ia >= t:
+			_attesa_ia = 0.0
+			var k := IA.scegli(m, int(m.s.giocatori[g].liv))
+			_applica(g, k)
+
+func _manda_stato() -> void:
+	if m == null:
+		rete.stato({"v": _v, "attesa": true, "posti": posti_tv})
+		return
+	var s: Dictionary = m.s.duplicate(false)
+	s.diario = m.s.diario.slice(-12)
+	s.storia = []
+	var punti := []
+	for g in m.s.giocatori.size():
+		punti.append(m.punti(g))
+	rete.stato({"v": _v, "s": s, "posti": posti_tv, "punti": punti})
+
+func _salva() -> void:
+	if m == null or modo == "tutorial":
+		return
+	var d := {"versione": VERSIONE_SALVA, "modo": modo, "s": m.salva_stato(), "posti_tv": posti_tv, "registro": registro, "codice": codice_partita}
+	var j := JSON.stringify(d)
+	rete.salva("bios_partita", j)
+	salvata = j
+	if rete.web:
+		rete.salva_campionato(codice_partita, j)
+		if modo == "tv":
+			rete.salva_stanza(j)
+
+func _riprendi(j: String) -> void:
+	var d = JSON.parse_string(j)
+	if not (d is Dictionary) or not d.has("s"):
+		errore = "Il salvataggio non si legge."
+		_menu()
+		return
+	m = Motore.new()
+	m.carica_stato(d.s)
+	modo = str(d.get("modo", "locale"))
+	if modo == "tv":
+		modo = "locale"   # i telefoni si ricollegano solo aprendo una nuova stanza
+		for g in m.s.giocatori.size():
+			pass
+	registro = d.get("registro", [])
+	codice_partita = str(d.get("codice", codice_partita))
+	guida = null
+	_entra_gioco()
+
+func _chiedi_codice() -> void:
+	var c := _pagina()
+	var W := _dim().x
+	var H := _dim().y
+	var p := UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true)
+	UI.metti(c, p, Rect2(W / 2 - 360, H / 2 - 170, 720, 340))
+	UI.metti(c, UI.titolo("RIPRENDI CON UN CODICE", 30), Rect2(W / 2 - 330, H / 2 - 150, 660, 40))
+	UI.metti(c, UI.testo("Scrivi il codice di 6 lettere della partita (lo trovi nel Menu durante il gioco).", 22, UI.GRIGIO), Rect2(W / 2 - 330, H / 2 - 100, 660, 60))
+	var le := LineEdit.new()
+	le.max_length = 6
+	le.placeholder_text = "ABCDEF"
+	UI.metti(c, le, Rect2(W / 2 - 330, H / 2 - 30, 660, 60))
+	UI.metti(c, UI.bottone("Indietro", _menu, 24), Rect2(W / 2 - 330, H / 2 + 70, 240, 60))
+	UI.metti(c, UI.bottone("Carica", func(): _carica_codice(le.text.strip_edges().to_upper()), 26, UI.LIME), Rect2(W / 2 + 90, H / 2 + 70, 240, 60))
+
+func _carica_codice(cod: String) -> void:
+	if cod.length() != 6:
+		return
+	if not rete.web:
+		errore = "Il caricamento online funziona nella versione web."
+		_menu()
+		return
+	rete.chiedi_campionato(cod)
+
+# ---------------------------------------------------------------- menu in partita, consiglio
+func _menu_partita() -> void:
+	var f := tav._finestra(Vector2(640, 600))
+	var r: Rect2 = f.get_meta("r")
+	UI.metti(f, UI.titolo("MENU", 30), Rect2(24, 18, 400, 40))
+	UI.metti(f, UI.testo("Codice della partita: %s\nCon questo codice la riprendi da qualsiasi dispositivo (menu iniziale, «Riprendi con un codice»)." % codice_partita, 21, UI.GRIGIO), Rect2(24, 64, r.size.x - 48, 90))
+	var y := 170.0
+	var voci := [["Riprendi a giocare", func(): tav.chiudi()], ["Regolamento", func(): tav.chiudi(); _regole()],
+		["Schermo intero", func(): rete.schermo_intero(); tav.chiudi()], ["Scarica il LOG della partita", func(): _scarica_log()],
+		["Torna al menu iniziale", func(): tav.chiudi(); rete.chiudi(); _menu()]]
+	for v in voci:
+		UI.metti(f, UI.bottone(v[0], v[1], 24), Rect2(24, y, r.size.x - 48, 62))
+		y += 74
+
+func _consiglio() -> void:
+	if m == null or not tav._mio_turno():
+		return
+	var c := IA.consiglio(m)
+	if c.is_empty():
+		return
+	tav.aiuto_k = int(c.k)
+	tav.aggiorna(m)
+	var f := tav._finestra(Vector2(640, 300))
+	UI.metti(f, UI.titolo("CONSIGLIO", 28), Rect2(24, 18, 500, 36))
+	UI.metti(f, UI.testo("%s\n%s" % [c.t, c.perche], 23), Rect2(24, 64, 592, 150))
+	UI.metti(f, UI.bottone("Va bene", func(): tav.chiudi(), 24), Rect2(420, 226, 196, 56))
+
+func _scarica_log() -> void:
+	if m == null:
+		return
+	var d := {"gioco": "Bios: Megafauna 2a ed. - Dente e Artiglio", "data": Time.get_datetime_string_from_system(),
+		"giocatori": m.s.giocatori.map(func(p): return {"col": p.col, "nome": p.nome, "ia": p.ia, "liv": p.liv}),
+		"decisioni": registro, "classifica": m.s.get("classifica", []), "storia": m.s.storia, "finale": m.salva_stato()}
+	var dove := rete.scarica("bios_log_%s.json" % codice_partita, JSON.stringify(d, " "))
+	if dove != "":
+		print("LOG salvato in ", dove)
+
+# ---------------------------------------------------------------- fine partita e replay
+func _fine() -> void:
+	schermata = "fine"
+	rete.salva("bios_partita", "")
+	salvata = ""
+	var c := _pagina()
+	var W := _dim().x
+	var H := _dim().y
+	var cl: Array = m.s.classifica
+	var p := UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true)
+	var pw := minf(W - 60, 1500)
+	var ph := minf(H - 60, 900)
+	var px := (W - pw) / 2
+	var py := (H - ph) / 2
+	UI.metti(c, p, Rect2(px, py, pw, ph))
+	var vin: Dictionary = m.s.giocatori[int(cl[0].g)]
+	UI.metti(c, UI.titolo(("VINCE %s" % vin.nome).to_upper(), 40, UI.GIOCATORE[vin.col] if vin.col != "W" else UI.INCHIOSTRO), Rect2(px + 30, py + 24, pw - 60, 52))
+	var perche := "Un phylum ha acquisito il linguaggio." if m.s.perche == "linguaggio" else "Il Mesozoico è finito: conteggio finale."
+	UI.metti(c, UI.testo(perche, 24, UI.GRIGIO), Rect2(px + 30, py + 80, pw - 60, 34))
+	var cols := ["", "Fossili", "Archivio", "In mappa", "Ospiti", "Emozioni", "Linguaggio", "Tableau", "Totale"]
+	var keys := ["", "fossili", "archivio", "mappa", "ospiti", "emozioni", "linguaggio", "tableau", "totale"]
+	var cw := (pw - 60) / cols.size()
+	var y := py + 140
+	for i in cols.size():
+		var l := UI.testo(cols[i], 22, UI.INCHIOSTRO, UI.font_cond_b, false)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		UI.metti(c, l, Rect2(px + 30 + i * cw, y, cw, 30))
+	y += 40
+	for d in cl:
+		var pg: Dictionary = m.s.giocatori[int(d.g)]
+		var b := UI.pannello(UI.GIOCATORE[pg.col], Color(0, 0, 0, 0.3), 1, 10, false)
+		UI.metti(c, b, Rect2(px + 30, y, pw - 60, 50))
+		for i in cols.size():
+			var t: String = pg.nome if i == 0 else str(int(d[keys[i]]))
+			var l2 := UI.testo(t, 24, UI.TESTO_SU[pg.col], UI.font_cond_b, false)
+			l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			UI.metti(c, l2, Rect2(px + 30 + i * cw, y + 10, cw, 32))
+		y += 58
+	# andamento della popolazione
+	var gr := Disegno.new(_grafico)
+	UI.metti(c, gr, Rect2(px + 30, y + 16, pw - 60, py + ph - y - 130))
+	var by := py + ph - 86
+	UI.metti(c, UI.bottone("Menu", func(): rete.chiudi(); _menu(), 24), Rect2(px + 30, by, 200, 60))
+	UI.metti(c, UI.bottone("Replay della partita", _avvia_replay, 24, UI.OCRA), Rect2(px + pw / 2 - 260, by, 300, 60))
+	UI.metti(c, UI.bottone("Scarica il LOG per l'IA", _scarica_log, 24, UI.LIME), Rect2(px + pw - 330, by, 300, 60))
+
+func _grafico(cv: Control) -> void:
+	var st: Array = m.s.storia
+	if st.size() < 2:
+		return
+	var sz := cv.size
+	cv.draw_rect(Rect2(Vector2.ZERO, sz), Color(1, 1, 1, 0.5))
+	var mx := 1
+	for x in st:
+		for v in x.pop:
+			mx = maxi(mx, int(v))
+	cv.draw_string(UI.font_cond_b, Vector2(10, 24), "Popolazione turno per turno", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UI.INCHIOSTRO)
+	for g in m.s.giocatori.size():
+		var pts := PackedVector2Array()
+		for i in st.size():
+			pts.append(Vector2(40 + (sz.x - 60) * i / (st.size() - 1), sz.y - 20 - (sz.y - 50) * float(st[i].pop[g]) / mx))
+		var col: Color = UI.GIOCATORE[m.s.giocatori[g].col]
+		if m.s.giocatori[g].col == "W":
+			col = Color(0.6, 0.58, 0.5)
+		cv.draw_polyline(pts, col, 4.0, true)
+
+## Replay continuo: la mappa passa da un turno all'altro senza fermarsi.
+func _avvia_replay() -> void:
+	if m.s.storia.size() < 2:
+		return
+	schermata = "replay"
+	var c := _pagina("oceano.webp")
+	var mp := Mappa.new()
+	var W := _dim().x
+	var H := _dim().y
+	UI.metti(c, mp, Rect2(0, 60, W, H - 140))
+	var copia := m.copia()
+	mp.imposta(copia)
+	var et := UI.titolo("", 32, UI.CARTA)
+	UI.metti(c, et, Rect2(30, 14, W - 60, 40))
+	UI.metti(c, UI.bottone("Fine replay", func(): _fine(), 24), Rect2(W - 240, H - 72, 220, 56))
+	var st: Array = m.s.storia
+	for i in st.size():
+		if schermata != "replay":
+			return
+		var x: Dictionary = st[i]
+		for k in copia.s.esagoni.size():
+			copia.s.esagoni[k].E = []
+			copia.s.esagoni[k].C = []
+			for cr in x.mappa[k]:
+				copia.s.esagoni[k][cr[2]].append({"g": int(cr[0]), "f": cr[1], "p": false})
+		var pop := []
+		for g in m.s.giocatori.size():
+			pop.append("%s %d" % [m.s.giocatori[g].nome, int(x.pop[g])])
+		et.text = "TURNO %d   ·   %s" % [int(x.turno), "   ".join(pop)]
+		mp.queue_redraw()
+		await get_tree().create_timer(1.1).timeout
+
+# ---------------------------------------------------------------- regolamento e tutorial
+func _regole() -> void:
+	var r := Regole.new()
+	r.chiudi.connect(func(): r.queue_free())
+	r.z_index = 300
+	add_child(r)
+
+func _tutorial() -> void:
+	modo = "tutorial"
+	m = Motore.new()
+	m.nuova({"giocatori": [{"col": "W", "nome": "Tu", "ia": false}, {"col": "B", "nome": "Blatta", "ia": true, "liv": 1}], "seme": 4242})
+	registro = []
+	guida = Guida.new()
+	_entra_gioco()

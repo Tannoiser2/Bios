@@ -176,7 +176,7 @@ static func disegna_dado(ci: CanvasItem, r: Rect2, n: int, col := Color.WHITE, p
 		ci.draw_circle(c + v * d, rp, punto)
 
 ## Creeple 2D (sagoma della forma) del colore del giocatore. pericolo: sdraiato.
-static func disegna_creeple(ci: CanvasItem, c: Vector2, alt: float, forma: String, colg: String, pericolo := false, bordo_col := Color(0, 0, 0, 0.9)) -> void:
+static func disegna_creeple(ci: CanvasItem, c: Vector2, alt: float, forma: String, colg: String, pericolo := false, base := Transform2D.IDENTITY, bordo_col := Color(0, 0, 0, 0.9)) -> void:
 	var t := img("pedine/%s.webp" % forma)
 	var tb := img("pedine/%s_bordo.webp" % forma)
 	if t == null:
@@ -185,10 +185,10 @@ static func disegna_creeple(ci: CanvasItem, c: Vector2, alt: float, forma: Strin
 	var dim := Vector2(alt * asp, alt)
 	var col: Color = GIOCATORE[colg]
 	if pericolo:
-		ci.draw_set_transform(c, PI / 2.0, Vector2.ONE)
+		ci.draw_set_transform_matrix(base * Transform2D(PI / 2.0, c))
 		ci.draw_texture_rect(tb, Rect2(-dim / 2, dim), false, bordo_col)
 		ci.draw_texture_rect(t, Rect2(-dim / 2, dim), false, col.lerp(Color(0.6, 0.6, 0.6), 0.35))
-		ci.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+		ci.draw_set_transform_matrix(base)
 	else:
 		ci.draw_texture_rect(tb, Rect2(c - dim / 2, dim), false, bordo_col if colg != "B" else Color(0.85, 0.82, 0.75))
 		ci.draw_texture_rect(t, Rect2(c - dim / 2, dim), false, col)

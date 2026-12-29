@@ -9,7 +9,7 @@ const FIREBASE = {
   databaseURL: 'https://flammerouge-f8669-default-rtdb.europe-west1.firebasedatabase.app',
   projectId: 'flammerouge-f8669',
 };
-export const RADICE = 'faraway/rooms';
+export const RADICE = 'bios/rooms';
 
 // ---------------------------------------------------------------- Firebase
 class ReteFirebase {
@@ -72,10 +72,10 @@ class ReteLocale {
     this.connesso = true;
   }
   async init() {
-    let uid = sessionStorage.getItem('faraway_uid_locale');
-    if (!uid) { uid = 'u' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('faraway_uid_locale', uid); }
+    let uid = sessionStorage.getItem('bios_uid_locale');
+    if (!uid) { uid = 'u' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('bios_uid_locale', uid); }
     this.uid = uid;
-    this.canale = new BroadcastChannel('faraway-locale');
+    this.canale = new BroadcastChannel('bios-locale');
     this.canale.onmessage = (e) => this.ricevi(e.data);
     // chiede l'albero alle altre schede
     await new Promise((ok) => {
