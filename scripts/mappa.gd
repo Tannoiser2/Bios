@@ -80,6 +80,8 @@ func _foto() -> void:
 ## Si dimentica dello stato precedente (per esempio quando si carica un'altra partita).
 func azzera_animazioni() -> void:
 	_ultima_foto = false
+	_cuc_valida = false
+	_cuc_chiave = ""
 	_anim_cr = {}
 	_anim_tok = {}
 
@@ -102,15 +104,18 @@ func _confronta() -> void:
 	var nuovi_tok := _gettoni()
 	_anim_cr = salva_cr
 	_anim_tok = salva_tok
-	var lim := R * sqrt(3.0) * 9.0
-	var mosso := {}
+	var largo := _limiti().size.x
 	for cr in nuovi_cr:
 		if _foto_cr.has(cr):
 			var da: Vector2 = _foto_cr[cr] - nuovi_cr[cr]
-			# un salto attraverso la cucitura del globo non si anima: sarebbe un viaggio di traverso
-			if da.length() > 4.0 and da.length() < lim:
-				_anim_cr[cr] = {"da": da + _resto_cr(cr), "t": 0.0}
-				mosso[cr] = da
+			# il globo gira: se il cratone ha passato la cucitura, va per la via più corta
+			if da.x > largo / 2.0:
+				da.x -= largo
+			elif da.x < -largo / 2.0:
+				da.x += largo
+			if da.length() > 4.0:
+				var passi := da.length() / (R * sqrt(3.0))
+				_anim_cr[cr] = {"da": da + _resto_cr(cr), "t": 0.0, "dur": clampf(0.7 + passi * 0.09, 0.7, 1.8)}
 	# creeple: chi è rimasto nello stesso posto non si muove; gli altri viaggiano dal posto lasciato libero
 	var vecchi := _foto_tok.duplicate()
 	var liberi := []
@@ -156,7 +161,7 @@ func _resto_cr(cr: String) -> Vector2:
 	if not _anim_cr.has(cr):
 		return Vector2.ZERO
 	var a: Dictionary = _anim_cr[cr]
-	return a.da * (1.0 - _facile(a.t / DUR_CRATONE))
+	return a.da * (1.0 - _facile(a.t / float(a.get("dur", DUR_CRATONE))))
 
 static func _facile(x: float) -> float:
 	x = clampf(x, 0.0, 1.0)
@@ -175,7 +180,7 @@ func _process(dt: float) -> void:
 			vivo = true
 	for cr in _anim_cr.keys():
 		_anim_cr[cr].t += dt
-		if _anim_cr[cr].t >= DUR_CRATONE:
+		if _anim_cr[cr].t >= float(_anim_cr[cr].get("dur", DUR_CRATONE)):
 			_anim_cr.erase(cr)
 		else:
 			vivo = true
@@ -193,7 +198,7 @@ func _sposta_cr(cr: String) -> Vector2:
 	if not _anim_cr.has(cr):
 		return Vector2.ZERO
 	var a: Dictionary = _anim_cr[cr]
-	return a.da * (1.0 - _facile(a.t / DUR_CRATONE))
+	return a.da * (1.0 - _facile(a.t / float(a.get("dur", DUR_CRATONE))))
 
 ## Tutti i creeple con la posizione in cui vanno disegnati.
 func _gettoni() -> Array:
@@ -240,11 +245,25 @@ func centro_esagono(i: int) -> Vector2:
 	if m.ach():
 		# globo cilindrico: si taglia nel tratto di oceano più largo, così ogni continente resta intero
 		x = fposmod(x - _cucitura(), float(m.circ()))
+		if e.has("off"):
+			# la piattaforma al largo resta accanto al suo cratone anche se cade oltre la cucitura
+			var xc := _x_cratone(str(e.cr))
+			var c := float(m.circ())
+			if x - xc > c / 2.0:
+				x -= c
+			elif xc - x > c / 2.0:
+				x += c
 		# gli oceani larghi si disegnano stretti, così i continenti stanno vicini sul tavolo
 		x += float(_spostamenti().get(str(e.cr), 0.0))
 		if not _anim_cr.is_empty():
 			return Vector2(R * sqrt(3.0) * x, R * 1.5 * r) + _sposta_cr(str(e.cr))
 	return Vector2(R * sqrt(3.0) * x, R * 1.5 * r)
+
+func _x_cratone(cr: String) -> float:
+	for e in m.s.esagoni:
+		if not e.has("off") and str(e.cr) == cr and int(e.k) == 3:
+			return fposmod(float(e.q) + float(e.r) / 2.0 - _cucitura(), float(m.circ()))
+	return 0.0
 
 const OCEANO_MAX := 2.8   # larghezza massima disegnata di un oceano fra due continenti (in esagoni)
 var _sp_chiave := ""
@@ -253,35 +272,35 @@ var _sp := {}
 ## Riguarda solo il disegno: le distanze del motore (deriva, zattere) restano quelle vere.
 func _spostamenti() -> Dictionary:
 	var cuc := _cucitura()
-	var gruppi := {}
+	# estensione di ogni cratone sulla striscia del globo
+	var cr_x := {}
 	var k := ""
 	for e in m.s.esagoni:
 		if e.has("off"):
 			continue
 		var x := fposmod(float(e.q) + float(e.r) / 2.0 - cuc, float(m.circ()))
-		var g := _continente(str(e.cr))
-		if not gruppi.has(g):
-			gruppi[g] = [x, x, []]
-		gruppi[g][0] = minf(gruppi[g][0], x)
-		gruppi[g][1] = maxf(gruppi[g][1], x)
-		if not gruppi[g][2].has(str(e.cr)):
-			gruppi[g][2].append(str(e.cr))
-		k += "%d,%d;" % [int(x * 2), g]
+		var cr := str(e.cr)
+		if not cr_x.has(cr):
+			cr_x[cr] = [x, x]
+		cr_x[cr][0] = minf(cr_x[cr][0], x)
+		cr_x[cr][1] = maxf(cr_x[cr][1], x)
+		k += "%d;" % int(x * 2)
 	if k == _sp_chiave:
 		return _sp
 	_sp_chiave = k
 	_sp = {}
-	var ord := gruppi.keys()
-	ord.sort_custom(func(a, b): return gruppi[a][0] < gruppi[b][0])
-	var tolto := 0.0
+	# i cratoni che si toccano o si sovrappongono in longitudine formano un gruppo che resta unito
+	var ord := cr_x.keys()
+	ord.sort_custom(func(a, b): return cr_x[a][0] < cr_x[b][0])
+	# anche l'oceano prima del primo continente si toglie: la posizione disegnata non dipende dalla cucitura
+	var tolto := (float(cr_x[ord[0]][0]) - 1.0) if not ord.is_empty() else 0.0
 	var fine_prec := -1e9
-	for g in ord:
-		var gap: float = gruppi[g][0] - fine_prec
+	for cr in ord:
+		var gap: float = cr_x[cr][0] - fine_prec
 		if fine_prec > -1e8 and gap > OCEANO_MAX:
 			tolto += gap - OCEANO_MAX
-		fine_prec = gruppi[g][1]
-		for cr in gruppi[g][2]:
-			_sp[cr] = -tolto
+		fine_prec = maxf(fine_prec, cr_x[cr][1])
+		_sp[cr] = -tolto
 	return _sp
 
 func _continente(cr: String) -> int:
@@ -293,6 +312,7 @@ func _continente(cr: String) -> int:
 
 var _cuc_chiave := ""
 var _cuc := 0.0
+var _cuc_valida := false
 func _cucitura() -> float:
 	var xs := []
 	var k := ""
@@ -305,6 +325,18 @@ func _cucitura() -> float:
 		return _cuc
 	_cuc_chiave = k
 	xs.sort()
+	# la cucitura resta dov'era finché passa in mezzo all'oceano: così la mappa non salta a ogni collisione
+	if _cuc_valida:
+		var ok := true
+		var c := float(m.circ())
+		for x in xs:
+			var rel := fposmod(float(x) - _cuc, c)
+			if rel < 0.75 or rel > c - 0.75:
+				ok = false
+				break
+		if ok:
+			return _cuc
+	_cuc_valida = true
 	var best := -1.0
 	for j in xs.size():
 		var a: float = xs[j]
