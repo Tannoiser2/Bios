@@ -5,6 +5,7 @@ extends Control
 ## (nel verso delle dita) o con il tasto destro; staccando le dita la mappa resta ferma dov'è.
 
 signal tocca_esagono(i: int, alto: bool)
+signal tocca_clima
 signal sopra_esagono(i: int)
 
 const R := 138.6               # raggio dell'esagono alla scala 1 (le tessere sono larghe 240 px)
@@ -22,7 +23,14 @@ var _premuto := false
 var _trascina := false
 var _ruota := false
 var _press_pos := Vector2.ZERO
-var animazioni := []           # {e, r, f, col, t}: creeple che compaiono
+# animazioni: i cratoni scivolano nella nuova posizione, i creeple viaggiano da dove erano
+const DUR_CRATONE := 0.9
+const DUR_CREEPLE := 0.55
+var _anim_cr := {}             # cratone -> {da: Vector2, t: secondi passati}
+var _anim_tok := {}            # chiave del gettone -> {da: Vector2, t, nasce: bool}
+var _foto_cr := {}             # cratone -> centro disegnato allo stato precedente
+var _foto_tok := []            # gettoni dello stato precedente
+var _ultima_foto := false
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
@@ -32,9 +40,197 @@ func _ready() -> void:
 func imposta(mm: Motore) -> void:
 	var prima := m == null
 	m = mm
-	if prima or (_auto and m.ach()):
+	if prima or not _ultima_foto:
+		_anim_cr = {}
+		_anim_tok = {}
+	else:
+		_confronta()
+	_foto()
+	if prima:
 		adatta()
+	elif _auto and m.ach():
+		# la vista segue dolcemente i continenti che si spostano
+		var z0 := zoom
+		var o0 := off
+		var salva := _anim_cr
+		_anim_cr = {}
+		adatta()
+		_anim_cr = salva
+		if z0 != zoom or o0 != off:
+			_cam = {"z0": z0, "o0": o0, "z1": zoom, "o1": off, "t": 0.0}
+			zoom = z0
+			off = o0
+			set_process(true)
 	queue_redraw()
+
+var _cam := {}
+
+## Centri dei cratoni e posizioni dei creeple ora, senza le animazioni in corso.
+func _foto() -> void:
+	var salva_cr := _anim_cr
+	var salva_tok := _anim_tok
+	_anim_cr = {}
+	_anim_tok = {}
+	_foto_cr = _centri_cratoni()
+	_foto_tok = _gettoni()
+	_anim_cr = salva_cr
+	_anim_tok = salva_tok
+	_ultima_foto = true
+
+## Si dimentica dello stato precedente (per esempio quando si carica un'altra partita).
+func azzera_animazioni() -> void:
+	_ultima_foto = false
+	_anim_cr = {}
+	_anim_tok = {}
+
+func _centri_cratoni() -> Dictionary:
+	var d := {}
+	if m == null:
+		return d
+	for i in m.s.esagoni.size():
+		var e: Dictionary = m.s.esagoni[i]
+		if not e.has("off") and int(e.k) == 3:
+			d[str(e.cr)] = centro_esagono(i)
+	return d
+
+func _confronta() -> void:
+	var salva_cr := _anim_cr
+	var salva_tok := _anim_tok
+	_anim_cr = {}
+	_anim_tok = {}
+	var nuovi_cr := _centri_cratoni()
+	var nuovi_tok := _gettoni()
+	_anim_cr = salva_cr
+	_anim_tok = salva_tok
+	var lim := R * sqrt(3.0) * 9.0
+	var mosso := {}
+	for cr in nuovi_cr:
+		if _foto_cr.has(cr):
+			var da: Vector2 = _foto_cr[cr] - nuovi_cr[cr]
+			# un salto attraverso la cucitura del globo non si anima: sarebbe un viaggio di traverso
+			if da.length() > 4.0 and da.length() < lim:
+				_anim_cr[cr] = {"da": da + _resto_cr(cr), "t": 0.0}
+				mosso[cr] = da
+	# creeple: chi è rimasto nello stesso posto non si muove; gli altri viaggiano dal posto lasciato libero
+	var vecchi := _foto_tok.duplicate()
+	var liberi := []
+	for t in nuovi_tok:
+		var j := -1
+		for k in vecchi.size():
+			var v: Dictionary = vecchi[k]
+			if v.chiave_tipo == t.chiave_tipo and int(v.e) == int(t.e) and v.ruolo == t.ruolo:
+				j = k
+				break
+		if j >= 0:
+			vecchi.remove_at(j)
+		else:
+			liberi.append(t)
+	for t in liberi:
+		var best := -1
+		var bd := 1e18
+		for k in vecchi.size():
+			var v: Dictionary = vecchi[k]
+			if v.chiave_tipo == t.chiave_tipo:
+				var dd: float = v.p.distance_squared_to(t.p)
+				if dd < bd:
+					bd = dd
+					best = k
+		if best >= 0:
+			_anim_tok[t.chiave] = {"da": vecchi[best].p - t.p, "t": 0.0, "nasce": false}
+			vecchi.remove_at(best)
+		else:
+			# nuovo nato: parte dal creeple più vicino della stessa specie, se c'è
+			var orig := Vector2.INF
+			var bd2 := 1e18
+			for v in _foto_tok:
+				if int(v.g) == int(t.g) and v.f == t.f:
+					var d2: float = v.p.distance_squared_to(t.p)
+					if d2 < bd2:
+						bd2 = d2
+						orig = v.p
+			_anim_tok[t.chiave] = {"da": (orig - t.p) if orig != Vector2.INF else Vector2.ZERO, "t": 0.0, "nasce": true}
+	set_process(true)
+
+func _resto_cr(cr: String) -> Vector2:
+	# se il cratone si stava già muovendo, parte da dove si trova adesso
+	if not _anim_cr.has(cr):
+		return Vector2.ZERO
+	var a: Dictionary = _anim_cr[cr]
+	return a.da * (1.0 - _facile(a.t / DUR_CRATONE))
+
+static func _facile(x: float) -> float:
+	x = clampf(x, 0.0, 1.0)
+	return 1.0 - pow(1.0 - x, 3.0)
+
+func _process(dt: float) -> void:
+	var vivo := false
+	if not _cam.is_empty():
+		_cam.t += dt
+		var x := _facile(_cam.t / DUR_CRATONE)
+		zoom = lerpf(_cam.z0, _cam.z1, x)
+		off = _cam.o0.lerp(_cam.o1, x)
+		if _cam.t >= DUR_CRATONE:
+			_cam = {}
+		else:
+			vivo = true
+	for cr in _anim_cr.keys():
+		_anim_cr[cr].t += dt
+		if _anim_cr[cr].t >= DUR_CRATONE:
+			_anim_cr.erase(cr)
+		else:
+			vivo = true
+	for k in _anim_tok.keys():
+		_anim_tok[k].t += dt
+		if _anim_tok[k].t >= DUR_CREEPLE:
+			_anim_tok.erase(k)
+		else:
+			vivo = true
+	queue_redraw()
+	if not vivo:
+		set_process(false)
+
+func _sposta_cr(cr: String) -> Vector2:
+	if not _anim_cr.has(cr):
+		return Vector2.ZERO
+	var a: Dictionary = _anim_cr[cr]
+	return a.da * (1.0 - _facile(a.t / DUR_CRATONE))
+
+## Tutti i creeple con la posizione in cui vanno disegnati.
+func _gettoni() -> Array:
+	var out := []
+	if m == null:
+		return out
+	var s: Dictionary = m.s
+	var conta := {}
+	for i in s.esagoni.size():
+		var e: Dictionary = s.esagoni[i]
+		if e.get("cop", false):
+			continue
+		var c := centro_esagono(i)
+		var sc := 0.55 if e.has("off") else 1.0
+		var gruppi := []
+		if m.pianeta():
+			gruppi = [["C", c + Vector2(0, -R * 0.48 * sc), sc * 0.8], ["E", c + Vector2(0, R * 0.04 * sc), sc * 0.8], ["P", c + Vector2(0, R * 0.52 * sc), sc * 0.8]]
+		else:
+			gruppi = [["C", c + Vector2(0, -R * 0.40 * sc), sc], ["E", c + Vector2(0, R * 0.36 * sc), sc]]
+		for gr in gruppi:
+			var lista: Array = e.get(gr[0], [])
+			var n := lista.size()
+			var alt: float = R * 0.42 * gr[2]
+			var passo := alt * 1.25
+			var x0 := -passo * (n - 1) / 2.0
+			for k in n:
+				var cr: Dictionary = lista[k]
+				var p: Vector2 = gr[1] + Vector2(x0 + passo * k, 0)
+				if n > 2:
+					p = gr[1] + Vector2(x0 * 0.7 + passo * 0.7 * k, 0)
+				var tipo := "%d|%s" % [int(cr.g), str(cr.f)]
+				var base := "%s|%d|%s" % [tipo, i, gr[0]]
+				var nn: int = conta.get(base, 0)
+				conta[base] = nn + 1
+				out.append({"g": int(cr.g), "f": str(cr.f), "e": i, "ruolo": gr[0], "p": p, "alt": alt, "cr": cr,
+					"chiave_tipo": tipo, "chiave": "%s|%d" % [base, nn]})
+	return out
 
 func centro_esagono(i: int) -> Vector2:
 	var e: Dictionary = m.s.esagoni[i]
@@ -44,7 +240,56 @@ func centro_esagono(i: int) -> Vector2:
 	if m.ach():
 		# globo cilindrico: si taglia nel tratto di oceano più largo, così ogni continente resta intero
 		x = fposmod(x - _cucitura(), float(m.circ()))
+		# gli oceani larghi si disegnano stretti, così i continenti stanno vicini sul tavolo
+		x += float(_spostamenti().get(str(e.cr), 0.0))
+		if not _anim_cr.is_empty():
+			return Vector2(R * sqrt(3.0) * x, R * 1.5 * r) + _sposta_cr(str(e.cr))
 	return Vector2(R * sqrt(3.0) * x, R * 1.5 * r)
+
+const OCEANO_MAX := 2.8   # larghezza massima disegnata di un oceano fra due continenti (in esagoni)
+var _sp_chiave := ""
+var _sp := {}
+## Di quanto spostare a sinistra ogni cratone perché gli oceani disegnati non superino OCEANO_MAX.
+## Riguarda solo il disegno: le distanze del motore (deriva, zattere) restano quelle vere.
+func _spostamenti() -> Dictionary:
+	var cuc := _cucitura()
+	var gruppi := {}
+	var k := ""
+	for e in m.s.esagoni:
+		if e.has("off"):
+			continue
+		var x := fposmod(float(e.q) + float(e.r) / 2.0 - cuc, float(m.circ()))
+		var g := _continente(str(e.cr))
+		if not gruppi.has(g):
+			gruppi[g] = [x, x, []]
+		gruppi[g][0] = minf(gruppi[g][0], x)
+		gruppi[g][1] = maxf(gruppi[g][1], x)
+		if not gruppi[g][2].has(str(e.cr)):
+			gruppi[g][2].append(str(e.cr))
+		k += "%d,%d;" % [int(x * 2), g]
+	if k == _sp_chiave:
+		return _sp
+	_sp_chiave = k
+	_sp = {}
+	var ord := gruppi.keys()
+	ord.sort_custom(func(a, b): return gruppi[a][0] < gruppi[b][0])
+	var tolto := 0.0
+	var fine_prec := -1e9
+	for g in ord:
+		var gap: float = gruppi[g][0] - fine_prec
+		if fine_prec > -1e8 and gap > OCEANO_MAX:
+			tolto += gap - OCEANO_MAX
+		fine_prec = gruppi[g][1]
+		for cr in gruppi[g][2]:
+			_sp[cr] = -tolto
+	return _sp
+
+func _continente(cr: String) -> int:
+	var cs: Array = m.s.get("continenti", [])
+	for i in cs.size():
+		if cs[i].has(cr):
+			return i
+	return 100 + cr.hash() % 1000
 
 var _cuc_chiave := ""
 var _cuc := 0.0
@@ -80,6 +325,8 @@ func _limiti() -> Rect2:
 			xb = maxf(xb, c.x)
 		xa -= R * 2.6
 		xb += R * 2.6
+		if _con_serbatoio():
+			xa -= _rett_serbatoio_w() + R * 0.6
 		return Rect2(xa, R * 1.5 * -0.75, xb - xa, R * 1.5 * 8.5)
 	var r := Rect2()
 	var primo := true
@@ -99,9 +346,6 @@ func adatta() -> void:
 		return
 	var b := _limiti()
 	zoom = minf((size.x - 40) / b.size.x, (size.y - 40) / b.size.y)
-	if m.ach():
-		# il globo è largo: almeno metà dell'altezza piena, il resto si vede trascinando
-		zoom = maxf(zoom, (size.y - 40) / b.size.y * 0.6)
 	zoom = clampf(zoom, 0.05, 2.0)
 	ang = 0.0
 	off = size / 2 - b.get_center() * zoom
@@ -146,6 +390,8 @@ func _draw() -> void:
 	var ach := m.ach()
 	if ach:
 		_latitudini()
+		if _con_serbatoio():
+			_serbatoio()
 	# ombra del continente
 	for i in s.esagoni.size():
 		if s.esagoni[i].has("off"):
@@ -194,21 +440,23 @@ func _draw() -> void:
 		var p4 := _esa(centro_esagono(sopra), R * (0.55 if s.esagoni[sopra].has("off") else 0.97))
 		p4.append(p4[0])
 		draw_polyline(p4, Color.WHITE, 4.0)
-	# creeple
-	for i in s.esagoni.size():
-		var e: Dictionary = s.esagoni[i]
-		if e.get("cop", false):
-			continue
-		var c := centro_esagono(i)
-		var sc := 0.55 if e.has("off") else 1.0
-		if m.pianeta():
-			# tre livelli: carnivori in alto, erbivori al centro, piante in basso
-			_disegna_gruppo(e.C, c + Vector2(0, -R * 0.48 * sc), s, sc * 0.8)
-			_disegna_gruppo(e.E, c + Vector2(0, R * 0.04 * sc), s, sc * 0.8)
-			_disegna_gruppo(e.P, c + Vector2(0, R * 0.52 * sc), s, sc * 0.8)
-		else:
-			_disegna_gruppo(e.C, c + Vector2(0, -R * 0.40 * sc), s, sc)
-			_disegna_gruppo(e.E, c + Vector2(0, R * 0.36 * sc), s, sc)
+	# creeple (con le animazioni di spostamento e di nascita)
+	var xf := _xf_vera()
+	for t in _gettoni():
+		var p: Vector2 = t.p
+		var alt: float = t.alt
+		var cr: Dictionary = t.cr
+		if _anim_tok.has(t.chiave):
+			var a: Dictionary = _anim_tok[t.chiave]
+			var x := _facile(a.t / DUR_CREEPLE)
+			p += a.da * (1.0 - x)
+			if a.nasce and a.da == Vector2.ZERO:
+				alt *= maxf(0.05, x)
+			elif a.da.length() > 1.0:
+				# un piccolo salto lungo il viaggio
+				p.y -= sin(x * PI) * R * 0.35
+		var col: String = s.giocatori[int(cr.g)].col
+		UI.disegna_creeple(self, p, alt * (0.8 if cr.p else 1.0), cr.f, col, cr.p, xf)
 	# etichette delle evidenziazioni (sempre dritte)
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	for i in evid:
@@ -238,6 +486,48 @@ func _disegna_gruppo(lista: Array, c: Vector2, s: Dictionary, sc := 1.0) -> void
 			p = c + Vector2(x0 * 0.7 + passo * 0.7 * k, 0)
 		UI.disegna_creeple(self, p, alt * (0.8 if cr.p else 1.0), cr.f, col, cr.p, _xf_vera())
 
+# ---------------------------------------------------------------- serbatoio sul tavolo
+const POS_OX := [[178, 1817], [250, 1729], [178, 1638], [250, 1547], [178, 1456], [250, 1365], [178, 1274], [105, 1182], [178, 1092], [105, 1001], [178, 910], [105, 820], [178, 728], [105, 637], [178, 546], [105, 452], [178, 362], [105, 270]]
+const POS_NUB := [1800, 1664, 1528, 1390, 1253, 1117, 980, 843, 707, 570, 433, 297]
+const POS_ATM := [1800, 1673, 1546, 1420, 1293, 1166, 1040, 913, 786, 659, 531, 404, 277]
+
+func _con_serbatoio() -> bool:
+	return m.ach() and not m.pianeta() and m.s.has("ris")
+
+func _rett_serbatoio_w() -> float:
+	return R * 1.5 * 8.5 * 938.0 / 1945.0
+
+## Il tabellone del serbatoio, alla sinistra delle latitudini come sul tavolo vero.
+func rett_serbatoio() -> Rect2:
+	var h := R * 1.5 * 8.5
+	var w := _rett_serbatoio_w()
+	var lim := _limiti()
+	return Rect2(lim.position.x, R * 1.5 * -0.75, w, h)
+
+func _serbatoio() -> void:
+	var r := rett_serbatoio()
+	var tex := UI.img("serbatoio.webp")
+	draw_rect(r.grow(R * 0.08), Color(0, 0, 0, 0.45))
+	if tex:
+		draw_texture_rect(tex, r, false)
+	var sc := r.size.x / 938.0
+	var ris: Dictionary = m.s.ris
+	for k in mini(int(ris.ox), POS_OX.size()):
+		_disco_serb(r.position + Vector2(POS_OX[k][0], POS_OX[k][1]) * sc, sc, Color(0.30, 0.72, 0.30))
+	for k in mini(int(ris.nub), POS_NUB.size()):
+		_disco_serb(r.position + Vector2(440, POS_NUB[k]) * sc, sc, Color(0.96, 0.96, 0.96))
+	for k in mini(int(ris.atmK) + int(ris.atmW), POS_ATM.size()):
+		_disco_serb(r.position + Vector2(725, POS_ATM[k]) * sc, sc, Color(0.1, 0.1, 0.1) if k < int(ris.atmK) else Color(0.96, 0.96, 0.96))
+
+func _disco_serb(p: Vector2, sc: float, col: Color) -> void:
+	var rr := 40.0 * sc
+	draw_circle(p + Vector2(2, 3) * sc * 2, rr, Color(0, 0, 0, 0.4))
+	draw_circle(p, rr, col)
+	draw_arc(p, rr, 0, TAU, 24, Color(0, 0, 0, 0.7), maxf(2.0, 4.0 * sc))
+
+func _su_serbatoio(p: Vector2) -> bool:
+	return _con_serbatoio() and rett_serbatoio().has_point(mondo_da_schermo(p))
+
 ## Fasce delle latitudini (gioco Achterbahn): colore dell'umidità, numero e venti ai due lati.
 func _latitudini() -> void:
 	var u: String = Motore.DATI.riserve.strisce[m.striscia()].u
@@ -245,6 +535,8 @@ func _latitudini() -> void:
 		u = "GGGGGGGG"
 	var lim := _limiti()
 	var x0 := lim.position.x
+	if _con_serbatoio():
+		x0 += _rett_serbatoio_w() + R * 0.6
 	var x1 := lim.end.x
 	for lat in 8:
 		var yc := R * 1.5 * lat
@@ -332,6 +624,8 @@ func _gui_input(ev: InputEvent) -> void:
 				var h := esagono_in(ev.position)
 				if h[0] >= 0:
 					tocca_esagono.emit(h[0], h[1])
+				elif _su_serbatoio(ev.position):
+					tocca_clima.emit()
 			_tocchi.erase(ev.index)
 			if _tocchi.is_empty():
 				_trascina = false
@@ -374,6 +668,8 @@ func _gui_input(ev: InputEvent) -> void:
 					var h2 := esagono_in(ev.position)
 					if h2[0] >= 0:
 						tocca_esagono.emit(h2[0], h2[1])
+					elif _su_serbatoio(ev.position):
+						tocca_clima.emit()
 				_premuto = false
 				_trascina = false
 		elif ev.button_index == MOUSE_BUTTON_RIGHT:
@@ -388,6 +684,7 @@ func _gui_input(ev: InputEvent) -> void:
 			var a2: float = (ev.position - c).angle()
 			ang += a2 - a1
 			_auto = false
+			_cam = {}
 			queue_redraw()
 		elif _premuto:
 			if ev.position.distance_to(_press_pos) > 8:
@@ -408,6 +705,7 @@ func _gui_input(ev: InputEvent) -> void:
 func _sposta_schermo(d: Vector2) -> void:
 	off += d.rotated(-ang)
 	_auto = false
+	_cam = {}
 	queue_redraw()
 
 func _zoom_a(p: Vector2, f: float) -> void:
@@ -431,4 +729,5 @@ func _gesto(a0: Vector2, b0: Vector2, a1: Vector2, b1: Vector2) -> void:
 	var dopo := _xf_vera() * w
 	off += (c1 - dopo).rotated(-ang)
 	_auto = false
+	_cam = {}
 	queue_redraw()

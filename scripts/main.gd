@@ -497,6 +497,7 @@ func _entra_gioco() -> void:
 	tav.visible = true
 	tav.locali = []
 	tav.guida_dati = {}
+	tav.mappa.azzera_animazioni()
 	for g in m.s.giocatori.size():
 		if m.s.giocatori[g].ia:
 			continue
@@ -907,7 +908,7 @@ func _avvia_replay() -> void:
 			for g in m.s.giocatori.size():
 				pop.append("%s %d" % [m.s.giocatori[g].nome, int(x.pop[g])])
 			et.text = "TURNO %d   ·   %s" % [int(x.turno), "   ".join(pop)]
-			mp.queue_redraw()
+			mp.imposta(copia)  # anima cratoni e creeple fra un turno e l'altro
 			await get_tree().create_timer(1.1).timeout
 		await get_tree().create_timer(1.2).timeout
 

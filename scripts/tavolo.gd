@@ -32,6 +32,7 @@ func _ready() -> void:
 	mappa = Mappa.new()
 	add_child(mappa)
 	mappa.tocca_esagono.connect(_esagono)
+	mappa.tocca_clima.connect(lente_clima)
 	_pannello = Control.new()
 	_pannello.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_pannello.mouse_filter = MOUSE_FILTER_IGNORE
@@ -71,7 +72,8 @@ func aggiorna(mm: Motore) -> void:
 	_ri = Rect2(cx, top + 4, cw, H - top - disph - 12)
 	if m.ach():
 		# pannello del clima: a destra della mappa se c'è spazio, altrimenti una fascia sopra
-		if cw >= 900:
+		# il serbatoio ora è disegnato sulla mappa: qui resta solo la fascia riassuntiva
+		if false:
 			var pw := clampf(cw * 0.21, 190, 250)
 			_clima(Rect2(_ri.end.x - pw, _ri.position.y, pw, _ri.size.y), true)
 			_ri.size.x -= pw + 8
