@@ -1073,7 +1073,7 @@ func opzioni_azioni(g: int) -> Array:
 					if conta_mappa(g, f) == 0:
 						continue
 					o.append({"k": "promuovi", "f": f, "u": m.u, "o": ori, "c": int(m.c), "spec": forma, "kiwi": kiwi,
-						"t": ("Speciazione: «%s» → nuova specie di %s" % [od.n, NOME_FORMA_PL[forma]]) if not kiwi else ("Speciazione: «%s» → un kiwi (nuovi Archetipi)" % od.n)})
+						"t": ("Speciazione: «%s» genera %s" % [od.n, ART_PL[forma]]) if not kiwi else ("Speciazione: «%s» genera un kiwi (nuovi Archetipi)" % od.n)})
 				elif ach() and int(od.max) < tg:
 					continue
 				else:
@@ -1700,7 +1700,16 @@ func _istantanea() -> Dictionary:
 			for c in e[r]:
 				a.append([int(c.g), c.f, r])
 		mappa.append(a)
-	return {"turno": int(s.turno), "pop": pop, "mappa": mappa}
+	var ist := {"turno": int(s.turno), "pop": pop, "mappa": mappa}
+	if ach():
+		var dischi := []
+		for e in s.esagoni:
+			dischi.append(e.get("d", ""))
+		ist.cratoni = s.cratoni.duplicate(true)
+		ist.terre = s.terre.duplicate(true)
+		ist.serb = s.serb.duplicate(true)
+		ist.dischi = dischi
+	return ist
 
 func _premi_fossili() -> void:
 	var pop := []
@@ -1914,13 +1923,13 @@ func _ricalcola_mappa() -> void:
 			mx = maxf(mx, lon)
 		var sp := 0
 		if limite > -999.0:
-			sp = int(ceil(limite + 2.0 - mn))
+			sp = int(ceil(limite + 1.5 - mn))
 		else:
 			sp = int(round(-mn))
 		for cr in gruppo:
 			s.cratoni[cr].q = int(s.cratoni[cr].q) + sp
 		limite = mx + sp
-	s.giro = limite + 2.0
+	s.giro = limite + 1.5
 	for e in s.esagoni:
 		var c: Dictionary = s.cratoni[e.cr]
 		var p := _pos_esagono(e, int(c.q), int(c.r))
@@ -2756,3 +2765,52 @@ func chi_sceglie() -> int:
 	if s.rich.is_empty():
 		return -1
 	return int(s.rich.g)
+
+# ================================================================ descrizioni per l'interfaccia
+## Spiega in parole gli eventi di una carta (ET o biosfera) del gioco Achterbahn.
+static func descrivi_passi(passi: Array) -> Array:
+	var a := []
+	for p in passi:
+		match p.t:
+			"gruppo":
+				var cond: String = {"P": "se ci sono precipitazioni (almeno 4 dischi nelle nuvole)", "N": "se il cielo è coperto (almeno 8 dischi nelle nuvole)", "M": "se ci sono microbi (più di 6 dischi nell'ossigeno)", "F": "se ci sono incendi (6 dischi o meno nell'ossigeno)"}[p.cond]
+				var dentro := descrivi_passi(p.passi)
+				a.append("Solo %s: %s" % [cond, "; ".join(dentro.map(func(x): return x[0].to_lower() + x.substr(1).trim_suffix(".")))] + ".")
+			"mutageno":
+				a.append("Mutageno: si scartano le 8 carte esposte e ogni specie scende al limite di organi dei cuori.")
+			"rad":
+				a.append("Radiazione %s: ogni specie perde un organo extra %s." % ["metabolica" if p.col == "RY" else "darwiniana", "rosso o giallo" if p.col == "RY" else "verde o blu"])
+			"epidemia":
+				a.append("Epidemia: la specie più numerosa perde metà dei creeple.")
+			"vento":
+				a.append("Vento: in questo turno si va in zattera a est e a ovest in tutte le latitudini.")
+			"climax":
+				a.append("Climax alle latitudini %s: le erbe libere diventano foreste (latitudini umide) o ghiaccio (aride)." % ", ".join(p.lat.map(func(x): return str(int(x)))))
+			"diluvio":
+				a.append("Diluvio: se fa caldo o è Riccioli d'oro si liberano i dischi sui mari; se fa troppo freddo i mari diventano foreste o ghiaccio.")
+			"collisione":
+				a.append("Collisione o deriva verso %s di %s (solo se ha il dado della latitudine)." % ["est" if p.dir == "E" else "ovest", p.cr])
+			"rift":
+				a.append("Rottura della Pangea: un supercontinente di 3 o più cratoni si separa.")
+			"sposta":
+				var t := "Un disco %s passa %s %s" % [NOME_DISCO[p.c], DA_RISERVA[p.da], A_RISERVA[p.a]]
+				if int(p.get("gun", 0)):
+					t += " (grilletto facile: Medea può spostarli tutti)"
+				if int(p.get("ombra", 0)):
+					t += ", in un'ombra pluviometrica"
+				a.append(t + ".")
+	return a
+
+static func descrivi_alto(alto: String) -> String:
+	match alto:
+		"stabile":
+			return "Biosfera stabile: niente carta biosfera."
+		"cratere":
+			return "Cratere sul cratone della carta biosfera: col dado nasce una montagna."
+		"N1":
+			return "Deriva: il cratone della carta biosfera sale di una latitudine verso nord."
+		"S1":
+			return "Deriva: il cratone della carta biosfera scende di una latitudine verso sud."
+		"S2":
+			return "Deriva: il cratone della carta biosfera scende di due latitudini verso sud."
+	return ""

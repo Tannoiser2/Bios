@@ -11,7 +11,7 @@ $GODOT --headless --path . --export-release "Web" build/web/index.html
 test -f build/web/index.pck
 cp -r web/telefono.html web/*.webp web/js web/css web/font build/web/
 mkdir -p build/web/img/carte build/web/dati
-cp assets/img/carte/m*.webp build/web/img/carte/
+cp assets/img/carte/m*.webp assets/img/carte/et*.webp assets/img/carte/bio*.webp build/web/img/carte/
 cp assets/dati/carte.json build/web/dati/
 find build/web/img -name "*.import" -delete
 V=$(date -u +%Y%m%d%H%M)

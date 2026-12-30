@@ -291,7 +291,7 @@ static var W := {
 	"emozione": 10.0, "emozione_fut": 6.0, "linguaggio": 60.0, "potenziale": 5.0,
 	"rango": 7.0, "forza": 1.0, "carta": 1.5, "rischio": 8.0, "lazzaro": 25.0,
 	"avv": 0.6, "strumento": 4.0, "specie": 30.0, "spazio": 3.0,
-	"taglia": 3.0, "azioni": 4.0, "medea": 12.0,
+	"taglia": 3.0, "azioni": 4.0, "medea": 6.0,
 }
 
 ## Quanto sta bene il giocatore g: la sua stima meno quella del rivale più forte.

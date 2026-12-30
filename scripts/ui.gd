@@ -171,8 +171,12 @@ static func disegna_dado(ci: CanvasItem, r: Rect2, n: int, col := Color.WHITE, p
 	var rp := r.size.x * 0.09
 	var pos := {1: [Vector2.ZERO], 2: [Vector2(-1, -1), Vector2(1, 1)], 3: [Vector2(-1, -1), Vector2.ZERO, Vector2(1, 1)],
 		4: [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)], 5: [Vector2(-1, -1), Vector2(1, -1), Vector2.ZERO, Vector2(-1, 1), Vector2(1, 1)],
-		6: [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 0), Vector2(1, 0), Vector2(-1, 1), Vector2(1, 1)]}
-	for v in pos.get(clampi(n, 1, 6), []):
+		6: [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 0), Vector2(1, 0), Vector2(-1, 1), Vector2(1, 1)],
+		7: [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 0), Vector2(1, 0), Vector2(-1, 1), Vector2(1, 1), Vector2.ZERO]}
+	if n == 7:
+		d = r.size.x * 0.28
+		rp = r.size.x * 0.075
+	for v in pos.get(clampi(n, 0, 7), []):
 		ci.draw_circle(c + v * d, rp, punto)
 
 ## Creeple 2D (sagoma della forma) del colore del giocatore. pericolo: sdraiato.

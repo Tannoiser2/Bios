@@ -32,3 +32,6 @@ input { font-size: 22px; padding: 10px; width: 100%; border-radius: 10px; border
 .grande img { max-width: 49%; max-height: 92vh; margin: 2px; border-radius: 8px; }
 .err { color: #e0453a; font-family: 'TestoB'; }
 .diario { font-size: 14px; color: #ddd6c6; } .diario div { margin: 2px 0; }
+button.medea { background: #8c1419; color: #fff; }
+.carta.larga { width: calc(50% - 6px); }
+.carte.eventi { margin-top: 10px; }

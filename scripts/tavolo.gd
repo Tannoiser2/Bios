@@ -69,6 +69,20 @@ func aggiorna(mm: Motore) -> void:
 			cardw = cardh / 1.527
 		disph = 2 * (cardh + 22) + 16
 	_ri = Rect2(cx, top + 4, cw, H - top - disph - 12)
+	var serb := Rect2()
+	if m.ach():
+		# tabellone del serbatoio: accanto alle carte esposte se c'è posto, altrimenti a sinistra della mappa
+		var larg_carte := 5 * (cardw + 6) + (130.0 if _due_file else 0.0) + (0.0 if _due_file else 5 * (cardw + 6) + 24)
+		var libero := cw - larg_carte - 30
+		var hb := disph - 12
+		if libero >= hb * 0.40:
+			serb = Rect2(cx + cw - minf(libero, hb * 0.482) - 8, H - disph + 2, minf(libero, hb * 0.482), hb)
+		else:
+			# schermo stretto: serbatoio compatto, tre colonne di dischi (si tocca per il tabellone intero)
+			var sh := _ri.size.y
+			var sw := 78.0
+			serb = Rect2(_ri.position, Vector2(sw, sh))
+			_ri = Rect2(_ri.position + Vector2(sw + 8, 0), Vector2(_ri.size.x - sw - 8, _ri.size.y))
 	mappa.position = _ri.position
 	mappa.size = _ri.size
 	mappa.imposta(m)
@@ -76,6 +90,8 @@ func aggiorna(mm: Motore) -> void:
 	_colonna_sinistra(Rect2(8, top + 6, L - 8, H - top - 12))
 	_esposizione(Rect2(cx, H - disph - 4, cw, disph), cardw, cardh)
 	_giocatori(Rect2(W - Rw, top + 6, Rw - 8, H - top - 12))
+	if m.ach():
+		_serbatoio(serb)
 	_evidenzia()
 
 # ---------------------------------------------------------------- barra in alto
@@ -112,7 +128,7 @@ func _fase() -> String:
 	if r.is_empty():
 		return "seppellisci" if m.s.fine else ""
 	match r.tipo:
-		"azione", "neotenia", "madre", "ospite", "strumento", "resuscita":
+		"azione", "neotenia", "madre", "ospite", "strumento", "resuscita", "taglia":
 			return "azioni"
 		"disperdi":
 			return "disperdi"
@@ -127,7 +143,35 @@ func _colonna_sinistra(r: Rect2) -> void:
 	var y := r.position.y
 	var ew := r.size.x
 	var eh := ew * 524.0 / 800.0
-	if int(s.carta) > 0:
+	if m.ach() and int(s.carta) > 0:
+		# carta ET e carta biosfera affiancate
+		var mw := (ew - 8) / 2.0
+		var mh := mw * 524.0 / 800.0
+		var ct2 := UI.quadro(UI.img("carte/et%02d.webp" % int(s.carta)), Vector2(mw, mh))
+		UI.metti(_pannello, ct2, Rect2(r.position.x, y, mw, mh))
+		var b2 := Button.new()
+		b2.flat = true
+		b2.focus_mode = FOCUS_NONE
+		b2.pressed.connect(func(): lente_evento(int(s.carta)))
+		UI.metti(_pannello, b2, Rect2(r.position.x, y, mw, mh))
+		var bx2 := r.position.x + mw + 8
+		if int(s.get("bio", 0)) > 0:
+			var bio := int(s.bio)
+			UI.metti(_pannello, UI.quadro(UI.img("carte/bio%d.webp" % bio), Vector2(mw, mh)), Rect2(bx2, y, mw, mh))
+			var b3 := Button.new()
+			b3.flat = true
+			b3.focus_mode = FOCUS_NONE
+			b3.pressed.connect(func(): lente_bio(bio))
+			UI.metti(_pannello, b3, Rect2(bx2, y, mw, mh))
+		else:
+			var pp := UI.pannello(Color(0.12, 0.11, 0.1, 0.85), Color.TRANSPARENT, 0, 10, false)
+			UI.metti(_pannello, pp, Rect2(bx2, y, mw, mh))
+			var lt := UI.testo("Biosfera stabile: nessuna carta biosfera in questo turno.", 18, UI.CARTA2, UI.font_cond)
+			lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			UI.metti(_pannello, lt, Rect2(bx2 + 8, y + 4, mw - 16, mh - 8))
+		eh = mh
+	elif int(s.carta) > 0:
 		var ct := UI.quadro(UI.img("carte/et%02d.webp" % int(s.carta)), Vector2(ew, eh))
 		UI.metti(_pannello, ct, Rect2(r.position.x, y, ew, eh))
 		var bt := Button.new()
@@ -209,8 +253,10 @@ func _decisione(r: Rect2) -> void:
 			for k in o.size():
 				var op: Dictionary = o[k]
 				match op.k:
-					"popola", "neotenia", "resuscita":
+					"popola", "neotenia", "resuscita", "taglia":
 						bott.append([op.t, k, UI.CARTA])
+					"medea":
+						bott.append([op.t, k, Color(0.93, 0.62, 0.60)])
 					"promuovi":
 						prom = true
 			if prom:
@@ -396,7 +442,12 @@ func _descr_orient(od: Dictionary) -> String:
 		t += ", recessione " + Motore.ORGANO_BREVE[od.recessione]
 	if int(od.scheletro) >= 0:
 		t += ", numero scheletrico %d" % int(od.scheletro)
-	if int(od.veleno) or od.mostro != "":
+	if m != null and m.ach():
+		if int(od.veleno):
+			t += ", velenosa (solo carnivori velenosi o più grandi la mangiano)"
+		if od.mostro != "":
+			t += ", mostro %s (vale tanti organi quanto la taglia)" % Motore.ORGANO_BREVE[od.mostro]
+	elif int(od.veleno) or od.mostro != "":
 		t += " (veleno e mostri non contano nel gioco Dente e Artiglio)"
 	return t + "."
 
@@ -466,6 +517,13 @@ func _scheda(g: int, r: Rect2) -> void:
 	nm.clip_text = true
 	UI.metti(_pannello, nm, Rect2(r.position.x + 12, r.position.y + 5, r.size.x - 130, 32))
 	var pt := m.punti(g)
+	if m.ach() and int(s.get("medea", -1)) == g:
+		var md := UI.pannello(Color(0.55, 0.08, 0.10), Color.WHITE, 2, 8, false)
+		UI.metti(_pannello, md, Rect2(r.end.x - 212, r.position.y + 7, 84, 28))
+		var ml := UI.testo("MEDEA", 18, Color.WHITE, UI.font_cond_b, false)
+		ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		UI.metti(_pannello, ml, Rect2(r.end.x - 212, r.position.y + 8, 84, 26))
+		nm.size.x = r.size.x - 230
 	var sc := UI.testo("%d punti" % int(pt.totale), 22, UI.TESTO_SU[col], UI.font_cond_b, false)
 	sc.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	UI.metti(_pannello, sc, Rect2(r.end.x - 120, r.position.y + 5, 108, 32))
@@ -505,6 +563,15 @@ func _disegna_specie(c: Control, g: int, f: String, rh: float) -> void:
 	c.draw_string(UI.font_cond, Vector2(h * 1.15 + 26, h * 0.68), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 4, UI.GRIGIO)
 	# cubetti per colore: basali pieni, extra con il +
 	var x := h * 1.15 + 58
+	if m.ach():
+		# dado della taglia, poi veleno
+		var ld := clampf(h * 0.5, 12, 22)
+		UI.disegna_dado(c, Rect2(x, h * 0.5 - ld / 2, ld, ld), m.taglia(sp), UI.GIOCATORE[col] if col != "W" else Color(0.85, 0.83, 0.78), UI.TESTO_SU[col] if col != "W" else UI.INCHIOSTRO)
+		x += ld + 8
+		if m.velenosa(sp):
+			c.draw_circle(Vector2(x + ld * 0.4, h * 0.5), ld * 0.4, Color(0.1, 0.1, 0.1))
+			c.draw_circle(Vector2(x + ld * 0.4, h * 0.5), ld * 0.18, UI.ROSSO)
+			x += ld + 4
 	var lato := clampf(h * 0.42, 10, 20)
 	for cc in ["R", "Y", "G", "B", "W"]:
 		var nb := 0
@@ -514,7 +581,13 @@ func _disegna_specie(c: Control, g: int, f: String, rh: float) -> void:
 		var tot := m.organi(sp, cc)
 		if tot == 0:
 			continue
+		var mostro := false
+		for mm in sp.mut:
+			if mm.get("mostro", "") == cc:
+				mostro = true
 		UI.disegna_cubo(c, Vector2(x + lato * 0.5, h * 0.5), lato, UI.ORGANO[cc], false)
+		if mostro:
+			c.draw_arc(Vector2(x + lato * 0.5, h * 0.5), lato * 0.78, 0, TAU, 20, UI.ROSSO, 2.5)
 		var lab := "%d" % tot
 		if tot > nb:
 			lab = "%d" % tot if nb == 0 else "%d" % tot
@@ -572,7 +645,7 @@ func _evidenzia() -> void:
 					for c in e[rr]:
 						if int(c.g) == g and c.f == forma_disp:
 							mappa.segna[int(e.id)] = Color(1, 1, 1, 0.55)
-		"madre", "resuscita", "malattia", "endotermo":
+		"madre", "resuscita", "malattia", "endotermo", "medea_da", "medea_a":
 			for op in o:
 				if op.has("e"):
 					mappa.evid[int(op.e)] = {"col": UI.OCRA, "testo": ""}
@@ -630,16 +703,22 @@ func _scegli_fra(cand: Array, evidenziata := -1) -> void:
 
 func _info_esagono(i: int) -> void:
 	var e: Dictionary = m.s.esagoni[i]
-	var f := _finestra(Vector2(560, 360))
-	UI.metti(f, UI.titolo(m.nome_esagono(i).to_upper(), 26), Rect2(20, 16, 520, 36))
-	var t := "Bioma: %s. Corridore: %s.\n" % [Motore.BIOMA[e.b], "giallo (inseguimento)" if Motore.CORRIDORE[e.b] == "Y" else "rosso (agguato)"]
+	var f := _finestra(Vector2(600, 400))
+	UI.metti(f, UI.titolo(m.nome_esagono(i).to_upper(), 26), Rect2(20, 16, 560, 36))
+	var b := m.bioma(e)
+	var t := "Bioma: %s. Corridore: %s.\n" % [Motore.BIOMA[b], "giallo (inseguimento)" if Motore.CORRIDORE[b] == "Y" else "rosso (agguato)"]
+	if m.ach():
+		var dsc: String = e.get("d", "")
+		if dsc != "" and not e.get("off", false):
+			t = "Bioma: %s (%s sotto il disco). Corridore: %s.\n" % [Motore.BIOMA[b], Motore.BIOMA[e.b].to_lower(), "giallo (inseguimento)" if Motore.CORRIDORE[b] == "Y" else "rosso (agguato)"]
+		t += "Latitudine %d, nicchia di umidità %s.\n" % [m.latitudine(int(e.r)), "verde (umida)" if m.umidita(i) == "G" else "bianca (arida)"]
 	for rr in ["C", "E"]:
 		for c in e[rr]:
 			t += "%s %s di %s%s\n" % ["Carnivoro" if rr == "C" else "Erbivoro", Motore.NOME_FORMA[c.f].to_lower(), m.nome(int(c.g)), " (in pericolo)" if c.p else ""]
 	if e.C.is_empty() and e.E.is_empty():
 		t += "Nessun creeple."
-	UI.metti(f, UI.testo(t, 22), Rect2(20, 60, 520, 220))
-	UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(380, 296, 160, 50))
+	UI.metti(f, UI.testo(t, 21), Rect2(20, 60, 560, 260))
+	UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(420, 336, 160, 50))
 
 # ---------------------------------------------------------------- finestre
 func _finestra(dim: Vector2) -> Control:
@@ -666,6 +745,10 @@ func lente_evento(id: int) -> void:
 	var r: Rect2 = f.get_meta("r")
 	UI.metti(f, UI.quadro(UI.img("carte/et%02d.webp" % id), Vector2(w - 40, (w - 40) * 524 / 800)), Rect2(20, 20, w - 40, (w - 40) * 524 / 800))
 	var ev: Dictionary = Motore.ET[id]
+	if m.ach():
+		var righe := [Motore.descrivi_alto(ev.alto)] + Motore.descrivi_passi(ev.passi)
+		_lente_testo(f, r, righe, w)
+		return
 	var eff := []
 	if int(ev.mutageno):
 		eff.append("mutageno")
@@ -676,6 +759,135 @@ func lente_evento(id: int) -> void:
 	var t := "Nel gioco Dente e Artiglio conta: " + (", ".join(eff) if not eff.is_empty() else "solo l'ordine di gioco") + "."
 	UI.metti(f, UI.testo(t, 22), Rect2(20, r.size.y - 70, w - 240, 56))
 	UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(w - 200, r.size.y - 70, 180, 52))
+
+func _lente_testo(f: Control, r: Rect2, righe: Array, w: float) -> void:
+	var t := "\n".join(righe)
+	var fs := 21
+	while fs > 14 and UI.font_txt.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, w - 260, fs).y > 92:
+		fs -= 1
+	UI.metti(f, UI.testo(t, fs), Rect2(20, r.size.y - 96, w - 250, 90))
+	UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(w - 200, r.size.y - 70, 180, 52))
+
+func lente_bio(id: int) -> void:
+	var w := minf(W * 0.8, 1100)
+	var hh := (w - 40) * 524 / 800
+	if hh + 130 > H - 20:
+		hh = H - 150
+		w = hh * 800 / 524 + 40
+	var f := _finestra(Vector2(w, hh + 130))
+	var r: Rect2 = f.get_meta("r")
+	UI.metti(f, UI.quadro(UI.img("carte/bio%d.webp" % id), Vector2(w - 40, hh)), Rect2(20, 20, w - 40, hh))
+	var b: Dictionary = Motore.BIO[id]
+	var righe := ["Carta %s, cratone colpito: %s." % [Motore.NOME_MAZZO[b.mazzo], b.cr]] + Motore.descrivi_passi(b.passi)
+	_lente_testo(f, r, righe, w)
+
+## Tabellone del serbatoio: ossigeno, nuvole e atmosfera con i loro dischi (D10).
+const POS_OSSIGENO := [[177, 1815], [250, 1727], [177, 1635], [250, 1545], [177, 1455], [250, 1363], [177, 1272], [104, 1180], [177, 1090], [104, 1000], [177, 908], [104, 818], [177, 727], [104, 635], [177, 545], [104, 450], [177, 360], [104, 270]]
+const POS_NUVOLE := [1810, 1672, 1535, 1397, 1260, 1122, 985, 850, 712, 575, 437, 300]
+const POS_ATMOSFERA := [1800, 1675, 1545, 1420, 1290, 1165, 1040, 910, 785, 655, 530, 400, 275]
+
+func _serbatoio(r: Rect2) -> void:
+	if r.size.x < 100:
+		_serbatoio_compatto(r)
+		return
+	var tex := UI.img("serbatoio.webp")
+	var sc := minf(r.size.x / 938.0, r.size.y / 1945.0)
+	var dim := Vector2(938, 1945) * sc
+	var rr := Rect2(r.position + Vector2((r.size.x - dim.x) / 2, 0), dim)
+	var d := Disegno.new(func(c: Control): _disegna_serbatoio(c, tex, sc, false))
+	UI.metti(_pannello, d, rr)
+	var bt := Button.new()
+	bt.flat = true
+	bt.focus_mode = FOCUS_NONE
+	bt.pressed.connect(lente_serbatoio)
+	UI.metti(_pannello, bt, rr)
+	# il clima sotto il tabellone, se resta spazio
+	var resto := r.size.y - dim.y
+	if resto > 30:
+		var lt := UI.testo(Motore.NOME_CLIMA[m.clima()], 20, UI.CARTA, UI.font_cond_b, false)
+		lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		UI.metti(_pannello, lt, Rect2(r.position.x, rr.end.y + 2, r.size.x, 28))
+
+func _serbatoio_compatto(r: Rect2) -> void:
+	var pn := UI.pannello(Color(0.07, 0.07, 0.06, 0.85), Color.TRANSPARENT, 0, 10, false)
+	UI.metti(_pannello, pn, r)
+	var d := Disegno.new(func(c: Control):
+		var s: Dictionary = m.s
+		var cols := [[Color(0.20, 0.45, 0.20), 18, int(s.serb.O)], [Color(0.55, 0.60, 0.66), 12, int(s.serb.N)], [Color(0.75, 0.42, 0.18), 13, s.serb.A.size()]]
+		var cw := (c.size.x - 8) / 3.0
+		var alto := c.size.y - 30
+		for k in 3:
+			var x := 4 + k * cw
+			c.draw_rect(Rect2(x + 1, 22, cw - 2, alto), cols[k][0])
+			var n: int = cols[k][1]
+			var passo := alto / n
+			var rd := minf(cw * 0.40, passo * 0.45)
+			for j in n:
+				var p := Vector2(x + cw / 2, 22 + alto - passo * (j + 0.5))
+				if j < int(cols[k][2]):
+					var colore := Color(0.25, 0.75, 0.30)
+					if k == 1:
+						colore = Color(0.97, 0.97, 0.95)
+					elif k == 2:
+						colore = Color(0.06, 0.06, 0.06) if s.serb.A[j] == "B" else Color(0.97, 0.97, 0.95)
+					_disco(c, p, rd, colore)
+				else:
+					c.draw_arc(p, rd * 0.7, 0, TAU, 16, Color(1, 1, 1, 0.25), 1.0)
+			c.draw_string(UI.font_cond_b, Vector2(x, 17), ["O2", "NUV", "ATM"][k], HORIZONTAL_ALIGNMENT_CENTER, cw, 13, UI.CARTA))
+	UI.metti(_pannello, d, r)
+	var bt := Button.new()
+	bt.flat = true
+	bt.focus_mode = FOCUS_NONE
+	bt.pressed.connect(lente_serbatoio)
+	UI.metti(_pannello, bt, r)
+
+func _disegna_serbatoio(c: Control, tex: Texture2D, sc: float, grande: bool) -> void:
+	if tex:
+		c.draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2(938, 1945) * sc), false)
+	var s: Dictionary = m.s
+	var rd := 48.0 * sc
+	for k in int(s.serb.O):
+		var p: Array = POS_OSSIGENO[k]
+		_disco(c, Vector2(p[0], p[1]) * sc, rd, Color(0.25, 0.72, 0.30))
+	for k in int(s.serb.N):
+		_disco(c, Vector2(441, POS_NUVOLE[k]) * sc, rd, Color(0.97, 0.97, 0.95))
+	for k in s.serb.A.size():
+		_disco(c, Vector2(726, POS_ATMOSFERA[k]) * sc, rd, Color(0.08, 0.08, 0.08) if s.serb.A[k] == "B" else Color(0.97, 0.97, 0.95))
+
+func _disco(c: Control, p: Vector2, r: float, col: Color) -> void:
+	c.draw_circle(p + Vector2(r * 0.1, r * 0.15), r, Color(0, 0, 0, 0.4))
+	c.draw_circle(p, r, col)
+	c.draw_arc(p, r, 0, TAU, 28, Color(0, 0, 0, 0.75), maxf(1.5, r * 0.1))
+	c.draw_arc(p, r * 0.6, 0, TAU, 24, Color(1, 1, 1, 0.3) if col.v < 0.9 else Color(0, 0, 0, 0.15), maxf(1.0, r * 0.07))
+
+func lente_serbatoio() -> void:
+	var f := _finestra(Vector2(minf(W - 40, 1200), H - 40))
+	var r: Rect2 = f.get_meta("r")
+	var hh := r.size.y - 40
+	var sc := hh / 1945.0
+	var tex := UI.img("serbatoio.webp")
+	var d := Disegno.new(func(c: Control): _disegna_serbatoio(c, tex, sc, true))
+	UI.metti(f, d, Rect2(20, 20, 938 * sc, hh))
+	var x := 40 + 938 * sc
+	var w := r.size.x - x - 20
+	var s: Dictionary = m.s
+	var verde := -1
+	for g in s.giocatori.size():
+		if s.giocatori[g].col == "G":
+			verde = g
+	var t := "CLIMA: %s (carte biosfera «%s»).\n\n" % [Motore.NOME_CLIMA[m.clima()].to_upper(), Motore.NOME_MAZZO[m.mazzo_biosfera()]]
+	t += "Ossigeno %d%% (%d dischi): %d azioni per turno, limite di organi %d ai mutageni (cuore scuro). %s.\n\n" % [m.ossigeno_perc(), int(s.serb.O), int(Motore.DATI.serbatoio.ossigeno.azioni[s.serb.O]), int(Motore.DATI.serbatoio.ossigeno.cuori[s.serb.O]), "Ci sono microbi" if m.microbi() else "Zona degli incendi"]
+	t += "Nuvole: albedo %s (%d dischi), limite di organi %d per il Verde (cuore verde). %s.\n\n" % [m.albedo(), int(s.serb.N), int(Motore.DATI.serbatoio.nuvole.cuori[s.serb.N]), "Cielo coperto" if m.nuvoloso() else ("Precipitazioni" if m.precipitazioni() else "Niente precipitazioni")]
+	t += "Atmosfera: %d dischi su 13. Il Verde ha %d azioni. Con l'atmosfera piena arriva la serra galoppante e la partita finisce.\n\n" % [s.serb.A.size(), int(Motore.DATI.serbatoio.atmosfera.azioni[s.serb.A.size()])]
+	t += "Ogni organo bianco alza di 2 il limite di organi. I dischi passano da una riserva all'altra con gli eventi; Medea decide dove (ora è %s)." % m.nome(int(s.medea))
+	var fs := 22
+	while fs > 14 and UI.font_txt.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y > r.size.y - 360:
+		fs -= 1
+	UI.metti(f, UI.titolo("SERBATOIO", 30), Rect2(x, 24, w, 40))
+	UI.metti(f, UI.testo(t, fs), Rect2(x, 74, w, r.size.y - 360))
+	var mw := minf(w * 0.5, 180.0)
+	UI.metti(f, UI.quadro(UI.img("medea.webp"), Vector2(mw, mw * 1028 / 673)), Rect2(x, r.size.y - 30 - mw * 1028 / 673, mw, mw * 1028 / 673))
+	UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(r.size.x - 200, r.size.y - 72, 180, 52))
 
 ## Il tableau di un giocatore: tutte le specie con genotipo, organi, mutazioni e personalità.
 ## Se è il turno di azione di quel giocatore, le mutazioni si promuovono da qui.
@@ -723,6 +935,8 @@ func _colonna_specie(f: Control, g: int, ff: String, r: Rect2, promo: Dictionary
 	UI.metti(f, UI.titolo(Motore.NOME_FORMA_PL[ff].to_upper(), 24), Rect2(r.position.x + 70, y + 8, r.size.x - 80, 32))
 	y += 50
 	var info := "In mappa %d · non nati %d · nuovi nati %d · dispersione %d" % [m.conta_mappa(g, ff), m.non_nati(g, ff), int(sp.neo), m.punti_dispersione(sp)]
+	if m.ach():
+		info += " · taglia %d (massimo %d)%s%s" % [m.taglia(sp), m.max_genotipo(sp), " · velenosa" if m.velenosa(sp) else "", " · endoterma" if m.endotermo(sp) else ""]
 	UI.metti(f, UI.testo(info, 18, UI.GRIGIO, UI.font_cond), Rect2(r.position.x + 10, y, r.size.x - 20, 46))
 	y += 46
 	# genotipo

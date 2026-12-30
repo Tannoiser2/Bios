@@ -34,6 +34,8 @@ func _giro() -> void:
 	await scatta("2_menu")
 	main.modo = "locale"
 	main.scelte.n = 4
+	if OS.get_environment("GIOCO") != "":
+		main.scelte.gioco = OS.get_environment("GIOCO")
 	main._prepara()
 	await scatta("3_prepara")
 	main.scelte.posti[0].tipo = "ia2"

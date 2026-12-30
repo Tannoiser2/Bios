@@ -29,11 +29,16 @@ func _ready() -> void:
 	clip_contents = true
 	resized.connect(func(): if _auto: adatta())
 
+var _firma := ""
+
 func imposta(mm: Motore) -> void:
 	var prima := m == null
 	m = mm
-	if prima:
+	# nel gioco Achterbahn i continenti si spostano: se la mappa cambia forma si reinquadra
+	var firma := str(m.s.get("cratoni", "")) + str(m.s.get("terre", ""))
+	if prima or (firma != _firma and _auto):
 		adatta()
+	_firma = firma
 	queue_redraw()
 
 func centro_esagono(i: int) -> Vector2:
@@ -42,10 +47,26 @@ func centro_esagono(i: int) -> Vector2:
 	var r := float(e.r)
 	return Vector2(R * sqrt(3.0) * (q + r / 2.0), R * 1.5 * r)
 
+## L'esagono si vede? (al largo: solo se lo scaffale non è coperto da un cratone)
+func visibile(i: int) -> bool:
+	var e: Dictionary = m.s.esagoni[i]
+	if not e.get("off", false):
+		return true
+	return m._idx.get(Vector2i(int(e.q), int(e.r)), -1) == i
+
 func _limiti() -> Rect2:
 	var r := Rect2()
 	var primo := true
+	if m.ach():
+		# la striscia delle latitudini a sinistra
+		var mn := 999.0
+		for i in m.s.esagoni.size():
+			mn = minf(mn, centro_esagono(i).x)
+		r = Rect2(Vector2(mn - R * 2.6, -R * 1.0), Vector2(R, R * 1.5 * 7 + R * 2.0))
+		primo = false
 	for i in m.s.esagoni.size():
+		if not visibile(i):
+			continue
 		var c := centro_esagono(i)
 		var b := Rect2(c - Vector2(R * 0.9, R), Vector2(R * 1.8, R * 2))
 		if primo:
@@ -61,7 +82,7 @@ func adatta() -> void:
 		return
 	var b := _limiti()
 	zoom = minf((size.x - 40) / b.size.x, (size.y - 40) / b.size.y)
-	zoom = clampf(zoom, 0.25, 2.0)
+	zoom = clampf(zoom, 0.06, 2.0)
 	ang = 0.0
 	off = size / 2 - b.get_center() * zoom
 	_auto = true
@@ -84,6 +105,8 @@ func esagono_in(p: Vector2) -> Array:
 	var best := -1
 	var bd := 1e9
 	for i in m.s.esagoni.size():
+		if not visibile(i):
+			continue
 		var d := w.distance_to(centro_esagono(i))
 		if d < bd:
 			bd = d
@@ -97,13 +120,21 @@ func _draw() -> void:
 		return
 	draw_set_transform_matrix(_xf_vera())
 	var s: Dictionary = m.s
+	if m.ach():
+		_disegna_latitudini()
 	# ombra del continente
 	for i in s.esagoni.size():
+		if s.esagoni[i].get("off", false):
+			continue
 		var c := centro_esagono(i)
 		draw_colored_polygon(_esa(c + Vector2(6, 10), R * 1.02), Color(0, 0, 0, 0.35))
 	for i in s.esagoni.size():
 		var e: Dictionary = s.esagoni[i]
 		var c := centro_esagono(i)
+		if e.get("off", false):
+			if visibile(i):
+				_disegna_largo(e, c)
+			continue
 		var t := UI.img("mappa/%s_%d.webp" % [e.cr, int(e.k)])
 		if t:
 			var w := R * sqrt(3.0)
@@ -111,8 +142,22 @@ func _draw() -> void:
 			draw_texture_rect(t, Rect2(c - Vector2(w, h) / 2, Vector2(w, h)), false)
 		else:
 			draw_colored_polygon(_esa(c, R), UI.BIOMA_COL[e.b])
+	# dischi del clima e dadi della latitudine
+	if m.ach():
+		for i in s.esagoni.size():
+			var e: Dictionary = s.esagoni[i]
+			if not e.get("off", false) and e.get("d", "") != "":
+				_disegna_disco(centro_esagono(i) + Vector2(R * 0.52, -R * 0.05), R * 0.24, e.d)
+		for cr in s.cratoni:
+			if s.cratoni[cr].dado:
+				for i in s.esagoni.size():
+					var e2: Dictionary = s.esagoni[i]
+					if e2.cr == cr and not e2.get("off", false) and int(e2.k) == 3:
+						UI.disegna_dado(self, Rect2(centro_esagono(i) + Vector2(-R * 0.70, -R * 0.23), Vector2(R * 0.36, R * 0.36)), int(s.cratoni[cr].r), Color(0.45, 0.30, 0.18), Color.WHITE)
 	# bordi dei cratoni e degli esagoni
 	for i in s.esagoni.size():
+		if s.esagoni[i].get("off", false):
+			continue
 		var c := centro_esagono(i)
 		var p := _esa(c, R)
 		p.append(p[0])
@@ -136,6 +181,8 @@ func _draw() -> void:
 		draw_polyline(p4, Color.WHITE, 4.0)
 	# creeple
 	for i in s.esagoni.size():
+		if not visibile(i):
+			continue
 		var e: Dictionary = s.esagoni[i]
 		var c := centro_esagono(i)
 		_disegna_gruppo(e.C, c + Vector2(0, -R * 0.40), s)
@@ -153,6 +200,65 @@ func _draw() -> void:
 		var r := Rect2(sp - Vector2(w / 2 + 10, fs * 0.62), Vector2(w + 20, fs * 1.3))
 		draw_style_box(UI.stile(Color(0.08, 0.07, 0.06, 0.82), evid[i].col, 2, 8), r)
 		draw_string(f, Vector2(r.position.x + 10, r.position.y + fs * 0.98), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+
+## Uno scaffale al largo: mezza luna d'acqua con il carbonio (nero) e la fioritura (verde).
+func _disegna_largo(e: Dictionary, c: Vector2) -> void:
+	var p := _esa(c, R * 0.92)
+	draw_colored_polygon(p, Color(0.62, 0.82, 0.86, 0.55))
+	p.append(p[0])
+	draw_polyline(p, Color(1, 1, 1, 0.6), 3.0)
+	var d: String = e.get("d", "")
+	if d.begins_with("B"):
+		_disegna_disco(c + Vector2(0, -R * 0.02), R * 0.34, "B")
+	if d == "BG":
+		_disegna_disco(c + Vector2(R * 0.06, -R * 0.10), R * 0.30, "G")
+
+func _disegna_disco(c: Vector2, r: float, col: String) -> void:
+	var fondo: Color = {"G": Color(0.25, 0.72, 0.30, 0.92), "B": Color(0.08, 0.08, 0.08), "W": Color(0.97, 0.97, 0.95)}[col]
+	draw_circle(c + Vector2(r * 0.12, r * 0.18), r, Color(0, 0, 0, 0.35))
+	draw_circle(c, r, fondo)
+	draw_arc(c, r, 0, TAU, 32, Color(0, 0, 0, 0.7) if col != "B" else Color(0.5, 0.5, 0.5), maxf(2.0, r * 0.12))
+	draw_arc(c, r * 0.62, 0, TAU, 24, Color(1, 1, 1, 0.25) if col != "W" else Color(0, 0, 0, 0.12), maxf(1.5, r * 0.08))
+
+## Striscia delle latitudini (C1j): una fascia per latitudine, verde umida o bianca arida, venti e equatore.
+func _disegna_latitudini() -> void:
+	var fasce := m.striscia()
+	var mn := 999.0
+	var mx := -999.0
+	for i in m.s.esagoni.size():
+		if visibile(i):
+			mn = minf(mn, centro_esagono(i).x)
+			mx = maxf(mx, centro_esagono(i).x)
+	var x0 := mn - R * 2.5
+	var x1 := mx + R * 1.2
+	for lat in 8:
+		var y := R * 1.5 * lat
+		var umida := fasce[lat] == "G"
+		var col := Color(0.35, 0.62, 0.25, 0.16) if umida else Color(0.92, 0.95, 1.0, 0.13)
+		draw_rect(Rect2(x0, y - R * 0.75, x1 - x0, R * 1.5), col)
+		draw_line(Vector2(x0, y - R * 0.75), Vector2(x1, y - R * 0.75), Color(1, 1, 1, 0.10), 2.0)
+		# dado della latitudine
+		var dc := Vector2(x0 + R * 0.55, y)
+		UI.disegna_dado(self, Rect2(dc - Vector2(R * 0.31, R * 0.31), Vector2(R * 0.62, R * 0.62)), lat, Color(0.42, 0.68, 0.27) if umida else Color(0.97, 0.97, 0.95), Color(0.1, 0.1, 0.1))
+		# vento
+		var w = Motore.DATI.serbatoio.vento.get(str(lat), "")
+		if m.s.get("vento", false):
+			_freccia(Vector2(x0 + R * 1.35, y - R * 0.22), -1)
+			_freccia(Vector2(x0 + R * 1.35, y + R * 0.22), 1)
+		elif w != "":
+			_freccia(Vector2(x0 + R * 1.35, y), 1 if w == "E" else -1)
+	# equatore
+	var ye := R * 1.5 * 3.5
+	draw_line(Vector2(x0, ye), Vector2(x1, ye), Color(1, 1, 1, 0.55), 4.0)
+	draw_string(UI.font_cond_b, Vector2(x0 + R * 0.2, ye - 8), "EQUATORE", HORIZONTAL_ALIGNMENT_LEFT, -1, int(R * 0.22), Color(1, 1, 1, 0.8))
+
+func _freccia(c: Vector2, verso: int) -> void:
+	var l := R * 0.55
+	var a := c - Vector2(l * 0.5 * verso, 0)
+	var b := c + Vector2(l * 0.5 * verso, 0)
+	draw_line(a, b - Vector2(R * 0.12 * verso, 0), Color.WHITE, R * 0.08)
+	var t := PackedVector2Array([b, b - Vector2(R * 0.22 * verso, -R * 0.14), b - Vector2(R * 0.22 * verso, R * 0.14)])
+	draw_colored_polygon(t, Color.WHITE)
 
 func _disegna_gruppo(lista: Array, c: Vector2, s: Dictionary) -> void:
 	var n := lista.size()
@@ -268,7 +374,7 @@ func _sposta_schermo(d: Vector2) -> void:
 
 func _zoom_a(p: Vector2, f: float) -> void:
 	var w := mondo_da_schermo(p)
-	zoom = clampf(zoom * f, 0.2, 3.0)
+	zoom = clampf(zoom * f, 0.06, 3.0)
 	# mantiene fermo il punto sotto il cursore
 	var dopo := _xf_vera() * w
 	_sposta_schermo(p - dopo)
@@ -282,7 +388,7 @@ func _gesto(a0: Vector2, b0: Vector2, a1: Vector2, b1: Vector2) -> void:
 	if d0.length() < 5 or d1.length() < 5:
 		return
 	var w := mondo_da_schermo(c0)
-	zoom = clampf(zoom * d1.length() / d0.length(), 0.2, 3.0)
+	zoom = clampf(zoom * d1.length() / d0.length(), 0.06, 3.0)
 	ang += d0.angle_to(d1)
 	var dopo := _xf_vera() * w
 	off += (c1 - dopo).rotated(-ang)

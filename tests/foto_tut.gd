@@ -17,7 +17,7 @@ func _giro() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	main._tutorial()
+	main._tutorial(OS.get_environment("GIOCO") if OS.get_environment("GIOCO") != "" else "dente")
 	var foto := 0
 	var mosse := 0
 	while not main.m.s.fine and mosse < 400:

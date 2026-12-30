@@ -2,8 +2,8 @@
 """Controlla che ogni carattere usato nei testi del gioco esista nei font (niente quadratini).
 
 Uso: python3 tools/controlla_glifi.py
-Legge le stringhe di scripts/*.gd e della pagina dei telefoni e le confronta con Skranji (titoli)
-e Alegreya Sans (testi); aggiunge i testi delle carte. Esce con errore se manca qualcosa.
+Legge le stringhe di scripts/*.gd e della pagina dei telefoni e le confronta con i font del gioco
+(Montserrat e Barlow); aggiunge i nomi delle carte da assets/dati/carte.json. Esce con errore se manca qualcosa.
 """
 import glob, os, re, sys
 from fontTools.ttLib import TTFont
@@ -22,10 +22,13 @@ for f in [R + '/web/js/telefono.js', R + '/web/shell.html', R + '/web/telefono.h
     testi += re.findall(r"'((?:[^'\\]|\\.)*)'", src)
     testi += re.findall(r'`([^`]*)`', src, re.S)
     testi += re.findall(r'>([^<>{}]+)<', src)
-testi += [x for c in __import__('json').load(open(R + '/assets/dati/testi.json', encoding='utf-8')) for x in [c[0]] + c[1]]
+d = __import__('json').load(open(R + '/assets/dati/carte.json', encoding='utf-8'))
+for m in d['mutazioni']:
+    testi += [m['n'], m['A']['n'], m['B']['n']]
+testi += [e['n'] for e in d['eventi']] + [b['n'] for b in d.get('biosfera', [])]
 caratteri = set(''.join(testi)) - set('\n\t\r')
 errori = 0
-for font in ['Skranji_700.ttf', 'AlegreyaSans_500.ttf', 'AlegreyaSans_700.ttf', 'AlegreyaSans_800.ttf', 'AlegreyaSans_500i.ttf']:
+for font in ['Montserrat-ExtraBold.ttf', 'Barlow-Medium.ttf', 'Barlow-Bold.ttf', 'BarlowCondensed-SemiBold.ttf', 'BarlowCondensed-Bold.ttf']:
     cmap = TTFont(R + '/assets/font/' + font).getBestCmap()
     manca = sorted(ch for ch in caratteri if ord(ch) not in cmap and ord(ch) > 31)
     if manca:

@@ -129,6 +129,7 @@ function turno(s, g) {
     const chi = s.giocatori[Number(r.g)];
     box.appendChild(el('h2', { testo: `Turno ${s.turno} · era ${s.era === 1 ? 'I' : 'II'}` }));
     box.appendChild(el('div', { testo: chi ? `Tocca a ${chi.nome}. Guarda la TV.` : 'Un momento...' }));
+    box.appendChild(eventi(s));
     return box;
   }
   if (inviata === stato.v) { box.appendChild(el('div', { testo: 'Scelta inviata...' })); return box; }
@@ -155,11 +156,11 @@ function turno(s, g) {
       box.appendChild(el('h2', { testo: 'Promuovi' }));
       for (const [x, k] of prom) {
         const od = MUT[x.c][x.o];
-        box.appendChild(el('button', { classe: x.spec ? 'lime' : 'ocra', testo: (x.spec ? `Nuova specie di ${FORMA_PL[x.spec]}: ` : `Promuovi (${FORMA_PL[x.f]}): `) + `«${MUT[x.c].n}» → «${od.n}»`, tocca: () => manda(k) }));
+        box.appendChild(el('button', { classe: x.spec ? 'lime' : 'ocra', testo: (x.spec ? `Nuova specie di ${FORMA_PL[x.spec]}: ` : `Promuovi (${FORMA_PL[x.f]}): `) + `«${MUT[x.c].n}» diventa «${od.n}»`, tocca: () => manda(k) }));
       }
     }
     box.appendChild(el('h2', { testo: 'Altre azioni' }));
-    o.forEach((x, k) => { if (['popola', 'neotenia', 'resuscita', 'passa'].includes(x.k)) box.appendChild(el('button', { classe: x.k === 'passa' ? 'grigio' : '', testo: x.t, tocca: () => manda(k) })); });
+    o.forEach((x, k) => { if (['popola', 'neotenia', 'resuscita', 'taglia', 'medea', 'passa'].includes(x.k)) box.appendChild(el('button', { classe: x.k === 'passa' ? 'grigio' : (x.k === 'medea' ? 'medea' : ''), testo: x.t, tocca: () => manda(k) })); });
     return box;
   }
   if (r.tipo === 'disperdi') {
@@ -174,6 +175,27 @@ function turno(s, g) {
   box.appendChild(el('h1', { testo: r.testo || 'Scegli' }));
   o.forEach((x, k) => box.appendChild(el('button', { testo: x.t, tocca: () => manda(k) })));
   return box;
+}
+
+const CLIMA = { ghiacciaia: 'Ghiacciaia', glaciale: 'Era glaciale', fresco: 'Fresco', eden: 'Eden', caldo: 'Caldo', serra: 'Serra', galoppante: 'Serra galoppante' };
+const CLIMI = ['ghiacciaia', 'glaciale', 'fresco', 'fresco', 'eden', 'eden', 'eden', 'caldo', 'caldo', 'caldo', 'caldo', 'serra', 'serra', 'galoppante'];
+
+// Carte dell'evento del turno (ET e, nel gioco Achterbahn, biosfera) e clima.
+function eventi(s) {
+  const d = el('div');
+  const imgs = [];
+  if (s.carta) imgs.push(`img/carte/et${String(s.carta).padStart(2, '0')}.webp`);
+  if (s.gioco === 'achterbahn' && s.bio) imgs.push(`img/carte/bio${s.bio}.webp`);
+  if (imgs.length) {
+    const cc = el('div', { classe: 'carte eventi' });
+    for (const src of imgs) cc.appendChild(el('div', { classe: 'carta larga' }, [el('img', { src, tocca: () => { grande = [src]; disegna(); } })]));
+    d.appendChild(cc);
+  }
+  if (s.gioco === 'achterbahn' && s.serb) {
+    const med = s.giocatori[Number(s.medea)];
+    d.appendChild(el('div', { classe: 'piccolo', testo: `Clima: ${CLIMA[CLIMI[s.serb.A.length]]} · ossigeno ${s.serb.O} dischi · nuvole ${s.serb.N} · atmosfera ${s.serb.A.length}/13 · Medea: ${med ? med.nome : '-'}` }));
+  }
+  return d;
 }
 
 function organi(sp) {
@@ -193,11 +215,11 @@ function conta(s, g, f) {
 function phylum(s, g) {
   const p = s.giocatori[g];
   const box = el('div', { classe: 'box' });
-  box.appendChild(el('div', { classe: 'piccolo', testo: `Fossili ${p.fossili} · archivio ${p.archivio.length}${p.lazzaro ? ' · LAZZARO' : ''}` }));
+  box.appendChild(el('div', { classe: 'piccolo', testo: `Fossili ${p.fossili} · archivio ${p.archivio.length}${p.lazzaro ? ' · LAZZARO' : ''}${s.gioco === 'achterbahn' && Number(s.medea) === g ? ' · hai MEDEA' : ''}` }));
   for (const f of FORME) {
     const sp = p.specie[f];
     if (!sp) continue;
-    box.appendChild(el('h2', { testo: `${FORMA_PL[f]} · in mappa ${conta(s, g, f)}${sp.neo ? ' · nuovi nati ' + sp.neo : ''}` }));
+    box.appendChild(el('h2', { testo: `${FORMA_PL[f]} · in mappa ${conta(s, g, f)}${sp.neo ? ' · nuovi nati ' + sp.neo : ''}${s.gioco === 'achterbahn' ? ' · taglia ' + (sp.taglia || 1) : ''}` }));
     box.appendChild(organi(sp));
     const cc = el('div', { classe: 'carte' });
     for (const m of sp.mut) {
