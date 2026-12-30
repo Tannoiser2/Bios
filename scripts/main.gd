@@ -152,7 +152,12 @@ func _menu() -> void:
 	var B := []
 	if salvata != "":
 		B.append(["Riprendi la partita", "Continua da dove eri rimasto", func(): _riprendi(salvata)])
+	var sg := rete.carica("bios_genesis")
+	if sg != "":
+		B.append(["Riprendi Bios: Genesis", "Continua la partita di Genesis in corso", func(): _genesis(false, sg)])
 	B.append(["Nuova partita", "Su questo schermo: contro l'IA o passandovi il dispositivo", func(): modo = "locale"; _prepara()])
+	B.append(["Bios: Genesis", "Il primo gioco della trilogia: l'origine della vita", func(): _genesis(false)])
+	B.append(["Campagna della trilogia", "Genesis, poi Megafauna: i risultati passano da un gioco all'altro", func(): _genesis(true)])
 	B.append(["Sulla TV con i telefoni", "Lo schermo fa da tavolo, ognuno gioca dal suo telefono con il QR code", func(): modo = "tv"; _prepara()])
 	B.append(["Tutorial guidato", "Dente e Artiglio con una guida che consiglia ogni mossa", func(): _tutorial("dente")])
 	B.append(["Tutorial Achterbahn", "Il gioco completo con il clima, guidato mossa per mossa", func(): _tutorial("achterbahn")])
@@ -171,6 +176,67 @@ func _menu() -> void:
 	if errore != "":
 		var e := UI.testo(errore, 22, UI.ROSSO)
 		UI.metti(c, e, Rect2(x, H - 44, w, 34))
+
+# ---------------------------------------------------------------- Bios: Genesis e campagna della trilogia
+var gen: GenMain
+
+func _genesis(camp: bool, ripresa := "") -> void:
+	schermata = "genesis"
+	UI.svuota(strato)
+	tav.visible = false
+	if gen:
+		gen.queue_free()
+	gen = GenMain.new()
+	gen.rete = rete
+	gen.in_campagna = camp
+	add_child(gen)
+	move_child(gen, strato.get_index())
+	gen.esci.connect(func(): gen.queue_free(); gen = null; _menu())
+	gen.campagna.connect(_da_genesis)
+	if ripresa == "" or not gen.riprendi(ripresa):
+		gen.prepara()
+
+## Fine di Genesis in campagna: i macroorganismi decidono i phylum di Megafauna, il resto diventa la dote iniziale.
+func _da_genesis(ris: Array) -> void:
+	var tipi := {}
+	if gen:
+		for pp in gen.scelte.posti:
+			tipi[pp.col] = pp.tipo
+		gen.queue_free()
+		gen = null
+	modo = "locale"
+	scelte.campagna = true
+	scelte.trilogia = true
+	if scelte.get("gioco", "dente") not in ["dente", "achterbahn"]:
+		scelte.gioco = "achterbahn"
+	var usati := []
+	var posti := []
+	# prima chi ha un macroorganismo (il suo colore è deciso), poi gli altri
+	var ordine := []
+	for x in ris:
+		if str(x.genesi.get("macro", "")) != "":
+			ordine.append(x)
+	for x in ris:
+		if str(x.genesi.get("macro", "")) == "":
+			ordine.append(x)
+	for x in ordine:
+		var c := ""
+		var mc := str(x.genesi.get("macro", ""))
+		if mc != "" and not usati.has(Motore.MACRO[mc][0]):
+			c = Motore.MACRO[mc][0]
+		if c == "":
+			for c2 in Motore.COLORI:
+				if not usati.has(c2):
+					c = c2
+					break
+		usati.append(c)
+		posti.append({"col": c, "tipo": tipi.get(x.col, "ia2"), "nome": x.nome, "genesi": x.genesi})
+	for c2 in Motore.COLORI:
+		if not usati.has(c2):
+			posti.append({"col": c2, "tipo": "nessuno"})
+	scelte.posti = posti
+	_salva_scelte()
+	_prepara()
 
 # ---------------------------------------------------------------- preparazione
 func _prepara() -> void:
