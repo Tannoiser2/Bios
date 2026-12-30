@@ -10,7 +10,7 @@ var strato: Control
 var m: Motore
 var modo := ""                  # locale, tv, tutorial
 var schermata := "splash"
-var scelte := {"posti": [], "audio": true, "nome": "Giocatore", "casuali": true, "gioco": "dente"}
+var scelte := {"posti": [], "audio": true, "nome": "Giocatore", "casuali": true, "gioco": "dente", "campagna": false, "lunga": false}
 var posti_tv := []              # TV: {g, uid, nome}
 var url_stanza := ""
 var codice_partita := ""
@@ -224,7 +224,7 @@ func _prepara() -> void:
 		var yy := y + 46
 		var tipi := [["umano", "Umano" if modo == "locale" else "Telefono"], ["ia1", "IA facile"], ["ia2", "IA normale"], ["ia3", "IA esperta"], ["nessuno", "Nessuno"]]
 		var bh := 40.0
-		var fisso := 44 + tipi.size() * (bh + 4) + 50 + 8
+		var fisso := 44 + tipi.size() * (bh + 4) + 50 + 8 + (46 if scelte.get("campagna", false) else 0)
 		if att:
 			var nome := LineEdit.new()
 			nome.text = str(pp.get("nome", ""))
@@ -252,10 +252,24 @@ func _prepara() -> void:
 		if att:
 			var cambia := UI.bottone("Cambia phylum", func(): _cambia_colore(i), 19, UI.CARTA2)
 			UI.metti(c, cambia, Rect2(x + 14, yy + 6, iw, 40))
+			if scelte.get("campagna", false):
+				var ge: Dictionary = pp.get("genesi", {})
+				var mc := str(ge.get("macro", ""))
+				var tg: String = "Genesis: " + (Motore.MACRO[mc][2] if mc != "" else "nessuno")
+				var ii2: int = i
+				UI.metti(c, UI.bottone(tg, func(): _genesi(ii2), 18, UI.LIME if mc != "" else UI.CARTA), Rect2(x + 14, yy + 52, iw, 40))
 	var n_att := _attivi().size()
 	if n_att < 2:
-		UI.metti(c, UI.testo("Servono almeno 2 posti occupati.", 22, UI.ROSSO, UI.font_cond_b, false), Rect2(px + 280, py + ph - 76, pw - 640, 40))
+		UI.metti(c, UI.testo("Servono almeno 2 posti occupati.", 22, UI.ROSSO, UI.font_cond_b, false), Rect2(px + 30, py + ph - 128, pw - 60, 36))
 	var by := py + ph - 86
+	# campagna da Bios: Genesis (C2, C3) e partita lunga di tre ere (A6a)
+	var tw := minf(220, (pw - 60 - 220 - 300 - 40) / 2.0)
+	var tx := px + 30 + 220 + 20
+	var camp: bool = scelte.get("campagna", false)
+	UI.metti(c, UI.bottone("Campagna da Genesis", func(): scelte.campagna = not camp; _prepara(), 18, UI.OCRA if camp else UI.CARTA2), Rect2(tx, by + 6, tw, 48))
+	if gioco == "dente" or gioco == "achterbahn":
+		var lu: bool = scelte.get("lunga", false)
+		UI.metti(c, UI.bottone("Partita lunga (3 ere)", func(): scelte.lunga = not lu; _prepara(), 18, UI.OCRA if lu else UI.CARTA2), Rect2(tx + tw + 10, by + 6, tw, 48))
 	UI.metti(c, UI.bottone("Indietro", _menu, 26), Rect2(px + 30, by, 220, 60))
 	var via := UI.bottone("Inizia" if modo == "locale" else "Apri la stanza", _avvia_preparata, 28, UI.LIME if _attivi().size() >= 2 else UI.CARTA2)
 	via.disabled = _attivi().size() < 2
@@ -335,7 +349,138 @@ func _cfg() -> Dictionary:
 			if not nuovo.has(x):
 				nuovo.append(x)
 		gg = nuovo
-	return {"giocatori": gg, "seme": randi(), "gioco": gioco}
+	var camp: bool = scelte.get("campagna", false)
+	if camp:
+		for j in att.size():
+			var pp2: Dictionary = scelte.posti[att[j]]
+			for x in gg:
+				if x.col == pp2.col:
+					x.genesi = pp2.get("genesi", {})
+	return {"giocatori": gg, "seme": randi(), "gioco": gioco, "campagna": camp, "lunga": scelte.get("lunga", false) and (gioco == "dente" or gioco == "achterbahn")}
+
+# ---------------------------------------------------------------- risultato di Bios: Genesis (campagna)
+## Finestra per scrivere il risultato di Bios: Genesis di un posto: macroorganismo, punti, organi, bionti, endosimbionti.
+func _genesi(i: int) -> void:
+	var c := _pagina()
+	var W := _dim().x
+	var H := _dim().y
+	var pp: Dictionary = scelte.posti[i]
+	if not pp.has("genesi"):
+		pp.genesi = {}
+	var ge: Dictionary = pp.genesi
+	var pw := minf(W - 40, 1400)
+	var ph := minf(H - 40, 900)
+	var px := (W - pw) / 2
+	var py := (H - ph) / 2
+	UI.metti(c, UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true), Rect2(px, py, pw, ph))
+	UI.metti(c, UI.titolo(("Bios: Genesis · posto %d · %s" % [i + 1, Motore.PHYLUM[pp.col]]).to_upper(), 26 if pw > 1100 else 21), Rect2(px + 24, py + 16, pw - 48, 36))
+	var solo: bool = scelte.get("gioco", "") == "marte"
+	var tx := "Scegli il macroorganismo con cui hai finito Bios: Genesis: decide il phylum. Poi i suoi organi (diventano organi basali), i bionti (una mutazione ciascuno) e i punti fatti."
+	if solo:
+		tx = "Solitario: dimmi se hai vinto la partita di Genesis e con quale macroorganismo. Vittoria da terrestre: l'archetipo risorge con le mutazioni dei bionti; vittoria da pianta: giochi anche la pianta; sconfitta: al primo turno si gira un evento."
+	UI.metti(c, UI.testo(tx, 18, UI.GRIGIO), Rect2(px + 24, py + 54, pw - 48, 48))
+	var y := py + 106
+	# macroorganismi: 4 righe per colore, più «nessuno»
+	var chiavi: Array = Motore.MACRO.keys()
+	var bw := (pw - 48 - 5 * 6) / 6.0
+	var bh := clampf((ph - 470) / 3.0, 34, 46)
+	var k := 0
+	for mc in chiavi + [""]:
+		var d = Motore.MACRO.get(mc, ["", false, "Nessuno"])
+		var et: String = d[2] + (" (marino)" if d[1] else "")
+		var sel: bool = str(ge.get("macro", "")) == mc
+		var mcc: String = mc
+		UI.metti(c, UI.bottone(et, func(): _scegli_macro(i, mcc), 16 if bw < 200 else 18, UI.OCRA if sel else (UI.GIOCATORE[d[0]].lerp(UI.CARTA, 0.6) if d[0] != "" else UI.CARTA)), Rect2(px + 24 + (k % 6) * (bw + 6), y + (k / 6) * (bh + 6), bw, bh))
+		k += 1
+	y += 3 * (bh + 6) + 8
+	var col1 := px + 24
+	var col2 := px + pw / 2 + 12
+	var cw := pw / 2 - 36
+	# punti
+	_contatore(c, Rect2(col1, y, cw, 40), "Punti di Genesis", ge, "punti", "", 0, 99, i)
+	if solo:
+		var vinto := bool(ge.get("vinto", false))
+		UI.metti(c, UI.bottone("Genesis vinta", func(): ge.vinto = true; _genesi(i), 18, UI.OCRA if vinto else UI.CARTA), Rect2(col2, y, cw / 2 - 4, 40))
+		UI.metti(c, UI.bottone("Genesis persa", func(): ge.vinto = false; _genesi(i), 18, UI.CARTA if vinto else UI.OCRA), Rect2(col2 + cw / 2 + 4, y, cw / 2 - 4, 40))
+	elif str(ge.get("macro", "")) in ["onicofori", "opabinia"]:
+		UI.metti(c, UI.testo("Onicofori e Opabinia: Arancio o Nero?", 18, UI.INCHIOSTRO, UI.font_cond_b, false), Rect2(col2, y + 8, cw / 2, 28))
+		UI.metti(c, UI.bottone("Arancio", func(): _metti_colore(i, "O"); _genesi(i), 18, UI.OCRA if pp.col == "O" else UI.CARTA), Rect2(col2 + cw / 2, y, cw / 4 - 4, 40))
+		UI.metti(c, UI.bottone("Nero", func(): _metti_colore(i, "B"); _genesi(i), 18, UI.OCRA if pp.col == "B" else UI.CARTA), Rect2(col2 + cw * 0.75, y, cw / 4 - 4, 40))
+	y += 52
+	var nomi := {"R": "rossi", "Y": "gialli", "G": "verdi", "B": "blu"}
+	UI.metti(c, UI.testo("Organi del macroorganismo", 19, UI.INCHIOSTRO, UI.font_gras, false), Rect2(col1, y, cw, 28))
+	UI.metti(c, UI.testo("Bionti (una mutazione ciascuno)", 19, UI.INCHIOSTRO, UI.font_gras, false), Rect2(col2, y, cw, 28))
+	y += 32
+	for cc in ["R", "Y", "G", "B"]:
+		_contatore(c, Rect2(col1, y, cw, 38), "Organi " + nomi[cc], ge, "organi", cc, 0, 6, i)
+		_contatore(c, Rect2(col2, y, cw, 38), "Bionti " + nomi[cc], ge, "bionti", cc, 0, 6, i)
+		y += 44
+	if not solo:
+		# conversione in organi bianchi (C2i) ed endosimbionti (C2k)
+		UI.metti(c, UI.testo("Due organi dello stesso colore diventano un bianco:", 18, UI.INCHIOSTRO, UI.font_cond_b, false), Rect2(col1, y + 8, cw * 0.55, 28))
+		var bx := col1 + cw * 0.55
+		var bwi := cw * 0.45 / 4 - 4
+		for cc in ["R", "Y", "G", "B"]:
+			var bi: Array = ge.get("bianchi", [])
+			var on := bi.has(cc)
+			var ok := int(ge.get("organi", {}).get(cc, 0)) >= 2
+			var ccc: String = cc
+			var b := UI.bottone(nomi[cc], func(): _commuta(ge, "bianchi", ccc); _genesi(i), 16, UI.OCRA if on else UI.CARTA)
+			b.disabled = not ok
+			UI.metti(c, b, Rect2(bx, y, bwi, 40))
+			bx += bwi + 4
+		var ex := col2
+		UI.metti(c, UI.testo("Endosimbionti di:", 18, UI.INCHIOSTRO, UI.font_cond_b, false), Rect2(ex, y + 8, 150, 28))
+		ex += 150
+		for j in _attivi():
+			if j == i:
+				continue
+			var cj: String = scelte.posti[j].col
+			var on2: bool = (ge.get("endo", []) as Array).has(cj)
+			UI.metti(c, UI.bottone(Motore.NOME_COLORE[cj], func(): _commuta(ge, "endo", cj); _genesi(i), 16, UI.OCRA if on2 else UI.CARTA), Rect2(ex, y, 96, 40))
+			ex += 100
+	UI.metti(c, UI.bottone("Fatto", func(): _salva_scelte(); _prepara(), 24, UI.LIME), Rect2(px + pw - 244, py + ph - 76, 220, 58))
+
+func _contatore(c: Control, r: Rect2, testo: String, ge: Dictionary, chiave: String, sotto: String, mn: int, mx: int, i: int) -> void:
+	var v := int(ge.get(chiave, 0)) if sotto == "" else int(ge.get(chiave, {}).get(sotto, 0))
+	UI.metti(c, UI.testo(testo, 18, UI.INCHIOSTRO, UI.font_cond, false), Rect2(r.position.x, r.position.y + 6, r.size.x - 170, 28))
+	var x := r.end.x - 160
+	UI.metti(c, UI.bottone("-", func(): _cambia_val(ge, chiave, sotto, maxi(mn, v - 1)); _genesi(i), 22), Rect2(x, r.position.y, 48, r.size.y))
+	var l := UI.testo(str(v), 22, UI.INCHIOSTRO, UI.font_cond_b, false)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UI.metti(c, l, Rect2(x + 52, r.position.y + 4, 52, 30))
+	UI.metti(c, UI.bottone("+", func(): _cambia_val(ge, chiave, sotto, mini(mx, v + 1)); _genesi(i), 22), Rect2(x + 108, r.position.y, 48, r.size.y))
+
+func _cambia_val(ge: Dictionary, chiave: String, sotto: String, v: int) -> void:
+	if sotto == "":
+		ge[chiave] = v
+	else:
+		if not ge.has(chiave):
+			ge[chiave] = {}
+		ge[chiave][sotto] = v
+
+func _commuta(ge: Dictionary, chiave: String, v: String) -> void:
+	var a: Array = ge.get(chiave, [])
+	if a.has(v):
+		a.erase(v)
+	else:
+		a.append(v)
+	ge[chiave] = a
+
+## Il macroorganismo decide il phylum del posto (C2a-e).
+func _scegli_macro(i: int, mc: String) -> void:
+	scelte.posti[i].genesi.macro = mc
+	if mc != "":
+		_metti_colore(i, Motore.MACRO[mc][0])
+	_genesi(i)
+
+func _metti_colore(i: int, col: String) -> void:
+	if scelte.posti[i].col == col:
+		return
+	for k in 4:
+		if k != i and scelte.posti[k].col == col:
+			scelte.posti[k].col = scelte.posti[i].col
+	scelte.posti[i].col = col
 
 func _nuova_partita() -> void:
 	m = Motore.new()
@@ -619,9 +764,27 @@ func _scarica_log() -> void:
 	var d := {"gioco": "Bios: Megafauna 2a ed. - " + {"dente": "Dente e Artiglio", "achterbahn": "Achterbahn", "marte": "Solitario su Marte", "venere": "Venere"}.get(str(m.s.get("gioco", "dente")), ""), "data": Time.get_datetime_string_from_system(),
 		"giocatori": m.s.giocatori.map(func(p): return {"col": p.col, "nome": p.nome, "ia": p.ia, "liv": p.liv}),
 		"decisioni": registro, "classifica": m.s.get("classifica", []), "storia": m.s.storia, "finale": m.salva_stato()}
+	if m.s.get("campagna", false):
+		d.risultato_campagna = _risultato_campagna()
 	var dove := rete.scarica("bios_log_%s.json" % codice_partita, JSON.stringify(d, " "))
 	if dove != "":
 		print("LOG salvato in ", dove)
+
+## Riassunto per continuare la campagna (Bios: Origins): punti e specie sopravvissute di ogni phylum.
+func _risultato_campagna() -> Array:
+	var a := []
+	for g in m.s.giocatori.size():
+		var p: Dictionary = m.s.giocatori[g]
+		var sp_ris := {}
+		for f in p.specie:
+			var sp: Dictionary = p.specie[f]
+			var mut := []
+			for mm in sp.mut:
+				mut.append(m.nome_mut(mm))
+			sp_ris[Motore.NOME_FORMA[f]] = {"in_mappa": m.conta_mappa(g, f), "organi_basali": sp.bas, "mutazioni": mut,
+				"emozioni": m.emozioni(sp).map(func(c): return Motore.EMOZIONE[c]), "linguaggio": m.ha_linguaggio(sp), "strumenti": sp.str, "taglia": m.taglia(sp)}
+		a.append({"nome": p.nome, "phylum": Motore.PHYLUM[p.col], "punti": int(m.punti(g).totale), "lazzaro": p.lazzaro, "specie": sp_ris})
+	return a
 
 # ---------------------------------------------------------------- fine partita e replay
 func _fine() -> void:
@@ -656,6 +819,9 @@ func _fine() -> void:
 	UI.metti(c, UI.testo(perche, 21, UI.GRIGIO), Rect2(px + 30, py + 78, pw - 60, 58))
 	var cols := ["", "Fossili", "Archivio", "In mappa", "Ospiti", "Emozioni", "Linguaggio", "Tableau", "Totale"]
 	var keys := ["", "fossili", "archivio", "mappa", "ospiti", "emozioni", "linguaggio", "tableau", "totale"]
+	if m.s.get("campagna", false):
+		cols.insert(8, "Genesis")
+		keys.insert(8, "campagna")
 	var cw := (pw - 60) / cols.size()
 	var y := py + 140
 	for i in cols.size():
@@ -668,7 +834,7 @@ func _fine() -> void:
 		var b := UI.pannello(UI.GIOCATORE[pg.col], Color(0, 0, 0, 0.3), 1, 10, false)
 		UI.metti(c, b, Rect2(px + 30, y, pw - 60, 50))
 		for i in cols.size():
-			var t: String = pg.nome if i == 0 else str(int(d[keys[i]]))
+			var t: String = pg.nome if i == 0 else str(int(d.get(keys[i], 0)))
 			var l2 := UI.testo(t, 24, UI.TESTO_SU[pg.col], UI.font_cond_b, false)
 			l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			UI.metti(c, l2, Rect2(px + 30 + i * cw, y + 10, cw, 32))
@@ -679,7 +845,7 @@ func _fine() -> void:
 	var by := py + ph - 86
 	UI.metti(c, UI.bottone("Menu", func(): rete.chiudi(); _menu(), 24), Rect2(px + 30, by, 200, 60))
 	UI.metti(c, UI.bottone("Replay della partita", _avvia_replay, 24, UI.OCRA), Rect2(px + pw / 2 - 260, by, 300, 60))
-	UI.metti(c, UI.bottone("Scarica il LOG per l'IA", _scarica_log, 24, UI.LIME), Rect2(px + pw - 330, by, 300, 60))
+	UI.metti(c, UI.bottone("Scarica il risultato" if m.s.get("campagna", false) else "Scarica il LOG per l'IA", _scarica_log, 24, UI.LIME), Rect2(px + pw - 330, by, 300, 60))
 
 func _grafico(cv: Control) -> void:
 	var st: Array = m.s.storia

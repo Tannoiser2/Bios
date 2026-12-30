@@ -54,8 +54,21 @@ const PAGINE_PIANETI := [
 	{"t": "Scelte di questa versione (pianeti)", "ill": "pianeti", "x": "- Bacini e altopiani dei quattro cratoni sono letti dalla grafica originale: Tharsis e Arabia hanno due bacini ciascuno, Aphrodite e Ishtar tre;\n- i due archetipi iniziali della pianta si mettono a caso accanto al mare;\n- nel solitario la pianta semiautomatica la gioca l'IA con i vincoli del regolamento (puoi giocarla tu mettendo il Verde su Umano);\n- il corridore delle piante aliene è rosso per la pianta di palude e il tubero, giallo per l'alga e il cactus;\n- nella contesa fra due piante resta quella con più organi verdi, poi la più grande; a parità quella che c'era già;\n- il globo dei pianeti è largo 16 esagoni;\n- su Venere fra animali la pianta non è in classifica e non riceve fossili;\n- nei premi fossili di Venere ogni creeple animale vale 2."},
 ]
 
+const PAGINE_CAMPAGNA := [
+	{"t": "La campagna della trilogia Bios", "ill": "copertina", "x": "Bios: Megafauna è il secondo gioco della trilogia: si può continuare la partita di Bios: Genesis (che si gioca a parte, su un tavolo vero o in un'altra app) e poi proseguire in Bios: Origins.\n\nNella preparazione della partita tocca «Campagna da Genesis»: sotto ogni posto compare il pulsante «Genesis», dove scrivi come hai finito Genesis: il macroorganismo, i suoi organi, i bionti, gli endosimbionti e i punti.\n\nConviene giocare la partita lunga (pulsante «Partita lunga»): tre ere, fino a 16 turni, con la cometa di Chicxulub nell'era III, che chiude la partita (A6a).\n\nA fine partita «Scarica il risultato» salva, insieme al LOG, il riassunto per continuare: punti e specie sopravvissute di ogni phylum, con organi, mutazioni, emozioni e strumenti."},
+	{"t": "Da Genesis a Megafauna (C2)", "ill": "copertina", "x": "Il macroorganismo decide il phylum:\n- muschi e funghi: Verde terrestre; Dickinsonia e alghe: Verde marino;\n- lumache e lombrichi: Arancio terrestre; brachiopodi e platelminti: Arancio marino;\n- euripteridi e insetti: Nero terrestre; trilobiti e chetognati: Nero marino;\n- anfibi: Bianco terrestre; stelle marine: Bianco marino;\n- onicofori: Arancio o Nero, a scelta (Opabinia è marino).\n\nTerrestre: l'archetipo parte con tanti organi basali quanti erano gli organi del macroorganismo, degli stessi colori, e con una mutazione non promossa (con un organo extra) per ogni bionte, del suo colore. Ogni due organi dello stesso colore se ne può fare uno bianco, una volta per colore.\n\nMarino: un solo organo iniziale, e al posto della cupola un nuotatore in un mare del suo cratone; al primo cambio di taglia la carta si gira sul lato di terra e diventa un archetipo (kiwi).\n\nLa carta del macroorganismo va nell'archivio fossile (1 punto) e i punti di Genesis si sommano alla fine (colonna «Genesis»). Chi non ha un macroorganismo al primo turno prende solo carte a costo zero."},
+	{"t": "Endosimbionti e campagna in solitario", "ill": "copertina", "x": "Endosimbionti (C2k): se il tuo macroorganismo ospitava bionti endosimbionti di un altro giocatore di questa partita, uno dei tuoi creeple iniziali va sul genotipo del suo archetipo come ospite: per lui vale 1 di popolazione e 1 punto, come il mutualismo.\n\nCampagna in solitario (C3), con il solitario su Marte:\n- Genesis vinta da marino: l'animale parte come archetipo di terra, come nel solitario normale;\n- vinta da terrestre: l'archetipo risorge con una mutazione per ogni bionte, ma senza organi basali;\n- vinta da pianta: giochi anche la pianta, senza le regole della pianta semiautomatica;\n- persa: si parte normalmente, ma l'Ordoviciano non è noioso e al primo turno si gira un evento.\n\nScelte di questa versione: se due posti scelgono macroorganismi dello stesso colore, il secondo prende il colore e l'altro passa al colore libero (conservando il suo risultato di Genesis); l'organo dell'archetipo marino è quello del colore con più organi."},
+]
+
 func _pagine() -> Array:
-	return PAGINE if sez == "dente" else (PAGINE_ACH if sez == "ach" else PAGINE_PIANETI)
+	match sez:
+		"dente":
+			return PAGINE
+		"ach":
+			return PAGINE_ACH
+		"pianeti":
+			return PAGINE_PIANETI
+	return PAGINE_CAMPAGNA
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -83,13 +96,17 @@ func _disegna() -> void:
 	var band := UI.pannello(Color(0.18, 0.16, 0.13), Color.TRANSPARENT, 0, 14, false)
 	UI.metti(self, band, Rect2(px, py, pw, 64))
 	# due sezioni: gioco Dente e Artiglio e gioco completo Achterbahn
-	var sw := clampf(pw * 0.13, 140, 210)
-	var sezioni := [["dente", "Dente e Artiglio"], ["ach", "Achterbahn"], ["pianeti", "Marte e Venere"]]
-	for si in 3:
+	var sw := clampf(pw * 0.115, 124, 200)
+	var sezioni := [["dente", "Dente e Artiglio"], ["ach", "Achterbahn"], ["pianeti", "Marte e Venere"], ["campagna", "Campagna"]]
+	for si in 4:
 		var sid: String = sezioni[si][0]
-		UI.metti(self, UI.bottone(sezioni[si][1], func(): sez = sid; pag = 0; _indice = false; _disegna(), 18, UI.OCRA if sez == sid else UI.CARTA2), Rect2(px + pw - (3 - si) * (sw + 8) - 8, py + 10, sw, 44))
-	var tsz := 28 if pw > 1300 else 22
-	UI.metti(self, UI.titolo(pg.t.to_upper(), tsz, UI.CARTA), Rect2(px + 26, py + 14, pw - 3 * (sw + 8) - 50, 40))
+		UI.metti(self, UI.bottone(sezioni[si][1], func(): sez = sid; pag = 0; _indice = false; _disegna(), 17, UI.OCRA if sez == sid else UI.CARTA2), Rect2(px + pw - (4 - si) * (sw + 6) - 8, py + 10, sw, 44))
+	var tsz := 26 if pw > 1300 else 20
+	var tlw := pw - 4 * (sw + 6) - 50
+	var ft: Font = UI.font_tit
+	while tsz > 13 and ft and ft.get_string_size(pg.t.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, tsz).x > tlw:
+		tsz -= 1
+	UI.metti(self, UI.titolo(pg.t.to_upper(), tsz, UI.CARTA), Rect2(px + 26, py + 14, tlw, 40))
 	# illustrazione a sinistra, testo a destra
 	var iw := pw * 0.40
 	var ih := ph - 64 - 110

@@ -97,7 +97,7 @@ func _barra(r: Rect2) -> void:
 	UI.metti(_pannello, lg, Rect2(14, 18, 250, 30))
 	var s: Dictionary = m.s
 	var era: String = ["Era I · Paleozoico", "Era II · Mesozoico", "Era III · Cenozoico"][clampi(int(s.era) - 1, 0, 2)]
-	var t := UI.testo(("Turno %d di 16   %s" if m.pianeta() else "Turno %d di 11   %s") % [int(s.turno), era], 24, UI.CARTA, UI.font_cond, false)
+	var t := UI.testo("Turno %d di %d   %s" % [int(s.turno), 1 + 5 * m.ere(), era], 24, UI.CARTA, UI.font_cond, false)
 	UI.metti(_pannello, t, Rect2(282, 18, 340, 32))
 	# fasi
 	var fasi := [["eventi", "Eventi"], ["azioni", "Azioni"], ["disperdi", "Dispersione"], ["seppellisci", "Sepolture"]]

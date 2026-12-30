@@ -112,14 +112,15 @@ func nuova(cfg: Dictionary) -> void:
 		"mazzo": {"ry": [], "bg": []}, "scarti": {"ry": [], "bg": []}, "esp": {"ry": [], "bg": []},
 		"et_mazzo": [], "carta": 0, "ordine": [], "coda": [], "rich": {}, "diario": [], "fine": false,
 		"linguaggio": -1, "strumenti": [true, true, true, true], "uid": 0, "dadi": [], "esito": {},
-		"azioni": 0, "attivo": -1, "storia": [], "gioco": str(cfg.get("gioco", "dente"))}
+		"azioni": 0, "attivo": -1, "storia": [], "gioco": str(cfg.get("gioco", "dente")),
+		"lunga": bool(cfg.get("lunga", false)), "campagna": bool(cfg.get("campagna", false))}
 	var cols := []
 	for g in cfg.giocatori:
 		cols.append(g.col)
 	for g in cfg.giocatori:
 		var p := {"col": g.col, "nome": g.get("nome", NOME_COLORE[g.col]), "ia": bool(g.get("ia", false)),
 			"liv": int(g.get("liv", 2)), "skel": SCHELETRO[g.col], "specie": {}, "fossili": 0,
-			"archivio": [], "lazzaro": false}
+			"archivio": [], "lazzaro": false, "genesi": g.get("genesi", {})}
 		s.giocatori.append(p)
 	if pianeta():
 		_prepara_pianeta()
@@ -149,6 +150,10 @@ func nuova(cfg: Dictionary) -> void:
 				e.E.append({"g": i, "f": "arch", "p": false})
 	if pianeta():
 		_giocatori_pianeta()
+	if s.campagna:
+		_campagna()
+	if pianeta():
+		pass
 	elif ach():
 		var mi := 0
 		for i in s.giocatori.size():
@@ -236,7 +241,129 @@ func _nuova_era_mazzo() -> void:
 			s.et_mazzo[rng.randi_range(0, 4)] = cx
 
 func ere() -> int:
-	return 3 if pianeta() else ERE
+	return 3 if pianeta() or s.get("lunga", false) else ERE
+
+# ================================================================ campagna della trilogia Bios (C2, C3)
+## Macroorganismi di Bios: Genesis: colore del phylum e se è marino.
+const MACRO := {
+	"muschi": ["G", false, "Muschi"], "funghi": ["G", false, "Funghi"], "dickinsonia": ["G", true, "Dickinsonia"], "alghe": ["G", true, "Alghe"],
+	"lumache": ["O", false, "Lumache"], "lombrichi": ["O", false, "Lombrichi"], "brachiopodi": ["O", true, "Brachiopodi"], "platelminti": ["O", true, "Platelminti"],
+	"euripteridi": ["B", false, "Euripteridi"], "insetti": ["B", false, "Insetti"], "trilobiti": ["B", true, "Trilobiti"], "chetognati": ["B", true, "Chetognati"],
+	"anfibi": ["W", false, "Anfibi"], "stelle": ["W", true, "Stelle marine"], "onicofori": ["O", false, "Onicofori"], "opabinia": ["O", true, "Opabinia"],
+}
+
+## Applica il risultato di Bios: Genesis a ogni giocatore: organi basali, mutazioni dei bionti, archetipo marino, endosimbionti.
+func _campagna() -> void:
+	var solo: bool = s.gioco == "marte"
+	for i in s.giocatori.size():
+		var p: Dictionary = s.giocatori[i]
+		var ge: Dictionary = p.get("genesi", {})
+		if solo:
+			_campagna_solo(i, ge)
+			continue
+		if ge.is_empty() or str(ge.get("macro", "")) == "":
+			# C2j: senza macroorganismo, al primo turno solo carte a costo zero
+			p.solo_zero = true
+			continue
+		var marino := bool(MACRO[ge.macro][1])
+		var sp: Dictionary = p.specie["arch"]
+		var org: Dictionary = ge.get("organi", {})
+		if marino:
+			# C2g: un solo organo iniziale e il nuotatore al posto della cupola, in un mare del suo cratone
+			var best := ""
+			for c in ["R", "Y", "G", "B"]:
+				if int(org.get(c, 0)) > 0 and (best == "" or int(org.get(c, 0)) > int(org.get(best, 0))):
+					best = c
+			if best != "":
+				sp.bas.append(best)
+			_marino(i)
+		else:
+			for c in ["R", "Y", "G", "B"]:
+				var n := int(org.get(c, 0))
+				if (ge.get("bianchi", []) as Array).has(c) and n >= 2:
+					n -= 2
+					sp.bas.append("W")
+				for k in n:
+					sp.bas.append(c)
+		# C2f: una mutazione non promossa per ogni bionte, con un organo extra
+		var bio_n: Dictionary = ge.get("bionti", {})
+		for c in ["R", "Y", "G", "B"]:
+			for k in int(bio_n.get(c, 0)):
+				_dote_mutazione(sp, c)
+		p.archivio.append("genesi")
+		p.genesi_punti = int(ge.get("punti", 0))
+		_scrivi("Campagna: %s arriva da Bios: Genesis con %s (%d punti)." % [nome(i), MACRO[ge.macro][2], int(p.genesi_punti)])
+	# C2k: endosimbionti, l'ospite dà un suo creeple al genotipo dell'endosimbionte
+	for i in s.giocatori.size():
+		var ge2: Dictionary = s.giocatori[i].get("genesi", {})
+		for col in ge2.get("endo", []):
+			for j in s.giocatori.size():
+				if j != i and s.giocatori[j].col == col and s.giocatori[j].specie.has("arch"):
+					var fo := "swimmer" if s.giocatori[i].specie.has("swimmer") else "arch"
+					var spj: Dictionary = s.giocatori[j].specie["arch"]
+					if not spj.has("osp"):
+						spj.osp = []
+					spj.osp.append({"g": i, "f": fo})
+					_scrivi("  Endosimbionte: un creeple di %s vive sul genotipo di %s." % [nome(i), nome(j)])
+
+func _dote_mutazione(sp: Dictionary, col: String) -> void:
+	var mz := "ry" if col in ["R", "Y"] else "bg"
+	for k in range(s.mazzo[mz].size() - 1, -1, -1):
+		var id := int(s.mazzo[mz][k])
+		if MUT[id].col == col:
+			s.mazzo[mz].remove_at(k)
+			var piu: String = MUT[id].piu
+			sp.mut.append({"u": _uid(), "c": id, "p": false, "o": "", "piu": [piu[0] if piu != "" else col], "osp": []})
+			return
+
+## L'archetipo marino: specie di nuotatori con il genotipo dell'archetipo (lato marino), in un mare del cratone.
+func _marino(i: int) -> void:
+	var p: Dictionary = s.giocatori[i]
+	var sp: Dictionary = p.specie["arch"]
+	p.specie.erase("arch")
+	sp.f = "swimmer"
+	sp.gen = "marino"
+	p.specie["swimmer"] = sp
+	var cr: String = CRATONE_DI[p.col]
+	var mare := -1
+	for e in s.esagoni:
+		if not e.has("off") and e.cr == cr and e.b == "mare":
+			mare = int(e.id)
+			break
+	for e in s.esagoni:
+		for c in e.E.duplicate():
+			if int(c.g) == i:
+				e.E.erase(c)
+	if mare >= 0:
+		s.esagoni[mare].E.append({"g": i, "f": "swimmer", "p": false})
+
+## Campagna in solitario (C3): vittoria o sconfitta in Bios: Genesis.
+func _campagna_solo(i: int, ge: Dictionary) -> void:
+	var p: Dictionary = s.giocatori[i]
+	if ge.is_empty():
+		return
+	if not bool(ge.get("vinto", false)):
+		# C3b: si parte normalmente, ma il primo turno ha un evento
+		if p.col != "G":
+			s.ordoviciano_evento = true
+			_scrivi("Campagna: Genesis persa, l'Ordoviciano non è noioso: al primo turno si gira un evento.")
+		return
+	var macro := str(ge.get("macro", ""))
+	if macro == "" or p.col == "G":
+		return
+	if MACRO[macro][0] == "G":
+		# C3a: vittoria come pianta, la pianta la giochi tu (K0e)
+		var gv := verde()
+		if gv >= 0:
+			s.giocatori[gv].auto = false
+			s.giocatori[gv].ia = false
+		_scrivi("Campagna: Genesis vinta come pianta, giochi anche la pianta.")
+	elif not bool(MACRO[macro][1]):
+		# vittoria da terrestre: le mutazioni dei bionti arriveranno con la resurrezione, senza organi basali
+		p.dote = ge.get("bionti", {})
+		_scrivi("Campagna: Genesis vinta da terrestre, l'archetipo risorgerà con le mutazioni dei bionti.")
+	else:
+		_scrivi("Campagna: Genesis vinta da marino, l'animale parte come archetipo di terra.")
 
 ## Giocatori che contano nella classifica (sui pianeti con più animali la pianta è automatica e non gareggia).
 func in_gara(g: int) -> bool:
@@ -390,6 +517,9 @@ func conta_ospitati(g: int, f: String) -> int:
 	var n := 0
 	for p in s.giocatori:
 		for k in p.specie:
+			for o in p.specie[k].get("osp", []):
+				if int(o.g) == g and o.f == f:
+					n += 1
 			for m in p.specie[k].mut:
 				for o in m.get("osp", []):
 					if int(o.g) == g and o.f == f:
@@ -428,6 +558,7 @@ func popolazione(g: int) -> int:
 func ospiti_di(g: int) -> int:
 	var n := 0
 	for k in s.giocatori[g].specie:
+		n += s.giocatori[g].specie[k].get("osp", []).size()
 		for m in s.giocatori[g].specie[k].mut:
 			n += m.get("osp", []).size()
 	return n
@@ -956,7 +1087,7 @@ func _nuovo_turno() -> void:
 	s.esito = {}
 	s.vento = false
 	s.bio_carta = 0
-	if int(s.turno) == 1:
+	if int(s.turno) == 1 and not s.get("ordoviciano_evento", false):
 		var ord := range(s.giocatori.size())
 		ord.sort_custom(func(a, b): return int(s.giocatori[a].skel) > int(s.giocatori[b].skel))
 		s.ordine = ord
@@ -1272,6 +1403,8 @@ func opzioni_azioni(g: int) -> Array:
 				if p.col == "G" and riga == "ry" and not int(mc.horror):
 					continue
 				var c := costo_carta(g, f, riga, pos)
+				if p.get("solo_zero", false) and int(s.turno) == 1 and c > 0:
+					continue
 				if c <= int(sp.lim) - int(sp.spesa):
 					o.append({"k": "muta", "f": f, "r": riga, "i": pos, "c": id, "costo": c,
 						"t": "Muta: «%s» %s (costo %d)" % [mc.n, AI_[f], c]})
@@ -1657,6 +1790,11 @@ func _r_resuscita(t: Dictionary, o: Dictionary) -> void:
 	p.lazzaro = false
 	p.specie["arch"] = _nuova_specie("arch", "arch")
 	p.archivio.erase("arch")
+	if p.has("dote"):
+		for c in ["R", "Y", "G", "B"]:
+			for k in int(p.dote.get(c, 0)):
+				_dote_mutazione(p.specie["arch"], c)
+		p.erase("dote")
 	s.esagoni[int(o.e)][o.r].append({"g": g, "f": "arch", "p": false})
 	risolvi_esagono(int(o.e))
 	p.specie["arch"].lim = non_nati(g, "arch")
@@ -1934,6 +2072,11 @@ func estingui(g: int, f: String) -> void:
 	# i suoi creeple ospiti sulle carte altrui tornano a casa
 	for q in s.giocatori:
 		for k in q.specie:
+			var osp0 := []
+			for x in q.specie[k].get("osp", []):
+				if not (int(x.g) == g and x.f == f):
+					osp0.append(x)
+			q.specie[k].osp = osp0
 			for m in q.specie[k].mut:
 				var osp := []
 				for x in m.get("osp", []):
@@ -2025,6 +2168,8 @@ func punti(g: int) -> Dictionary:
 		d.tableau += sp.str.size()
 	if ach() and int(s.get("medea", -1)) == g:
 		d.tableau += 1
+	if s.get("campagna", false):
+		d.campagna = int(p.get("genesi_punti", 0))
 	var tot := 0
 	for k in d:
 		tot += int(d[k])
@@ -3183,6 +3328,21 @@ func _r_taglia(t: Dictionary, o: Dictionary) -> void:
 		return
 	sp.taglia = int(o.v)
 	_scrivi("  %s passano a taglia %d." % [ART_PL_M[t.f], int(o.v)])
+	if typeof(sp.gen) == TYPE_STRING and sp.gen == "marino" and not specie(g, "arch"):
+		# C2g: il primo cambio di taglia gira la carta sul lato terrestre (kiwi)
+		var pg: Dictionary = s.giocatori[g]
+		pg.specie.erase(t.f)
+		sp.f = "arch"
+		sp.gen = "arch"
+		pg.specie["arch"] = sp
+		for e in s.esagoni:
+			for ruolo in RUOLI:
+				for c in e[ruolo]:
+					if int(c.g) == g and c.f == t.f:
+						c.f = "arch"
+		_scrivi("  L'archetipo marino di %s esce dal mare: ora è un archetipo di terra." % nome(g))
+		controlla_tutto()
+		return
 	_verifica_taglia(g, t.f)
 	controlla_tutto()
 	_estinzioni()

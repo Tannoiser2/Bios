@@ -44,7 +44,15 @@ Scelte di questa versione: la deriva o il cratere dell'angolo si risolve dopo le
 - Verifica: `tests/pianeti.gd` (partite IA su Marte e Venere fino alla fine), `tests/foto_pianeti.gd`.
 - Nota: sono partite molto dure (lo dice il regolamento: i pianeti perdono i loro oceani); le IA spesso perdono i mari prima della fine.
 
+## Campagna della trilogia (C2, C3, A6a, A7f) — implementata
+
+- Preparazione: pulsanti «Campagna da Genesis» e «Partita lunga (3 ere)»; per ogni posto la finestra «Genesis» (macroorganismo, punti, organi, bionti, organi bianchi, endosimbionti; nel solitario su Marte vittoria o sconfitta).
+- Motore (`_campagna`, `_campagna_solo`): colore dal macroorganismo, organi basali e conversione in bianco (C2f, C2i), una mutazione per bionte con un organo extra, archetipo marino come specie di nuotatori che al primo cambio di taglia diventa archetipo di terra (C2g), carta del macroorganismo nell'archivio, solo carte a costo zero al primo turno per chi non ha un macroorganismo (C2j), endosimbionti come ospiti sul genotipo (C2k), punti di Genesis nella colonna «Genesis» (A7f); solitario: dote di mutazioni alla resurrezione, pianta giocata dall'utente, evento al primo turno dopo una sconfitta (C3).
+- Partita lunga (A6a): tre ere e cometa di Chicxulub nell'era III anche sulla Terra.
+- Fine partita: «Scarica il risultato» aggiunge al LOG il riassunto per Bios: Origins (punti e specie sopravvissute).
+- Verifica: `tests/campagna.gd`, `tests/foto_campagna.gd`.
+
 ## Dopo
 
 - Bios: Mesofauna, gioco a sé nel modulo TTS.
-- Campagna della trilogia (C2, C3) e apomorfie sperimentali (J8).
+- Apomorfie sperimentali (J8).
