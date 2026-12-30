@@ -24,7 +24,7 @@ func _giro() -> void:
 	main._menu()
 	await scatta("menu_ori")
 	# ---------------- Origins
-	main._origins(false, {}, "", "tutorial")
+	main._origins(false, {}, "", "tutorial_av" if cartella.ends_with("_av") else "tutorial")
 	await scatta("ori_intro1")
 	var om: OriMain = main.ori
 	om.tutorial_intro(2)

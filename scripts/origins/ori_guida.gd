@@ -11,7 +11,13 @@ const INTRO := [
 	["Lo schermo", "• Al centro la mappa della Terra: si trascina con un dito o il mouse, si ingrandisce pizzicando o con la rotella. Toccando un esagono vedi cosa contiene.\n• In alto a destra il mazzo delle sfide: la carta in cima è quella che puoi conquistare (toccala per ingrandirla). Sotto c'è la filosofia.\n• Poi il mercato delle idee, dove gli anziani inventano nuove tecnologie.\n• Più in basso le schede dei giocatori: tocca la tua per vedere cervello, tecnologie e fondazioni.\n• In basso a sinistra le decisioni, in basso a destra la guida.\n\nTutto pronto: tocca «Inizia»."],
 ]
 
+const INTRO_AV := [
+	["Il gioco avanzato", "Questo tutorial usa il gioco avanzato: tutto quello del gioco base, più le invenzioni e gli emissari.\n\n• Quando inventi un'idea, dopo l'Eureka puoi tenerla nel tableau come invenzione, se hai i requisiti scritti accanto a «REQ.» (la menopausa, cioè al massimo 2 emozioni, una tecnologia o una città su un tipo di risorsa) e se uno dei due versi della carta è del colore della tua classe dirigente.\n• Le invenzioni sono carte azione in più: le usi nelle attività dopo la placca della specie. Se ne tengono al massimo quante la tua informazione.\n• Le idee che non tieni finiscono nella tradizione: scienza e pseudoscienza le possono ripescare.\n• Con l'esogamia metti un tuo emissario sulle invenzioni degli altri: ogni volta che le usano tu ricevi una negoziazione, e l'emissario conta come un anziano nelle aste."],
+]
+
 const FASI := {
+	"invenzione": ["Le invenzioni", "Questa è una tua invenzione: dopo la placca della specie usi anche le idee che hai inventato, dalla più vecchia alla più recente, con le stesse regole delle fondazioni (al massimo un'azione per carta). Se sulla carta c'è l'emissario di un avversario, quando la usi lui riceve una negoziazione. Nelle rivoluzioni le invenzioni che hanno un verso del colore della nuova classe dirigente passano con lei, le altre finiscono nella tradizione."],
+
 	"sfida": ["La sfida agli dei", "Ogni turno comincia qui. Se hai almeno un anziano puoi sfidare gli dei per la carta in cima al mazzo: si applicano a tutti i suoi due eventi, poi c'è un'asta in cui si offrono anziani. Chi vince prende l'Eureka (un progresso) e, se ha il requisito, mette la carta tra le sue fondazioni. Se in cima c'è una cometa puoi reclamarla: finisce l'epoca e si danno i gettoni vittoria. Puoi anche non sfidare e passare alle attività."],
 	"offerta": ["L'asta", "Si fa un solo giro di offerte. Ogni anziano offerto vale 1; nelle carte religiose si aggiunge il misticismo, e chi ha la classe dirigente favorita dalla filosofia aggiunge 1. Gli anziani offerti dal vincitore si spendono (tornano nelle emozioni), quelli degli altri no. Non svenarti: gli anziani servono anche per inventare."],
 	"piazza": ["La nuova fondazione", "Hai vinto la carta e la metti tra le tue fondazioni. Scegli il verso: la banda in alto decide la colonna (cultura, politica o industria). Se la colonna non è quella della tua classe dirigente c'è una rivoluzione quieta: i dissidenti vengono soppressi e la corona passa alla nuova colonna. Le carte della colonna dirigente sono le attività che userai ogni turno."],
@@ -44,6 +50,11 @@ const AZ_PERCHE := {
 	"pred": "Convertire un segnalino nemico senza combattere.",
 	"ens": "Prendere un segnalino nemico grazie alle tue città.",
 	"tra": "Il commercio dà una negoziazione a entrambi: un vantaggio sicuro.",
+	"met": "Una città su un metallo vale punti politici e alza la metallurgia con il conseguente.",
+	"exo": "Un emissario sulle invenzioni altrui ti porta negoziazioni e conta nelle aste.",
+	"rac": "Togli all'avversario le negoziazioni che riceve dalle tue carte.",
+	"sci": "Un'invenzione in più dalla tradizione.",
+	"pse": "Un'invenzione in più dalla tradizione.",
 }
 
 ## spiegazione della fase (titolo, testo)
@@ -77,6 +88,8 @@ static func perche(m: OriMotore, k: int) -> String:
 			return "Con questo verso la carta va nella colonna che ti dà le attività più utili adesso."
 		"az":
 			var a := str(x.a).split(">")[0].split("*")[0]
+			if x.has("em"):
+				return "%s %s Attenzione: sulla carta c'è un emissario avversario, che riceverà una negoziazione." % [D.AZ_SPIEGA.get(a, ""), AZ_PERCHE.get(a, "")]
 			var t: String = AZ_PERCHE.get(a, "")
 			if t == "" and a.length() >= 2 and D.TECH.has(a.left(1)):
 				t = "Una tecnologia in più: alza i tuoi punteggi e apre nuove possibilità."
@@ -99,6 +112,12 @@ static func perche(m: OriMotore, k: int) -> String:
 			return "È la tecnologia che ti serve di più adesso."
 		"dest":
 			return "Il chip clima finisce dove fa più danno agli altri e meno a te."
+		"exo":
+			return "Un emissario sull'invenzione di un avversario: ogni volta che lui la usa ricevi una negoziazione, e l'emissario conta come un anziano nelle aste e nelle elezioni."
+		"rac":
+			return "Cacci l'emissario: l'avversario non riceverà più negoziazioni quando usi questa carta."
+		"sci":
+			return "Recuperi dalla tradizione un'idea di cui hai i requisiti: diventa subito una tua invenzione."
 		"filo":
 			return "Così la filosofia favorisce la tua classe dirigente (%s)." % D.DISC_NOME[p.corona]
 	return "Ho provato tutte le scelte in una simulazione: questa lascia la tua specie nella posizione migliore."

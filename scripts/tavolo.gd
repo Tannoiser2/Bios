@@ -217,7 +217,7 @@ func _decisione(r: Rect2) -> void:
 	UI.metti(_pannello, tl, Rect2(x, y, w, 56))
 	y += 58
 	if not _mio_turno():
-		var at := UI.testo("Tocca a %s: sceglie dal suo telefono." % m.nome(g) if not s.giocatori[g].ia else "%s sta pensando..." % m.nome(g), 22, UI.GRIGIO)
+		var at := UI.testo(("Tocca a %s." % m.nome(g)) if not s.giocatori[g].ia else "%s sta pensando..." % m.nome(g), 22, UI.GRIGIO)
 		UI.metti(_pannello, at, Rect2(x, y, w, 60))
 		return
 	var o: Array = rq.opz

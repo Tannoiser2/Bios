@@ -20,6 +20,11 @@ func _init() -> void:
 			var r: Dictionary = m.s.rich
 			var k := OriIA.scegli(m, int(m.s.giocatori[g].liv))
 			var x: Dictionary = r.opz[k]
+			for oo in r.opz:
+				if str(oo.get("a", "")) == "exo":
+					tot["exo_poss"] = tot.get("exo_poss", 0) + 1
+			if str(x.get("a", "")) == "exo":
+				tot["exo_scelta"] = tot.get("exo_scelta", 0) + 1
 			if str(x.get("k", "")) in ["exo", "rac", "sci"]:
 				tot[str(x.k)] += 1
 			if str(x.get("k", "")) == "az" and x.has("em"):

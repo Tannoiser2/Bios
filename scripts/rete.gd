@@ -43,37 +43,9 @@ func parametri() -> Dictionary:
 	var p = JSON.parse_string(str(fr.parametri()))
 	return p if p is Dictionary else {}
 
-## Apre una stanza (chi ospita). riprendi: il codice di prima, per continuare una partita salvata.
-func avvia(riprendi := "") -> void:
-	if fr:
-		fr.avvia(riprendi)
-
-## Entra in una stanza come ospite.
-func entra(c: String, nome: String) -> void:
-	if fr:
-		fr.entra(c, nome)
-
-func chiudi() -> void:
-	if fr:
-		fr.chiudi()
-	codice = ""
-
-func stato(d: Dictionary) -> void:
-	if fr:
-		fr.stato(JSON.stringify(d))
-
-func azione(k: String, d: Dictionary) -> void:
-	if fr:
-		fr.azione(k, JSON.stringify(d))
-
 func schermo_intero() -> void:
 	if fr:
 		fr.schermoIntero()
-
-func qr(testo: String) -> String:
-	if fr:
-		return str(fr.qr(testo))
-	return ""
 
 func salva(k: String, v: String) -> void:
 	if fr:
@@ -107,11 +79,6 @@ func scarica(nome: String, testo: String) -> String:
 func salva_remoto(v: String) -> void:
 	if fr:
 		fr.salvaRemoto(v)
-
-## Copia del salvataggio dentro la stanza aperta.
-func salva_stanza(v: String) -> void:
-	if fr:
-		fr.salvaStanza(v)
 
 ## Il campionato online (bios/partite/<codice>): si riprende da qualsiasi dispositivo con il codice.
 func salva_campionato(codice: String, v: String) -> void:

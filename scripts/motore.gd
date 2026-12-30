@@ -1,7 +1,7 @@
 class_name Motore
 extends RefCounted
 ## Regole di Bios: Megafauna (2ª edizione), gioco «Dente e Artiglio» (regolamento A8).
-## Lo stato è un dizionario JSON: si salva, si manda ai telefoni e si copia per le simulazioni dell'IA.
+## Lo stato è un dizionario JSON: si salva e si copia per le simulazioni dell'IA.
 ## Il gioco avanza da solo finché non serve una scelta: allora s.rich dice chi deve scegliere e fra cosa.
 
 static var DATI := {}

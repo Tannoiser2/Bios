@@ -9,18 +9,14 @@ var tav: Tavolo
 var _strato_tav: Control      # finestre del tavolo (prestate al tabellone di fine partita)
 var strato: Control
 var m: Motore
-var modo := ""                  # locale, tv, tutorial
+var modo := ""                  # locale, tutorial
 var schermata := "splash"
 var scelte := {"posti": [], "audio": true, "nome": "Giocatore", "casuali": true, "gioco": "dente", "campagna": false, "lunga": false}
-var posti_tv := []              # TV: {g, uid, nome}
-var url_stanza := ""
 var codice_partita := ""
 var salvata := ""
 var registro := []              # tutte le decisioni della partita (LOG per l'IA)
 var guida: Guida
 var _attesa_ia := 0.0
-var _v := 0                     # versione dello stato (per i telefoni)
-var _pubblica := false
 var _replay := -1.0
 var errore := ""
 
@@ -71,7 +67,6 @@ func _ridisegna() -> void:
 		"splash": _splash()
 		"menu": _menu()
 		"prepara": _prepara()
-		"stanza": _stanza()
 		"fine": _fine()
 		"tabellone": _rivedi_tabellone()
 		"gioco":
@@ -202,6 +197,7 @@ func _bottoni_menu(c: Control, W: float, H: float) -> void:
 	elif _sotto_menu == "ori":
 		B.append(["Nuova partita di Origins", "Da 100.000 anni fa: contro l'IA, tra amici o tutti IA", func(): _origins(false)])
 		B.append(["Tutorial guidato", "Partita intera: la guida spiega ogni fase e consiglia le mosse", func(): _origins(false, {}, "", "tutorial")])
+		B.append(["Tutorial del gioco avanzato", "Partita guidata con invenzioni, emissari e tradizione", func(): _origins(false, {}, "", "tutorial_av")])
 		B.append(["Regolamento illustrato", "Le regole di Bios: Origins a pagine", func(): _origins(false, {}, "", "regole")])
 		B.append(["Indietro", "Torna alla scelta del gioco della trilogia", func(): _sotto_menu = ""; _menu()])
 	else:
@@ -265,7 +261,8 @@ func _origins(camp: bool, dati := {}, ripresa := "", come := "") -> void:
 	add_child(ori)
 	move_child(ori, strato.get_index())
 	ori.esci.connect(func(): ori.queue_free(); ori = null; _sotto_menu = "" if camp else "ori"; _menu())
-	if come == "tutorial":
+	if come == "tutorial" or come == "tutorial_av":
+		ori.tutorial_av = come == "tutorial_av"
 		ori.tutorial_intro()
 		return
 	if come == "regole":
@@ -383,13 +380,12 @@ func _prepara() -> void:
 	var px := (W - pw) / 2
 	var py := (H - ph) / 2
 	UI.metti(c, p, Rect2(px, py, pw, ph))
-	var tit := "Nuova partita su questo schermo" if modo == "locale" else "Partita sulla TV con i telefoni"
 	# scelta del gioco: quattro pulsanti a destra del titolo
 	var gioco: String = scelte.get("gioco", "dente")
 	var giochi := [["dente", "Dente e Artiglio"], ["achterbahn", "Achterbahn"], ["marte", "Marte (solitario)"], ["venere", "Venere"]]
 	var gw := minf(210, (pw - 60) * 0.62 / 4.0 - 6)
 	var gx := px + pw - 30 - 4 * (gw + 6) + 6
-	UI.metti(c, UI.titolo(("Nuova partita" if modo == "locale" else "Sulla TV").to_upper(), 34 if pw > 1300 else 26), Rect2(px + 30, py + 24, gx - px - 40, 44))
+	UI.metti(c, UI.titolo("NUOVA PARTITA", 34 if pw > 1300 else 26), Rect2(px + 30, py + 24, gx - px - 40, 44))
 	for gi in giochi.size():
 		var gid: String = giochi[gi][0]
 		UI.metti(c, UI.bottone(giochi[gi][1], func(): scelte.gioco = gid; _prepara(), 19 if gw >= 170 else 17, UI.OCRA if gioco == gid else UI.CARTA), Rect2(gx + gi * (gw + 6), py + 20, gw, 48))
@@ -401,8 +397,6 @@ func _prepara() -> void:
 		sp = "Solitario su Marte: tu sei un animale (il primo posto occupato che non è il Verde), il Verde è la pianta semiautomatica. Tieni in vita i mari."
 	elif gioco == "venere":
 		sp = "Venere: Verde e un animale giocano pianta contro animale; con 2 o 3 animali la pianta è automatica e la guida Medea."
-	if modo == "tv":
-		sp = ("Achterbahn. " if ach else "Dente e Artiglio. ") + "I posti «Telefono» si occupano inquadrando il QR code nella schermata successiva. Gli altri li gioca l'IA."
 	UI.metti(c, UI.testo(sp, 22, UI.GRIGIO), Rect2(px + 30, py + 72, pw - 60, 34))
 	# menu dei posti: per ognuno nome, chi lo gioca (o nessuno) e phylum
 	var y := py + 116
@@ -418,13 +412,13 @@ func _prepara() -> void:
 		var iw := colw - 44
 		UI.metti(c, UI.titolo(("POSTO %d · " % (i + 1)) + Motore.PHYLUM[pp.col].to_upper(), 20, tc), Rect2(x + 14, y + 12, iw, 28))
 		var yy := y + 46
-		var tipi := [["umano", "Umano" if modo == "locale" else "Telefono"], ["ia1", "IA facile"], ["ia2", "IA normale"], ["ia3", "IA esperta"], ["nessuno", "Nessuno"]]
+		var tipi := [["umano", "Umano"], ["ia1", "IA facile"], ["ia2", "IA normale"], ["ia3", "IA esperta"], ["nessuno", "Nessuno"]]
 		var bh := 40.0
 		var fisso := 44 + tipi.size() * (bh + 4) + 50 + 8 + (46 if scelte.get("campagna", false) else 0)
 		if att:
 			var nome := LineEdit.new()
 			nome.text = str(pp.get("nome", ""))
-			nome.placeholder_text = NOMI_IA[pp.col] if pp.tipo != "umano" else (Motore.NOME_COLORE[pp.col] if modo == "locale" else "dal telefono")
+			nome.placeholder_text = NOMI_IA[pp.col] if pp.tipo != "umano" else Motore.NOME_COLORE[pp.col]
 			nome.add_theme_font_override("font", UI.font_cond_b)
 			nome.add_theme_font_size_override("font_size", 21)
 			nome.max_length = 16
@@ -467,7 +461,7 @@ func _prepara() -> void:
 		var lu: bool = scelte.get("lunga", false)
 		UI.metti(c, UI.bottone("Partita lunga (3 ere)", func(): scelte.lunga = not lu; _prepara(), 18, UI.OCRA if lu else UI.CARTA2), Rect2(tx + tw + 10, by + 6, tw, 48))
 	UI.metti(c, UI.bottone("Indietro", _menu, 26), Rect2(px + 30, by, 220, 60))
-	var via := UI.bottone("Inizia" if modo == "locale" else "Apri la stanza", _avvia_preparata, 28, UI.LIME if _attivi().size() >= 2 else UI.CARTA2)
+	var via := UI.bottone("Inizia", _avvia_preparata, 28, UI.LIME if _attivi().size() >= 2 else UI.CARTA2)
 	via.disabled = _attivi().size() < 2
 	UI.metti(c, via, Rect2(px + pw - 330, by, 300, 60))
 
@@ -502,15 +496,6 @@ func _salva_scelte() -> void:
 
 func _avvia_preparata() -> void:
 	_salva_scelte()
-	if modo == "tv":
-		posti_tv = []
-		var att := _attivi()
-		for j in att.size():
-			if scelte.posti[att[j]].tipo == "umano":
-				posti_tv.append({"g": j, "uid": "", "nome": ""})
-		rete.avvia()
-		_stanza()
-		return
 	_nuova_partita()
 
 func _cfg() -> Dictionary:
@@ -522,10 +507,6 @@ func _cfg() -> Dictionary:
 		var nome: String = NOMI_IA[pp.col] if ia else Motore.NOME_COLORE[pp.col]
 		if str(pp.get("nome", "")) != "":
 			nome = str(pp.nome)
-		if modo == "tv" and not ia:
-			for pt in posti_tv:
-				if int(pt.g) == j and pt.nome != "":
-					nome = pt.nome
 		gg.append({"col": pp.col, "nome": nome, "ia": ia, "liv": int(pp.tipo.right(1)) if ia else 2})
 	var gioco: String = scelte.get("gioco", "dente")
 	if gioco == "marte" or gioco == "venere":
@@ -697,90 +678,12 @@ func _entra_gioco() -> void:
 	for g in m.s.giocatori.size():
 		if m.s.giocatori[g].ia:
 			continue
-		if modo == "tv":
-			continue
 		tav.locali.append(g)
 	tav.aggiorna(m)
 	_dopo_scelta()
 
-# ---------------------------------------------------------------- stanza TV
-func _stanza() -> void:
-	schermata = "stanza"
-	var c := _pagina()
-	var W := _dim().x
-	var H := _dim().y
-	var p := UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true)
-	var pw := minf(W - 60, 1400)
-	var ph := minf(H - 60, 860)
-	var px := (W - pw) / 2
-	var py := (H - ph) / 2
-	UI.metti(c, p, Rect2(px, py, pw, ph))
-	UI.metti(c, UI.titolo("INQUADRA IL CODICE CON IL TELEFONO", 32), Rect2(px + 30, py + 24, pw - 60, 44))
-	var qs := minf(ph - 220, pw * 0.42)
-	var qr := QR.new()
-	qr.dati = rete.qr(url_stanza) if url_stanza != "" else ""
-	UI.metti(c, qr, Rect2(px + 30, py + 90, qs, qs))
-	var tx := "Stanza %s\n%s" % [rete.codice if rete.codice != "" else "...", url_stanza if url_stanza != "" else "Apertura della stanza su Firebase..."]
-	if not rete.web:
-		tx = "La stanza online si apre solo nella versione web del gioco."
-	UI.metti(c, UI.testo(tx, 22, UI.GRIGIO), Rect2(px + 30, py + 100 + qs, qs, 90))
-	var x := px + 60 + qs
-	var y := py + 100
-	UI.metti(c, UI.testo("Posti dei telefoni:", 26, UI.INCHIOSTRO, UI.font_gras), Rect2(x, y, pw - qs - 90, 36))
-	y += 46
-	var pronti := true
-	for pt in posti_tv:
-		var col: String = scelte.posti[_attivi()[int(pt.g)]].col
-		var b := UI.pannello(UI.GIOCATORE[col], Color(0, 0, 0, 0.3), 2, 12, false)
-		UI.metti(c, b, Rect2(x, y, pw - qs - 90, 60))
-		var nm: String = pt.nome if pt.uid != "" else "in attesa di un telefono..."
-		if pt.uid == "":
-			pronti = false
-		UI.metti(c, UI.testo("%s: %s" % [Motore.PHYLUM[col], nm], 24, UI.TESTO_SU[col], UI.font_cond_b, false), Rect2(x + 16, y + 14, pw - qs - 120, 34))
-		y += 70
-	var ia := 0
-	for i in _attivi():
-		if scelte.posti[i].tipo != "umano":
-			ia += 1
-	UI.metti(c, UI.testo("Posti dell'IA: %d" % ia, 22, UI.GRIGIO), Rect2(x, y + 10, pw - qs - 90, 34))
-	UI.metti(c, UI.bottone("Annulla", func(): rete.chiudi(); _prepara(), 24), Rect2(px + pw - 560, py + ph - 86, 220, 60))
-	var go := UI.bottone("Si comincia", func(): _avvia_tv(), 26, UI.LIME if pronti else UI.CARTA2)
-	go.disabled = not pronti and rete.web
-	UI.metti(c, go, Rect2(px + pw - 320, py + ph - 86, 290, 60))
-
-func _avvia_tv() -> void:
-	m = Motore.new()
-	m.nuova(_cfg())
-	registro = []
-	codice_partita = rete.codice if rete.codice != "" else _nuovo_codice()
-	rete.salva("bios_codice", codice_partita)
-	_entra_gioco()
-
 func _evento(e: Dictionary) -> void:
 	match e.e:
-		"stanza":
-			url_stanza = e.url
-			if schermata == "stanza":
-				_stanza()
-		"entra":
-			if schermata == "stanza":
-				var gia := false
-				for pt in posti_tv:
-					if pt.uid == e.uid:
-						pt.nome = e.nome
-						gia = true
-				if not gia:
-					for pt in posti_tv:
-						if pt.uid == "":
-							pt.uid = e.uid
-							pt.nome = e.nome
-							break
-				_stanza()
-			_pubblica = true
-		"esce":
-			pass
-		"azione":
-			_azione_remota(e)
 		"campionato":
 			if str(e.get("dati", "")) != "":
 				_riprendi(str(e.dati))
@@ -791,24 +694,6 @@ func _evento(e: Dictionary) -> void:
 			errore = str(e.get("msg", ""))
 			if schermata == "menu":
 				_menu()
-
-func _seggio(uid: String) -> int:
-	for pt in posti_tv:
-		if pt.uid == uid:
-			return int(pt.g)
-	return -1
-
-func _azione_remota(e: Dictionary) -> void:
-	if m == null or schermata != "gioco":
-		return
-	var g := _seggio(str(e.uid))
-	var p = JSON.parse_string(str(e.p)) if e.p is String else e.p
-	if g < 0 or not (p is Dictionary):
-		return
-	if int(p.get("v", -1)) != _v:
-		return
-	if e.k == "scelta":
-		_applica(g, int(p.k))
 
 # ---------------------------------------------------------------- ciclo di gioco
 func _scelta_locale(k: int) -> void:
@@ -832,10 +717,8 @@ func _applica(g: int, k: int) -> void:
 	_dopo_scelta()
 
 func _dopo_scelta() -> void:
-	_v += 1
 	tav.chiudi()
 	tav.aggiorna(m)
-	_pubblica = true
 	_salva()
 	if guida:
 		guida.passo(m, tav)
@@ -844,9 +727,6 @@ func _dopo_scelta() -> void:
 		_fine()
 
 func _process(d: float) -> void:
-	if _pubblica and rete.web and modo == "tv":
-		_pubblica = false
-		_manda_stato()
 	if m == null or schermata != "gioco" or m.s.fine:
 		return
 	var g := m.chi_sceglie()
@@ -862,29 +742,15 @@ func _process(d: float) -> void:
 			var k := IA.scegli(m, int(m.s.giocatori[g].liv))
 			_applica(g, k)
 
-func _manda_stato() -> void:
-	if m == null:
-		rete.stato({"v": _v, "attesa": true, "posti": posti_tv})
-		return
-	var s: Dictionary = m.s.duplicate(false)
-	s.diario = m.s.diario.slice(-12)
-	s.storia = []
-	var punti := []
-	for g in m.s.giocatori.size():
-		punti.append(m.punti(g))
-	rete.stato({"v": _v, "s": s, "posti": posti_tv, "punti": punti})
-
 func _salva() -> void:
 	if m == null or modo == "tutorial":
 		return
-	var d := {"versione": VERSIONE_SALVA, "modo": modo, "s": m.salva_stato(), "posti_tv": posti_tv, "registro": registro, "codice": codice_partita}
+	var d := {"versione": VERSIONE_SALVA, "modo": modo, "s": m.salva_stato(), "registro": registro, "codice": codice_partita}
 	var j := JSON.stringify(d)
 	rete.salva("bios_partita", j)
 	salvata = j
 	if rete.web:
 		rete.salva_campionato(codice_partita, j)
-		if modo == "tv":
-			rete.salva_stanza(j)
 
 func _riprendi(j: String) -> void:
 	var d = JSON.parse_string(j)
@@ -894,11 +760,7 @@ func _riprendi(j: String) -> void:
 		return
 	m = Motore.new()
 	m.carica_stato(d.s)
-	modo = str(d.get("modo", "locale"))
-	if modo == "tv":
-		modo = "locale"   # i telefoni si ricollegano solo aprendo una nuova stanza
-		for g in m.s.giocatori.size():
-			pass
+	modo = "locale"
 	registro = d.get("registro", [])
 	codice_partita = str(d.get("codice", codice_partita))
 	guida = null
@@ -937,7 +799,7 @@ func _menu_partita() -> void:
 	var y := 170.0
 	var voci := [["Riprendi a giocare", func(): tav.chiudi()], ["Regolamento", func(): tav.chiudi(); _regole()],
 		["Schermo intero", func(): rete.schermo_intero(); tav.chiudi()], ["Scarica il LOG della partita", func(): _scarica_log()],
-		["Torna al menu iniziale", func(): tav.chiudi(); rete.chiudi(); _menu()]]
+		["Torna al menu iniziale", func(): tav.chiudi(); _menu()]]
 	for v in voci:
 		UI.metti(f, UI.bottone(v[0], v[1], 24), Rect2(24, y, r.size.x - 48, 62))
 		y += 74
@@ -1046,7 +908,7 @@ func _fine() -> void:
 	if trilogia:
 		bw = (pw - 60 - 4 * 16) / 5.0
 		fs = 20 if bw >= 240 else 16
-	UI.metti(c, UI.bottone("Menu", func(): rete.chiudi(); _menu(), fs), Rect2(px + 30, by, bw, 60))
+	UI.metti(c, UI.bottone("Menu", func(): _menu(), fs), Rect2(px + 30, by, bw, 60))
 	UI.metti(c, UI.bottone("Rivedi il tabellone", _rivedi_tabellone, fs, UI.OCRA), Rect2(px + 30 + (bw + 16), by, bw, 60))
 	UI.metti(c, UI.bottone("Replay della partita", _avvia_replay, fs, UI.OCRA), Rect2(px + 30 + 2 * (bw + 16), by, bw, 60))
 	UI.metti(c, UI.bottone("Scarica il risultato" if m.s.get("campagna", false) else "Scarica il LOG per l'IA", _scarica_log, fs, UI.LIME), Rect2(px + 30 + 3 * (bw + 16), by, bw, 60))

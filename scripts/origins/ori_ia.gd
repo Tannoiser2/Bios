@@ -34,7 +34,7 @@ static func valuta(m: OriMotore, g: int) -> float:
 	v += m.citta_di(g).size() * 1.5 + m.migranti_di(g).size() * 0.9
 	v -= m.dissidenti(g) * 1.6
 	if m.av():
-		v += m.emissari(g) * 1.8
+		v += m.emissari(g) * 2.6
 		var iv := m.inv_di(g)
 		for d in D.DISC:
 			for x in iv[d]:

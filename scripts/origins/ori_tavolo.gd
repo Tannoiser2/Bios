@@ -102,6 +102,9 @@ func aggiorna(mm: OriMotore) -> void:
 	if guida and mio_turno() and not m.s.rich.is_empty() and not fasi_viste.has(str(m.s.rich.tipo)):
 		fasi_viste[str(m.s.rich.tipo)] = true
 		mostra_fase(str(m.s.rich.tipo))
+	elif guida and mio_turno() and m.av() and str(m.s.rich.get("tipo", "")) == "attivita" and m.slot_corrente(m.chi_sceglie()).has("iv") and not fasi_viste.has("invenzione"):
+		fasi_viste["invenzione"] = true
+		mostra_fase("invenzione")
 
 func _calcola_consiglio() -> void:
 	if not guida or m.s.rich.is_empty() or not mio_turno():

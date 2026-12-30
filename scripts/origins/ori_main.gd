@@ -23,6 +23,7 @@ var _rivedi_i := -1
 var tutorial := false
 var solo_regole := false
 var _pagina_intro := 0
+var tutorial_av := false
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -141,7 +142,8 @@ func prepara() -> void:
 # ================================================================ tutorial
 func tutorial_intro(pag := 0) -> void:
 	schermata = "intro"
-	_pagina_intro = clampi(pag, 0, OriGuida.INTRO.size() - 1)
+	var pagine: Array = OriGuida.INTRO.slice(0, 2) + (OriGuida.INTRO_AV if tutorial_av else []) + OriGuida.INTRO.slice(2)
+	_pagina_intro = clampi(pag, 0, pagine.size() - 1)
 	var c := _pagina()
 	var W := _dim().x
 	var H := _dim().y
@@ -152,7 +154,7 @@ func tutorial_intro(pag := 0) -> void:
 	UI.metti(c, UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true), Rect2(px, py, pw, ph))
 	var cw := minf(ph * 0.3, pw * 0.2)
 	UI.metti(c, UI.quadro(UI.img("origins/copertina.webp"), Vector2(cw, cw)), Rect2(px + 24, py + 24, cw, cw))
-	var p: Array = OriGuida.INTRO[_pagina_intro]
+	var p: Array = pagine[_pagina_intro]
 	var tx := px + 48 + cw
 	UI.metti(c, UI.titolo(("Tutorial · %s" % p[0]).to_upper(), 30 if pw > 1000 else 22), Rect2(tx, py + 30, pw - cw - 80, 44))
 	var fs := 23 if pw > 1000 and ph > 700 else 18
@@ -161,10 +163,10 @@ func tutorial_intro(pag := 0) -> void:
 	UI.metti(c, UI.testo(p[1], fs), Rect2(tx, py + 90, pw - cw - 80, ph - 190))
 	var by := py + ph - 82
 	UI.metti(c, UI.bottone("Menu", func(): esci.emit(), 22, UI.CARTA2), Rect2(px + 24, by, 180, 58))
-	UI.metti(c, UI.testo("Pagina %d di %d" % [_pagina_intro + 1, OriGuida.INTRO.size()], 20, UI.GRIGIO, UI.font_cond_b, false), Rect2(px + pw / 2 - 80, by + 16, 200, 30))
+	UI.metti(c, UI.testo("Pagina %d di %d" % [_pagina_intro + 1, pagine.size()], 20, UI.GRIGIO, UI.font_cond_b, false), Rect2(px + pw / 2 - 80, by + 16, 200, 30))
 	if _pagina_intro > 0:
 		UI.metti(c, UI.bottone("Indietro", func(): tutorial_intro(_pagina_intro - 1), 22), Rect2(px + pw - 450, by, 200, 58))
-	if _pagina_intro < OriGuida.INTRO.size() - 1:
+	if _pagina_intro < pagine.size() - 1:
 		UI.metti(c, UI.bottone("Avanti", func(): tutorial_intro(_pagina_intro + 1), 22, UI.LIME), Rect2(px + pw - 230, by, 200, 58))
 	else:
 		UI.metti(c, UI.bottone("Inizia", _avvia_tutorial, 24, UI.LIME), Rect2(px + pw - 230, by, 200, 58))
@@ -174,7 +176,7 @@ func _avvia_tutorial() -> void:
 	in_campagna = false
 	var gg := [{"col": "B", "nome": "Tu", "ia": false, "liv": 2}, {"col": "W", "nome": NOMI_IA["W"], "ia": true, "liv": 1}, {"col": "O", "nome": NOMI_IA["O"], "ia": true, "liv": 1}]
 	m = OriMotore.new()
-	m.nuova({"giocatori": gg, "seme": 2026, "campagna": false})
+	m.nuova({"giocatori": gg, "seme": 2026, "campagna": false, "avanzato": tutorial_av})
 	registro = []
 	tav.guida = true
 	tav.fasi_viste = {}
