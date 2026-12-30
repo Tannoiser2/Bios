@@ -31,6 +31,8 @@ static func valuta(m: OriMotore, g: int) -> float:
 	v += m.anziani(g) * 1.3 + int(p.lib) * 1.0 + int(p.voc) * 0.7 + int(p.emo) * 0.35 + int(p.mist) * 0.9
 	v += m.citta_di(g).size() * 1.5 + m.migranti_di(g).size() * 0.9
 	v -= m.dissidenti(g) * 1.6
+	if m.av():
+		v += m.n_invenzioni(g) * 1.6 + m.emissari(g) * 1.0
 	# città possibili: migranti vicini a esagoni abitabili liberi
 	var pot := 0
 	for sp in m.migranti_di(g):

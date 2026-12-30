@@ -1,0 +1,2504 @@
+{
+"idC1_00": {
+"su": [
+"P",
+[
+"arti",
+"F2"
+]
+],
+"giu": [
+"C",
+[
+"enc"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC1_01": {
+"su": [
+"P",
+[
+"pred",
+"art"
+]
+],
+"giu": [
+"C",
+[
+"pred>caos"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC1_02": {
+"su": [
+"P",
+[
+"enc",
+"ens",
+"war>N3"
+]
+],
+"giu": [
+"C",
+[
+"pred>caos"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC1_03": {
+"su": [
+"P",
+[
+"enc",
+"ens",
+"N2"
+]
+],
+"giu": [
+"C",
+[
+"pred>caos"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC1_04": {
+"su": [
+"P",
+[
+"art",
+"pred",
+"exo"
+]
+],
+"giu": [
+"C",
+[
+"M2"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC1_05": {
+"su": [
+"I",
+[
+"art",
+"dom"
+]
+],
+"giu": [
+"C",
+[
+"enc",
+"cul>F3"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC1_06": {
+"su": [
+"I",
+[
+"art",
+"arti",
+"A1"
+]
+],
+"giu": [
+"C",
+[
+"enc",
+"N3"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC1_07": {
+"su": [
+"P",
+[
+"art",
+"enc",
+"E4"
+]
+],
+"giu": [
+"C",
+[
+"N2"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC1_08": {
+"su": [
+"I",
+[
+"art",
+"arti"
+]
+],
+"giu": [
+"C",
+[
+"enc",
+"E4"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC1_09": {
+"su": [
+"P",
+[
+"dom",
+"ens"
+]
+],
+"giu": [
+"C",
+[
+"dom"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC1_10": {
+"su": [
+"I",
+[
+"art"
+]
+],
+"giu": [
+"C",
+[
+"enc>caos"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC2_00": {
+"su": [
+"P",
+[
+"pre"
+]
+],
+"giu": [
+"C",
+[
+"abs"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC2_01": {
+"su": [
+"I",
+[
+"dom",
+"cul>F3"
+]
+],
+"giu": [
+"C",
+[
+"pred",
+"cul>F3"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idC2_02": {
+"su": [
+"P",
+[
+"dom",
+"cul>F4"
+]
+],
+"giu": [
+"C",
+[
+"F4",
+"dom",
+"cul"
+]
+],
+"req": [
+"Chex+"
+],
+"meno": false,
+"cull": 0
+},
+"idC2_03": {
+"su": [
+"I",
+[
+"dom",
+"cul>F3"
+]
+],
+"giu": [
+"C",
+[
+"dom",
+"cul>F3"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC2_04": {
+"su": [
+"P",
+[
+"pro",
+"pro>M3"
+]
+],
+"giu": [
+"C",
+[
+"arti",
+"pro",
+"pro>M3"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idC2_05": {
+"su": [
+"I",
+[
+"dom",
+"cul>F3"
+]
+],
+"giu": [
+"C",
+[
+"dom",
+"cul>F3"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC2_06": {
+"su": [
+"P",
+[
+"E5",
+"cul>F4"
+]
+],
+"giu": [
+"C",
+[
+"E5",
+"arti",
+"tra>A1"
+]
+],
+"req": [
+"Chex+"
+],
+"meno": false,
+"cull": 0
+},
+"idC2_07": {
+"su": [
+"I",
+[
+"dom",
+"tra>E4"
+]
+],
+"giu": [
+"C",
+[
+"dom",
+"cul>F3"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC2_08": {
+"su": [
+"I",
+[
+"E5",
+"arti",
+"pro>E5"
+]
+],
+"giu": [
+"C",
+[
+"arti",
+"abs",
+"art"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idC2_09": {
+"su": [
+"I",
+[
+"cul",
+"pred>caos"
+]
+],
+"giu": [
+"C",
+[
+"pred",
+"cul>F3"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idC2_10": {
+"su": [
+"P",
+[
+"arti",
+"war"
+]
+],
+"giu": [
+"C",
+[
+"abs",
+"N3"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idC3_00": {
+"su": [
+"P",
+[
+"lib",
+"abs",
+"war>A3"
+]
+],
+"giu": [
+"C",
+[
+"art",
+"pro",
+"tra>N4"
+]
+],
+"req": [
+"N3"
+],
+"meno": false,
+"cull": 1
+},
+"idC3_01": {
+"su": [
+"C",
+[
+"arti",
+"pse",
+"I8"
+]
+],
+"giu": [
+"P",
+[
+"arti",
+"I6"
+]
+],
+"req": [
+"Cany"
+],
+"meno": false,
+"cull": 1
+},
+"idC3_02": {
+"su": [
+"I",
+[
+"sci",
+"abs>N5"
+]
+],
+"giu": [
+"C",
+[
+"pse",
+"abs"
+]
+],
+"req": [
+"N2"
+],
+"meno": false,
+"cull": 1
+},
+"idC3_03": {
+"su": [
+"C",
+[
+"dom",
+"cul>F6"
+]
+],
+"giu": [
+"P",
+[
+"cul>F4"
+]
+],
+"req": [
+"F2"
+],
+"meno": false,
+"cull": 1
+},
+"idC3_04": {
+"su": [
+"I",
+[
+"dom",
+"M3"
+]
+],
+"giu": [
+"C",
+[
+"arti",
+"dom",
+"F4"
+]
+],
+"req": [
+"Clavoro"
+],
+"meno": false,
+"cull": 1
+},
+"idC3_05": {
+"su": [
+"C",
+[
+"abs",
+"tra>N5"
+]
+],
+"giu": [
+"I",
+[
+"sci",
+"tra>A5"
+]
+],
+"req": [
+"N3"
+],
+"meno": false,
+"cull": 1
+},
+"idC3_06": {
+"su": [
+"C",
+[
+"arti",
+"cul",
+"F6"
+]
+],
+"giu": [
+"P",
+[
+"cul>F6"
+]
+],
+"req": [
+"Cbianco"
+],
+"meno": false,
+"cull": 1
+},
+"idC3_07": {
+"su": [
+"C",
+[
+"abs",
+"N4"
+]
+],
+"giu": [
+"I",
+[
+"abs",
+"tra>N4"
+]
+],
+"req": [
+"N2"
+],
+"meno": false,
+"cull": 1
+},
+"idC3_08": {
+"su": [
+"C",
+[
+"cul>F5"
+]
+],
+"giu": [
+"I",
+[
+"cul>F6"
+]
+],
+"req": [
+"Cany"
+],
+"meno": false,
+"cull": 1
+},
+"idC4_00": {
+"su": [
+"C",
+[
+"sp",
+"tra",
+"pro>F8"
+]
+],
+"giu": [
+"I",
+[
+"lux",
+"arti",
+"tra>A5"
+]
+],
+"req": [
+"F4"
+],
+"meno": false,
+"cull": 2
+},
+"idC4_01": {
+"su": [
+"C",
+[
+"inv",
+"lib"
+]
+],
+"giu": [
+"I",
+[
+"arti",
+"tra>N6"
+]
+],
+"req": [
+"Cpetrolio",
+"Cbianco",
+"Curanio"
+],
+"meno": false,
+"cull": 0
+},
+"idC4_02": {
+"su": [
+"C",
+[
+"N6",
+"pse",
+"tra"
+]
+],
+"giu": [
+"I",
+[
+"lib",
+"arti",
+"tra"
+]
+],
+"req": [
+"Cpetrolio",
+"Cbianco",
+"Curanio"
+],
+"meno": false,
+"cull": 0
+},
+"idC4_03": {
+"su": [
+"C",
+[
+"F6",
+"sp",
+"arti",
+"tra>E8"
+]
+],
+"giu": [
+"P",
+[
+"M6",
+"pro",
+"war>E7"
+]
+],
+"req": [
+"M3"
+],
+"meno": false,
+"cull": 2
+},
+"idC4_04": {
+"su": [
+"C",
+[
+"F8",
+"arti",
+"tra>I8"
+]
+],
+"giu": [
+"P",
+[
+"sp",
+"I8",
+"lib",
+"tra"
+]
+],
+"req": [
+"I4"
+],
+"meno": false,
+"cull": 3
+},
+"idC4_05": {
+"su": [
+"I",
+[
+"arti",
+"tra>A5"
+]
+],
+"giu": [
+"C",
+[
+"lux",
+"arti",
+"pre",
+"pse"
+]
+],
+"req": [],
+"meno": false,
+"cull": 0
+},
+"idC4_06": {
+"su": [
+"C",
+[
+"sp",
+"pre",
+"pse"
+]
+],
+"giu": [
+"I",
+[
+"arti",
+"tra>A5"
+]
+],
+"req": [],
+"meno": false,
+"cull": 0
+},
+"idC4_07": {
+"su": [
+"C",
+[
+"sp",
+"pre",
+"arti"
+]
+],
+"giu": [
+"I",
+[
+"art",
+"pre"
+]
+],
+"req": [],
+"meno": false,
+"cull": 0
+},
+"idC4_08": {
+"su": [
+"C",
+[
+"lux",
+"arti",
+"pred",
+"pre"
+]
+],
+"giu": [
+"I",
+[
+"sp",
+"art",
+"arti",
+"tra>A5"
+]
+],
+"req": [],
+"meno": false,
+"cull": 0
+},
+"idI1_00": {
+"su": [
+"I",
+[
+"arti",
+"M2"
+]
+],
+"giu": [
+"C",
+[
+"cul>F3"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idI1_01": {
+"su": [
+"I",
+[
+"war",
+"cul>F3"
+]
+],
+"giu": [
+"C",
+[
+"dom"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idI1_02": {
+"su": [
+"I",
+[
+"enc",
+"tra>A2"
+]
+],
+"giu": [
+"C",
+[
+"arti",
+"enc"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idI1_03": {
+"su": [
+"I",
+[
+"arti",
+"exo",
+"E4"
+]
+],
+"giu": [
+"P",
+[
+"art",
+"enc",
+"E4"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idI1_04": {
+"su": [
+"I",
+[
+"art",
+"E4"
+]
+],
+"giu": [
+"P",
+[
+"E4",
+"N2"
+]
+],
+"req": [],
+"meno": false,
+"cull": 0
+},
+"idI1_05": {
+"su": [
+"I",
+[
+"art",
+"abs"
+]
+],
+"giu": [
+"C",
+[
+"enc"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idI1_06": {
+"su": [
+"I",
+[
+"art",
+"enc"
+]
+],
+"giu": [
+"C",
+[
+"arti"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idI1_07": {
+"su": [
+"I",
+[
+"art",
+"pro",
+"arti"
+]
+],
+"giu": [
+"P",
+[
+"enc",
+"pro>E5"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idI1_08": {
+"su": [
+"I",
+[
+"arti",
+"tra>A2"
+]
+],
+"giu": [
+"P",
+[
+"enc",
+"war>A2"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idI1_09": {
+"su": [
+"I",
+[
+"art",
+"E5"
+]
+],
+"giu": [
+"P",
+[
+"enc",
+"pro"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idI1_10": {
+"su": [
+"I",
+[
+"art"
+]
+],
+"giu": [
+"C",
+[
+"enc"
+]
+],
+"req": [],
+"meno": false,
+"cull": 0
+},
+"idI2_00": {
+"su": [
+"P",
+[
+"lux>A8",
+"tra>E8"
+]
+],
+"giu": [
+"I",
+[
+"sp",
+"A8",
+"M5",
+"arti"
+]
+],
+"req": [
+"Cpetrolio",
+"Curanio"
+],
+"meno": false,
+"cull": 3
+},
+"idI2_01": {
+"su": [
+"C",
+[
+"arti",
+"pro>M6"
+]
+],
+"giu": [
+"I",
+[
+"A5",
+"tra>M6"
+]
+],
+"req": [
+"M3"
+],
+"meno": false,
+"cull": 3
+},
+"idI2_02": {
+"su": [
+"C",
+[
+"sp",
+"arti",
+"pro>E8"
+]
+],
+"giu": [
+"I",
+[
+"A5",
+"E8",
+"tra"
+]
+],
+"req": [
+"Cpetrolio",
+"Curanio"
+],
+"meno": false,
+"cull": 3
+},
+"idI2_03": {
+"su": [
+"I",
+[
+"arti",
+"pro>sci",
+"tra>E7"
+]
+],
+"giu": [
+"P",
+[
+"sp",
+"E7",
+"pro>M6"
+]
+],
+"req": [
+"M4"
+],
+"meno": false,
+"cull": 2
+},
+"idI2_04": {
+"su": [
+"C",
+[
+"abs",
+"lib",
+"arti"
+]
+],
+"giu": [
+"I",
+[
+"sci",
+"tra>A8"
+]
+],
+"req": [],
+"meno": false,
+"cull": 2
+},
+"idI2_05": {
+"su": [
+"I",
+[
+"N6",
+"arti",
+"sci"
+]
+],
+"giu": [
+"P",
+[
+"E7",
+"N6"
+]
+],
+"req": [
+"Cpetrolio",
+"Cbianco",
+"Curanio"
+],
+"meno": false,
+"cull": 0
+},
+"idI2_06": {
+"su": [
+"I",
+[
+"M6",
+"arti",
+"sci",
+"pro"
+]
+],
+"giu": [
+"P",
+[
+"A4",
+"pro>E7"
+]
+],
+"req": [
+"Cpetrolio",
+"Cbianco",
+"Curanio"
+],
+"meno": false,
+"cull": 0
+},
+"idI2_07": {
+"su": [
+"I",
+[
+"E7",
+"arti",
+"pro>M6"
+]
+],
+"giu": [
+"P",
+[
+"A3",
+"M5",
+"pro>E7"
+]
+],
+"req": [
+"M4"
+],
+"meno": false,
+"cull": 2
+},
+"idI2_08": {
+"su": [
+"C",
+[
+"lux",
+"arti",
+"tra>F8"
+]
+],
+"giu": [
+"I",
+[
+"sp",
+"arti",
+"tra>A5"
+]
+],
+"req": [
+"F4"
+],
+"meno": false,
+"cull": 0
+},
+"idI2_09": {
+"su": [
+"C",
+[
+"arti",
+"lib",
+"tra>E8"
+]
+],
+"giu": [
+"I",
+[
+"arti",
+"tra>A5",
+"pro>M6"
+]
+],
+"req": [
+"F4"
+],
+"meno": false,
+"cull": 0
+},
+"idI3_00": {
+"su": [
+"I",
+[
+"pro",
+"tra",
+"arti"
+]
+],
+"giu": [
+"P",
+[
+"I4",
+"abs",
+"pro"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 1
+},
+"idI3_01": {
+"su": [
+"C",
+[
+"arti",
+"pro>M5"
+]
+],
+"giu": [
+"I",
+[
+"M4",
+"E6",
+"pro"
+]
+],
+"req": [
+"Cmetallo"
+],
+"meno": false,
+"cull": 1
+},
+"idI3_02": {
+"su": [
+"C",
+[
+"A2",
+"arti",
+"cul>F3"
+]
+],
+"giu": [
+"I",
+[
+"A3",
+"tra",
+"cul"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 1
+},
+"idI3_03": {
+"su": [
+"I",
+[
+"E6",
+"M4",
+"arti",
+"pro"
+]
+],
+"giu": [
+"P",
+[
+"E6",
+"M3"
+]
+],
+"req": [
+"Cbianco"
+],
+"meno": false,
+"cull": 1
+},
+"idI3_04": {
+"su": [
+"I",
+[
+"E7",
+"M5",
+"arti",
+"pro"
+]
+],
+"giu": [
+"P",
+[
+"F6",
+"E6",
+"pro"
+]
+],
+"req": [
+"Cmetallo",
+"Cbianco"
+],
+"meno": false,
+"cull": 1
+},
+"idI3_05": {
+"su": [
+"I",
+[
+"E7",
+"M5",
+"arti",
+"pro"
+]
+],
+"giu": [
+"P",
+[
+"F6",
+"E6",
+"pro"
+]
+],
+"req": [
+"Cmetallo",
+"Cbianco"
+],
+"meno": false,
+"cull": 1
+},
+"idI3_06": {
+"su": [
+"I",
+[
+"E7",
+"M5",
+"arti",
+"pro"
+]
+],
+"giu": [
+"P",
+[
+"F4",
+"E6",
+"pro"
+]
+],
+"req": [
+"Cmetallo",
+"Cbianco"
+],
+"meno": false,
+"cull": 1
+},
+"idI3_07": {
+"su": [
+"C",
+[
+"arti",
+"cul>F6"
+]
+],
+"giu": [
+"I",
+[
+"E6",
+"pro",
+"cul>F4"
+]
+],
+"req": [
+"Cmetallo"
+],
+"meno": false,
+"cull": 1
+},
+"idI3_08": {
+"su": [
+"I",
+[
+"E5",
+"sci"
+]
+],
+"giu": [
+"P",
+[
+"A5",
+"enc",
+"lib"
+]
+],
+"req": [
+"N3"
+],
+"meno": false,
+"cull": 1
+},
+"idP1_00": {
+"su": [
+"I",
+[
+"F2",
+"arti"
+]
+],
+"giu": [
+"P",
+[
+"art",
+"war",
+"E4"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP1_01": {
+"su": [
+"I",
+[
+"art",
+"E4"
+]
+],
+"giu": [
+"P",
+[
+"arti",
+"F2"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP1_02": {
+"su": [
+"C",
+[
+"enc"
+]
+],
+"giu": [
+"P",
+[
+"arti",
+"dom>A1"
+]
+],
+"req": [
+"F2"
+],
+"meno": false,
+"cull": 0
+},
+"idP1_03": {
+"su": [
+"I",
+[
+"arti",
+"M2"
+]
+],
+"giu": [
+"P",
+[
+"art",
+"war>M2"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP1_04": {
+"su": [
+"P",
+[
+"arti",
+"war>M2"
+]
+],
+"giu": [
+"C",
+[
+"tra",
+"enc"
+]
+],
+"req": [
+"F2"
+],
+"meno": false,
+"cull": 0
+},
+"idP1_05": {
+"su": [
+"I",
+[
+"arti",
+"war>M2"
+]
+],
+"giu": [
+"P",
+[
+"art",
+"war>M2"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP1_06": {
+"su": [
+"I",
+[
+"F2",
+"enc"
+]
+],
+"giu": [
+"P",
+[
+"arti",
+"tra>F2"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP1_07": {
+"su": [
+"P",
+[
+"E5",
+"arti",
+"pro>M3"
+]
+],
+"giu": [
+"C",
+[
+"pro>M3"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idP1_08": {
+"su": [
+"P",
+[
+"E4",
+"art"
+]
+],
+"giu": [
+"C",
+[
+"arti",
+"enc"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP1_09": {
+"su": [
+"I",
+[
+"N3",
+"abs"
+]
+],
+"giu": [
+"P",
+[
+"A1",
+"abs"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP1_10": {
+"su": [
+"I",
+[
+"pre>caos"
+]
+],
+"giu": [
+"P",
+[
+"art>caos",
+"pred>caos"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP2_00": {
+"su": [
+"I",
+[
+"arti",
+"tra",
+"ens",
+"A3"
+]
+],
+"giu": [
+"P",
+[
+"war",
+"ens>A3"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idP2_01": {
+"su": [
+"I",
+[
+"arti",
+"tra",
+"ens",
+"A3"
+]
+],
+"giu": [
+"P",
+[
+"ens",
+"war>A3"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idP2_02": {
+"su": [
+"P",
+[
+"E5",
+"dom",
+"cul>F3"
+]
+],
+"giu": [
+"C",
+[
+"abs",
+"cul>F4"
+]
+],
+"req": [
+"Clavoro"
+],
+"meno": false,
+"cull": 0
+},
+"idP2_03": {
+"su": [
+"P",
+[
+"E5",
+"dom",
+"cul>F3"
+]
+],
+"giu": [
+"C",
+[
+"dom",
+"cul>F4"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP2_04": {
+"su": [
+"I",
+[
+"E5",
+"abs",
+"arti",
+"cul>F3"
+]
+],
+"giu": [
+"P",
+[
+"pro",
+"cul>F4"
+]
+],
+"req": [
+"F2"
+],
+"meno": false,
+"cull": 1
+},
+"idP2_05": {
+"su": [
+"P",
+[
+"arti",
+"cul>F3"
+]
+],
+"giu": [
+"C",
+[
+"abs",
+"dom>F2"
+]
+],
+"req": [],
+"meno": true,
+"cull": 1
+},
+"idP2_06": {
+"su": [
+"P",
+[
+"abs",
+"war>N4"
+]
+],
+"giu": [
+"C",
+[
+"N3",
+"abs",
+"pred"
+]
+],
+"req": [],
+"meno": true,
+"cull": 1
+},
+"idP2_07": {
+"su": [
+"P",
+[
+"N3",
+"war>N4"
+]
+],
+"giu": [
+"C",
+[
+"N3",
+"pred"
+]
+],
+"req": [],
+"meno": true,
+"cull": 1
+},
+"idP2_08": {
+"su": [
+"P",
+[
+"ens",
+"pre",
+"war>A1"
+]
+],
+"giu": [
+"C",
+[
+"arti",
+"exo",
+"pre>dom"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP3_00": {
+"su": [
+"I",
+[
+"arti",
+"pro",
+"tra>A3"
+]
+],
+"giu": [
+"P",
+[
+"pro",
+"war>A2"
+]
+],
+"req": [
+"N2"
+],
+"meno": false,
+"cull": 1
+},
+"idP3_01": {
+"su": [
+"P",
+[
+"war>M4"
+]
+],
+"giu": [
+"I",
+[
+"ens",
+"M3"
+]
+],
+"req": [
+"Cmetallo"
+],
+"meno": false,
+"cull": 1
+},
+"idP3_02": {
+"su": [
+"I",
+[
+"pro",
+"ens",
+"war>M3"
+]
+],
+"giu": [
+"P",
+[
+"ens",
+"war>M3"
+]
+],
+"req": [
+"Cmetallo"
+],
+"meno": false,
+"cull": 1
+},
+"idP3_03": {
+"su": [
+"C",
+[
+"tra",
+"ens",
+"A3"
+]
+],
+"giu": [
+"P",
+[
+"ens",
+"war>A3"
+]
+],
+"req": [
+"Cany"
+],
+"meno": false,
+"cull": 1
+},
+"idP3_04": {
+"su": [
+"C",
+[
+"arti",
+"pro",
+"pred",
+"tra"
+]
+],
+"giu": [
+"P",
+[
+"war",
+"ens>A3"
+]
+],
+"req": [
+"F3"
+],
+"meno": false,
+"cull": 1
+},
+"idP3_05": {
+"su": [
+"P",
+[
+"ens",
+"war",
+"dom"
+]
+],
+"giu": [
+"C",
+[
+"ens",
+"dom>F3"
+]
+],
+"req": [
+"Cguerra"
+],
+"meno": false,
+"cull": 1
+},
+"idP3_06": {
+"su": [
+"C",
+[
+"abs",
+"pred"
+]
+],
+"giu": [
+"P",
+[
+"tra",
+"lib"
+]
+],
+"req": [
+"N2"
+],
+"meno": false,
+"cull": 1
+},
+"idP3_07": {
+"su": [
+"C",
+[
+"con",
+"pre>pse"
+]
+],
+"giu": [
+"P",
+[
+"con",
+"arti",
+"abs"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+},
+"idP3_08": {
+"su": [
+"P",
+[
+"pro",
+"ens",
+"war>M5"
+]
+],
+"giu": [
+"I",
+[
+"pro",
+"ens",
+"war>M4"
+]
+],
+"req": [
+"M2"
+],
+"meno": false,
+"cull": 1
+},
+"idP4_00": {
+"su": [
+"C",
+[
+"pred>dem",
+"tra>N6"
+]
+],
+"giu": [
+"P",
+[
+"N6",
+"art",
+"ele"
+]
+],
+"req": [
+"Cbianco",
+"Cpetrolio"
+],
+"meno": false,
+"cull": 0
+},
+"idP4_01": {
+"su": [
+"C",
+[
+"arti",
+"pro>E8"
+]
+],
+"giu": [
+"P",
+[
+"sp",
+"A5",
+"pro>E8"
+]
+],
+"req": [
+"Cpetrolio"
+],
+"meno": false,
+"cull": 2
+},
+"idP4_02": {
+"su": [
+"C",
+[
+"A8",
+"arti",
+"lib"
+]
+],
+"giu": [
+"P",
+[
+"E8",
+"A8",
+"pro",
+"inv"
+]
+],
+"req": [
+"Curanio"
+],
+"meno": false,
+"cull": 3
+},
+"idP4_03": {
+"su": [
+"I",
+[
+"A8",
+"F8",
+"arti",
+"pro"
+]
+],
+"giu": [
+"P",
+[
+"sp",
+"E8",
+"pro"
+]
+],
+"req": [
+"Cpetrolio",
+"Curanio"
+],
+"meno": false,
+"cull": 2
+},
+"idP4_04": {
+"su": [
+"I",
+[
+"I8",
+"F6",
+"sci",
+"cul"
+]
+],
+"giu": [
+"P",
+[
+"sp",
+"I8",
+"lib"
+]
+],
+"req": [
+"I4"
+],
+"meno": false,
+"cull": 2
+},
+"idP4_05": {
+"su": [
+"P",
+[
+"sp",
+"con",
+"arti"
+]
+],
+"giu": [
+"C",
+[
+"arti",
+"rac"
+]
+],
+"req": [
+"Cany"
+],
+"meno": false,
+"cull": 0
+},
+"idP4_06": {
+"su": [
+"I",
+[
+"con",
+"arti"
+]
+],
+"giu": [
+"P",
+[
+"dem",
+"ele"
+]
+],
+"req": [],
+"meno": false,
+"cull": 0
+},
+"idP4_07": {
+"su": [
+"C",
+[
+"arti",
+"art"
+]
+],
+"giu": [
+"P",
+[
+"sp",
+"I8"
+]
+],
+"req": [
+"I4"
+],
+"meno": false,
+"cull": 0
+},
+"idP4_08": {
+"su": [
+"P",
+[
+"arti",
+"lib"
+]
+],
+"giu": [
+"I",
+[
+"abs",
+"sci"
+]
+],
+"req": [],
+"meno": false,
+"cull": 0
+},
+"idP4_09": {
+"su": [
+"C",
+[
+"con"
+]
+],
+"giu": [
+"P",
+[
+"lib",
+"ele"
+]
+],
+"req": [],
+"meno": false,
+"cull": 0
+},
+"idX2_00": {
+"su": [
+"I",
+[
+"arti",
+"abs",
+"pro>M3"
+]
+],
+"giu": [
+"P",
+[
+"pro",
+"war>M4"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idX2_01": {
+"su": [
+"I",
+[
+"E5",
+"tra>N3"
+]
+],
+"giu": [
+"C",
+[
+"arti",
+"tra>A3"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idX2_02": {
+"su": [
+"I",
+[
+"war",
+"pro>M3"
+]
+],
+"giu": [
+"P",
+[
+"abs",
+"ens",
+"war"
+]
+],
+"req": [
+"Cguerra"
+],
+"meno": false,
+"cull": 0
+},
+"idX2_03": {
+"su": [
+"I",
+[
+"E5",
+"pro",
+"cul>F3"
+]
+],
+"giu": [
+"P",
+[
+"dom",
+"pro",
+"pro>M3"
+]
+],
+"req": [
+"Clavoro"
+],
+"meno": false,
+"cull": 0
+},
+"idX2_04": {
+"su": [
+"I",
+[
+"A3",
+"arti",
+"tra>E5"
+]
+],
+"giu": [
+"P",
+[
+"ens",
+"war>A4"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 1
+},
+"idX2_05": {
+"su": [
+"I",
+[
+"E6",
+"tra>M3"
+]
+],
+"giu": [
+"C",
+[
+"ens",
+"war",
+"F4"
+]
+],
+"req": [
+"Cguerra"
+],
+"meno": false,
+"cull": 0
+},
+"idX2_06": {
+"su": [
+"I",
+[
+"E5",
+"abs",
+"pro>M3"
+]
+],
+"giu": [
+"C",
+[
+"arti",
+"pro",
+"pro>M3"
+]
+],
+"req": [
+"E4"
+],
+"meno": false,
+"cull": 0
+},
+"idX2_07": {
+"su": [
+"I",
+[
+"abs",
+"tra>N4"
+]
+],
+"giu": [
+"P",
+[
+"lib",
+"abs"
+]
+],
+"req": [],
+"meno": true,
+"cull": 1
+},
+"idX2_08": {
+"su": [
+"I",
+[
+"N3",
+"tra>abs"
+]
+],
+"giu": [
+"P",
+[
+"N4",
+"abs"
+]
+],
+"req": [],
+"meno": true,
+"cull": 1
+},
+"idX2_09": {
+"su": [
+"I",
+[
+"pro",
+"tra>M2"
+]
+],
+"giu": [
+"C",
+[
+"arti",
+"cul>F4"
+]
+],
+"req": [],
+"meno": true,
+"cull": 0
+}
+}

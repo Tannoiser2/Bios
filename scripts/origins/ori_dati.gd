@@ -69,8 +69,8 @@ const AZ_SPIEGA := {
 	"arti": "Metti una pedina del Libero Arbitrio come anziano su un'idea del mercato.",
 	"con": "Gira una fondazione e spostala nella colonna dell'altro orientamento.",
 	"cw": "Spendi un anziano: un avversario con meno benessere subisce un caos.",
-	"exo": "Azione del gioco avanzato (emissari): non usata.", "rac": "Azione del gioco avanzato (emissari): non usata.",
-	"sci": "Azione del gioco avanzato (invenzioni): non usata.", "pse": "Azione del gioco avanzato (invenzioni): non usata.",
+	"exo": "Gioco avanzato: metti una pedina del Libero Arbitrio come emissario su un'invenzione di un avversario.", "rac": "Gioco avanzato: caccia l'emissario di un avversario da una tua invenzione.",
+	"sci": "Gioco avanzato: prendi dalla tradizione un'idea industriale di cui hai i requisiti come invenzione.", "pse": "Gioco avanzato: prendi dalla tradizione un'idea culturale di cui hai i requisiti come invenzione.",
 	"caos": "Subisci un caos: un tuo migrante diventa dissidente."}
 const NON_USATE := ["exo", "rac", "sci", "pse"]
 

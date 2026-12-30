@@ -398,6 +398,8 @@ func _disegna_scheda(ci: Control, g: int) -> void:
 		"Cervello: emozioni %d · vocabolario %d · libero arbitrio %d · misticismo %d" % [int(p.emo), int(p.voc), int(p.lib), int(p.mist)],
 		"Anziani %d · città %d (urbanizzazione %d) · migranti %d in mappa, %d in riserva" % [m.anziani(g), m.citta_di(g).size(), m.urbanizzazione(g), m.migranti_di(g).size(), int(p.pool)],
 		"Dissidenti %d · diversità %d · fondazioni C %d, P %d, I %d · presagi %d" % [m.dissidenti(g), m.diversita(g), (p.tab.C as Array).size(), (p.tab.P as Array).size(), (p.tab.I as Array).size(), int(p.bell)]]
+	if m.av():
+		righe[1] = "Anziani %d · emissari %d · invenzioni %d · città %d · migranti %d (+%d in riserva)" % [m.anziani(g), m.emissari(g), m.n_invenzioni(g), m.citta_di(g).size(), m.migranti_di(g).size(), int(p.pool)]
 	var y := 0.0
 	for t in righe:
 		if y + lh > h:
@@ -467,6 +469,14 @@ func _decisione(r: Rect2) -> void:
 		var i2 := ii
 		UI.metti(_pannello, _bottone_invisibile(func(): lente_sfida(e2, i2)), carta_r)
 		cx = x0 + cww + 12
+	elif rich.tipo == "attivita" and m.av():
+		var sl := m.slot_corrente(g)
+		if sl.has("iv"):
+			var v: Dictionary = m.inv_di(g)[str(m.s.slot.col)][int(sl.iv)]
+			var chh2 := r.end.y - y - 10
+			var cww2 := chh2 * 340.0 / 520.0
+			UI.metti(_pannello, Disegno.new(func(dc: Control): _disegna_invenzione(dc, v)), Rect2(x0, y, cww2, chh2))
+			cx = x0 + cww2 + 12
 	var aw := lw - (cx - x0)
 	var spiega: String = rich.testo
 	if not _bers_mappa.is_empty():
@@ -585,7 +595,7 @@ func spiega_sfida(e: int, i: int) -> String:
 		righe.append("Requisito per tenerla come fondazione: %s almeno %s." % [D.TECH_NOME[str(cd[8]).left(1)], str(cd[8]).substr(1)])
 	for o in 2:
 		var b: Array = cd[2 + o]
-		var op := (b[1] as Array).map(func(x): return m.testo_opzione(x) + (" (gioco avanzato, non usata)" if D.NON_USATE.has(str(x).split(">")[0]) else ""))
+		var op := (b[1] as Array).map(func(x): return m.testo_opzione(x) + (" (gioco avanzato, non usata)" if D.NON_USATE.has(str(x).split(">")[0]) and not m.av() else ""))
 		righe.append("%s (%s): %s%s." % ["Orientata in su" if o == 0 else "Capovolta", D.DISC_NOME[b[0]], " / ".join(op), "; ha uno spazio per un dissidente" if b[2] else ""])
 	return "\n".join(righe)
 
@@ -682,9 +692,14 @@ func tableau(g: int) -> void:
 	var f := _finestra(Vector2(W - 40, H - 40))
 	var r: Rect2 = f.get_meta("r")
 	UI.metti(f, UI.titolo(("%s · %s" % [p.nome, D.SPECIE[p.col]]).to_upper(), 26), Rect2(20, 14, r.size.x - 240, 36))
+	var invs := []
+	if m.av():
+		for d in D.DISC:
+			for x in m.inv_di(g)[d]:
+				invs.append(x)
 	var pw := r.size.x - 40
 	var ph := pw * 341.0 / 1560.0
-	ph = minf(ph, r.size.y * 0.3)
+	ph = minf(ph, r.size.y * (0.22 if not invs.is_empty() else 0.3))
 	pw = ph * 1560.0 / 341.0
 	var px := (r.size.x - pw) / 2
 	UI.metti(f, UI.quadro(UI.img("origins/placca_%s.webp" % p.col), Vector2(pw, ph)), Rect2(px, 56, pw, ph))
@@ -694,6 +709,19 @@ func tableau(g: int) -> void:
 	if p.diss_cor:
 		UI.metti(f, UI.testo("Dissidente sulla corona", 16, UI.ROSSO, UI.font_cond_b, false), Rect2(px + ci * pw / 3.0 + 10, 60, pw / 3.0, 22))
 	var y0 := 56 + ph + 10
+	if not invs.is_empty():
+		var ih := minf(r.size.y * 0.24, 230.0)
+		var iw := ih * 340.0 / 520.0
+		UI.metti(f, UI.testo("Invenzioni (si usano dopo la placca, dalla più vecchia):", 17, UI.INCHIOSTRO, UI.font_cond_b, false), Rect2(20, y0, 420, 24))
+		var xx := 20.0
+		for x in invs:
+			var rr0 := Rect2(xx, y0 + 26, iw, ih)
+			var x2: Dictionary = x
+			UI.metti(f, Disegno.new(func(dc: Control): _disegna_invenzione(dc, x2)), rr0)
+			xx += iw + 8
+			if xx + iw > r.size.x - 20:
+				break
+		y0 += ih + 34
 	var colw := pw / 3.0
 	for k in 3:
 		var d: String = D.DISC[k]
@@ -721,6 +749,23 @@ func tableau(g: int) -> void:
 	var riass := "Punteggio: culturale %d · politico %d · industriale %d · conta il migliore%s: %d." % [int(pt.C), int(pt.P), int(pt.I), (" non bloccato dalla filosofia" if m.filo_no() != "" else ""), int(pt.totale)]
 	UI.metti(f, UI.testo(riass, 18, UI.INCHIOSTRO, UI.font_cond_b, false), Rect2(20, r.size.y - 56, r.size.x - 260, 30))
 	UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(r.size.x - 200, r.size.y - 66, 180, 50))
+
+func _disegna_invenzione(ci: Control, x: Dictionary) -> void:
+	var tex := UI.img("origins/%s.webp" % m.img_idea(x))
+	var w := ci.size.x
+	var h := ci.size.y
+	if int(x.o) == 1:
+		ci.draw_set_transform(Vector2(w, h), PI, Vector2.ONE)
+	if tex:
+		ci.draw_texture_rect(tex, Rect2(0, 0, w, h), false)
+	ci.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	ci.draw_rect(Rect2(0, 0, w, h), Color(0.1, 0.1, 0.1), false, 2)
+	var xx := 10.0
+	for o in x.em:
+		var c := Vector2(xx, h - 12)
+		ci.draw_circle(c, 9, UI.GIOCATORE[m.col(int(o))])
+		ci.draw_arc(c, 9, 0, TAU, 16, Color(0.95, 0.9, 0.7) if m.col(int(o)) == "B" else Color(0.1, 0.1, 0.1), 2)
+		xx += 22
 
 func _disegna_fondazione(ci: Control, fo: Dictionary) -> void:
 	var tex := UI.img("origins/ch%d_%02d.webp" % [int(fo.e) + 1, int(fo.i)])

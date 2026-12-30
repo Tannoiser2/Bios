@@ -12,7 +12,17 @@ var s := {}
 var rng := RandomNumberGenerator.new()
 
 # ================================================================ mappa
+static var IDEE_AV := {}
+
+static func carica_idee() -> void:
+	if not IDEE_AV.is_empty():
+		return
+	var f := FileAccess.open("res://assets/dati/origins_idee.json", FileAccess.READ)
+	if f:
+		IDEE_AV = JSON.parse_string(f.get_as_text())
+
 static func carica_mappa() -> void:
+	carica_idee()
 	if not MAPPA.is_empty():
 		return
 	var f := FileAccess.open("res://assets/dati/origins_mappa.json", FileAccess.READ)
@@ -78,11 +88,12 @@ func nuova(cfg: Dictionary) -> void:
 		gg.append({"col": str(x.col), "nome": str(x.nome), "ia": bool(x.get("ia", false)), "liv": int(x.get("liv", 2)),
 			"emo": 4, "voc": 2, "lib": 1, "mist": 0, "pool": 11, "citta": 10, "tech": {"F": 0, "E": 0, "M": 0, "I": 0, "A": 0, "N": 0},
 			"corona": D.CORONA[cr], "cn": cr, "diss_cor": false, "tab": {"C": [], "P": [], "I": []}, "gettoni": {"C": 0, "P": 0, "I": 0},
-			"bell": 0, "corazza": false, "ult": 0, "mega": x.get("megafauna", {})})
+			"bell": 0, "corazza": false, "ult": 0, "mega": x.get("megafauna", {}), "inv": {"C": [], "P": [], "I": []}})
 	s = {"gioco": "origins", "giocatori": gg, "turno": 0, "giro": 0, "epoca": 0, "filo": "S", "migr": {}, "citta": {}, "chit": {},
 		"mercato": {"C": [null, null, null], "P": [null, null, null], "I": [null, null, null]}, "mazzi": {"C": [], "P": [], "I": []},
 		"sfide": [], "ordine": [], "att": -1, "diario": [], "rich": {}, "coda": [], "fine": false, "classifica": [], "storia": [],
-		"mossi": [], "nuove": [], "fase": "", "pass_cometa": 0, "ultima": {}, "slot": {}, "campagna": bool(cfg.get("campagna", false)), "perche": ""}
+		"mossi": [], "nuove": [], "fase": "", "pass_cometa": 0, "ultima": {}, "slot": {}, "campagna": bool(cfg.get("campagna", false)), "perche": "",
+		"avanzato": bool(cfg.get("avanzato", false)), "lore": []}
 	# ordine: dalla corona 1 in senso orario (ordine dei posti)
 	var p1 := 0
 	for i in n:
@@ -115,7 +126,7 @@ func nuova(cfg: Dictionary) -> void:
 		s.sfide.append({"t": "cometa", "e": e})
 	_prepara_mazzi(0)
 	_rifornisci()
-	_scrivi("Inizia Bios: Origins: 100.000 anni fa, gli umani escono dall'Africa. %d giocatori, %d sfide." % [n, s.sfide.size() - 4])
+	_scrivi("Inizia Bios: Origins%s: 100.000 anni fa, gli umani escono dall'Africa. %d giocatori, %d sfide." % [" (gioco avanzato)" if av() else "", n, s.sfide.size() - 4])
 	for g in s.ordine:
 		_scrivi("  %s (%s) parte con la corona della %s." % [nome(g), D.SPECIE[col(g)], D.DISC_NOME[s.giocatori[g].corona]])
 	s.coda = [{"t": "turno"}]
@@ -225,6 +236,224 @@ func anziani(g: int) -> int:
 			if c != null:
 				n += int((c.anz as Dictionary).get(str(g), 0))
 	return n
+
+# ---------------------------------------------------------------- gioco avanzato: invenzioni ed emissari
+func av() -> bool:
+	return bool(s.get("avanzato", false))
+
+func inv_di(g: int) -> Dictionary:
+	var p: Dictionary = s.giocatori[g]
+	if not p.has("inv"):
+		p.inv = {"C": [], "P": [], "I": []}
+	return p.inv
+
+func idea_av(c: Dictionary) -> Dictionary:
+	return IDEE_AV.get(str(D.IDEE[int(c.e)][c.d][int(c.i)][2]), {})
+
+func nome_idea(c: Dictionary) -> String:
+	return str(D.IDEE[int(c.e)][c.d][int(c.i)][0])
+
+func img_idea(c: Dictionary) -> String:
+	return str(D.IDEE[int(c.e)][c.d][int(c.i)][2])
+
+## banda attiva di un'invenzione: [disciplina, opzioni]
+func banda_inv(v: Dictionary) -> Array:
+	var j := idea_av(v)
+	return j.su if int(v.o) == 0 else j.giu
+
+func n_invenzioni(g: int) -> int:
+	var n := 0
+	var iv := inv_di(g)
+	for d in D.DISC:
+		n += (iv[d] as Array).size()
+	return n
+
+func emissari(g: int) -> int:
+	var n := 0
+	for v in s.giocatori.size():
+		var iv := inv_di(v)
+		for d in D.DISC:
+			for x in iv[d]:
+				n += (x.em as Array).count(g)
+	return n
+
+## pedine sapienti utilizzabili per aste, elezioni, guerra fredda e soppressioni: anziani + emissari
+func intel(g: int) -> int:
+	return anziani(g) + (emissari(g) if av() else 0)
+
+func _spendi_intel(g: int, n: int) -> void:
+	var a := mini(n, anziani(g))
+	_togli_anziani(g, a)
+	for k in n - a:
+		_togli_emissario(g)
+
+func _togli_emissario(g: int) -> void:
+	for v in s.giocatori.size():
+		var iv := inv_di(v)
+		for d in D.DISC:
+			for x in iv[d]:
+				if (x.em as Array).has(g):
+					x.em.erase(g)
+					s.giocatori[g].lib = int(s.giocatori[g].lib) + 1
+					return
+
+func menopausa(g: int) -> bool:
+	return int(s.giocatori[g].emo) <= 2
+
+func citta_tipo(g: int, tipo: String) -> bool:
+	for k in s.citta:
+		var c: Dictionary = s.citta[k]
+		if int(c.g) != g:
+			continue
+		if tipo == "Cany":
+			return true
+		var rr: Dictionary = es(int(k)).ris[int(c.r)]
+		if "C" + str(rr.c) == tipo:
+			return true
+	return false
+
+## requisiti di un'idea per diventare invenzione: menopausa, tecnologie (tutte) e tipi di città (almeno uno)
+func req_idea_ok(g: int, j: Dictionary) -> bool:
+	if j.is_empty():
+		return false
+	if bool(j.meno) and not menopausa(g):
+		return false
+	var citta_req := []
+	for r in j.req:
+		var t := str(r)
+		if t.begins_with("C"):
+			citta_req.append(t)
+		elif tv(g, t.left(1)) < int(t.substr(1)):
+			return false
+	if citta_req.is_empty():
+		return true
+	for t in citta_req:
+		if citta_tipo(g, t):
+			return true
+	return false
+
+func testo_req_idea(j: Dictionary) -> String:
+	var a := []
+	if bool(j.get("meno", false)):
+		a.append("menopausa (al massimo 2 emozioni)")
+	var cc := []
+	for r in j.get("req", []):
+		var t := str(r)
+		if t.begins_with("C"):
+			cc.append({"Cany": "una città qualsiasi", "Clavoro": "una città su animali da lavoro", "Cguerra": "una città su animali da guerra", "Cbianco": "una città su risorsa bianca",
+				"Cmetallo": "una città su metallo", "Cpetrolio": "una città su petrolio", "Curanio": "una città su uranio"}.get(t, t))
+		else:
+			a.append("%s %s" % [D.TECH_NOME[t.left(1)], t.substr(1)])
+	if not cc.is_empty():
+		a.append(" o ".join(cc))
+	return "nessuno" if a.is_empty() else ", ".join(a)
+
+func _a_lore(c: Dictionary) -> void:
+	s.lore.append({"e": int(c.e), "d": str(c.d), "i": int(c.i)})
+
+func _scarta_inv(g: int, d: String, idx: int) -> void:
+	var iv := inv_di(g)
+	var x: Dictionary = iv[d][idx]
+	for o in x.em:
+		s.giocatori[int(o)].lib = int(s.giocatori[int(o)].lib) + 1
+	iv[d].remove_at(idx)
+	_a_lore(x)
+	_scrivi("  «%s» di %s finisce nella tradizione (lore)." % [nome_idea(x), nome(g)])
+
+## dopo l'invenzione: l'idea entra nel tableau se si hanno i requisiti, altrimenti va nella tradizione
+func _rivendica(g: int, c: Dictionary) -> void:
+	var j := idea_av(c)
+	var p: Dictionary = s.giocatori[g]
+	var o := -1
+	if not j.is_empty():
+		if str(j.su[0]) == p.corona:
+			o = 0
+		elif str(j.giu[0]) == p.corona:
+			o = 1
+	if o < 0 or not req_idea_ok(g, j):
+		_a_lore(c)
+		var perche := "non ha i requisiti (%s)" % testo_req_idea(j) if o >= 0 else "nessun verso è della sua classe dirigente"
+		_scrivi("  «%s» va nella tradizione: %s %s." % [nome_idea(c), nome(g), perche])
+		return
+	var x := {"e": int(c.e), "d": str(c.d), "i": int(c.i), "o": o, "em": []}
+	inv_di(g)[p.corona].append(x)
+	_scrivi("  %s tiene «%s» come invenzione della %s." % [nome(g), nome_idea(c), D.DISC_NOME[p.corona]])
+	_limite_inv(g)
+
+func _limite_inv(g: int) -> void:
+	var iv := inv_di(g)
+	while n_invenzioni(g) > tv(g, "N"):
+		for d in D.DISC:
+			if not (iv[d] as Array).is_empty():
+				_scarta_inv(g, d, 0)
+				break
+
+## cull: scarta un'idea del tableau dell'epoca indicata o precedente
+func _cull(g: int, ep: int) -> void:
+	var iv := inv_di(g)
+	for d in D.DISC:
+		for k in (iv[d] as Array).size():
+			if int(iv[d][k].e) < ep:
+				_scarta_inv(g, d, k)
+				return
+
+## rivoluzione: le invenzioni che possono girarsi nella nuova colonna passano, le altre vanno nella tradizione
+func _trasferisci_inv(g: int, vecchia: String, nuova: String) -> void:
+	if vecchia == nuova or vecchia == "":
+		return
+	var iv := inv_di(g)
+	var lista: Array = (iv[vecchia] as Array).duplicate()
+	iv[vecchia] = []
+	for x in lista:
+		var j := idea_av(x)
+		var o := -1
+		if str(j.su[0]) == nuova:
+			o = 0
+		elif str(j.giu[0]) == nuova:
+			o = 1
+		if o < 0:
+			iv[vecchia].append(x)
+			_scarta_inv(g, vecchia, (iv[vecchia] as Array).size() - 1)
+		else:
+			x.o = o
+			iv[nuova].append(x)
+
+func candidati_lore(g: int, disc: String) -> Array:
+	var a := []
+	var p: Dictionary = s.giocatori[g]
+	for k in (s.lore as Array).size():
+		var c: Dictionary = s.lore[k]
+		var j := idea_av(c)
+		if j.is_empty():
+			continue
+		if not (str(j.su[0]) == disc or str(j.giu[0]) == disc):
+			continue
+		if not (str(j.su[0]) == p.corona or str(j.giu[0]) == p.corona):
+			continue
+		if req_idea_ok(g, j):
+			a.append(k)
+	return a
+
+func bersagli_exo(g: int) -> Array:
+	var a := []
+	for v in s.giocatori.size():
+		if v == g:
+			continue
+		var iv := inv_di(v)
+		for d in D.DISC:
+			for k in (iv[d] as Array).size():
+				a.append([v, d, k])
+	return a
+
+func bersagli_rac(g: int) -> Array:
+	var a := []
+	var iv := inv_di(g)
+	for d in D.DISC:
+		for k in (iv[d] as Array).size():
+			for o in iv[d][k].em:
+				if int(o) != g and not a.has([d, k, int(o)]):
+					a.append([d, k, int(o)])
+	return a
 
 func urbanizzazione(g: int) -> int:
 	return 10 - int(s.giocatori[g].citta)
@@ -543,6 +772,7 @@ func _esegui(t: Dictionary) -> void:
 		"filo": _chiedi_filo(int(t.g), int(t.passi))
 		"inventa": _chiedi_inventa(int(t.g), bool(t.get("eureka", false)))
 		"spec": _chiedi_spec(int(t.g), int(t.n))
+		"rivendica": _rivendica(int(t.g), t.c)
 
 func _turno() -> void:
 	var n: int = s.giocatori.size()
@@ -587,7 +817,7 @@ func _chiedi_sfida() -> void:
 		_fine_partita("mazzo")
 		return
 	if c.t == "sfida":
-		if anziani(g) > 0:
+		if intel(g) > 0:
 			var cd: Array = D.SFIDE[int(c.e)][int(c.i)]
 			opz.append({"k": "sfida", "t": "Sfida gli dei: «%s»" % cd[0]})
 	else:
@@ -660,8 +890,18 @@ func _evento(g: int, ev: String, ch: int, luogo) -> void:
 							caos(v, 2)
 		"cat":
 			_catastrofe(ch, str(luogo))
-		"fred": _cambia_clima(ch, "B", "W")
-		"cald": _cambia_clima(ch, "W", "B")
+		"fred":
+			if av() and not s.chit.values().has("B"):
+				_scrivi("Raffreddamento senza mari da ghiacciare: diventa deforestazione.")
+				_cambia_clima(ch, "G", "O")
+			else:
+				_cambia_clima(ch, "B", "W")
+		"cald":
+			if av() and not s.chit.values().has("W"):
+				_scrivi("Riscaldamento senza ghiacci da sciogliere: diventa forestazione.")
+				_cambia_clima(ch, "O", "G")
+			else:
+				_cambia_clima(ch, "W", "B")
 		"defo": _cambia_clima(ch, "G", "O")
 		"fore": _cambia_clima(ch, "O", "G")
 		"dsx", "ddx":
@@ -851,7 +1091,7 @@ func _asta() -> void:
 	var a: Dictionary = s.asta
 	var giro := []
 	for v in _ordine_da(int(a.ch)):
-		if anziani(v) > 0:
+		if intel(v) > 0:
 			giro.append(v)
 	a.giro = giro
 	var nuovi := []
@@ -864,7 +1104,7 @@ func _chiedi_offerta(g: int) -> void:
 	var a: Dictionary = s.asta
 	var bon := bonus_offerta(g, int(a.e), int(a.i))
 	var opz := [{"k": "passa", "t": "Passa"}]
-	for n in range(1, anziani(g) + 1):
+	for n in range(1, intel(g) + 1):
 		if n + bon > int(a.valore):
 			opz.append({"k": "offri", "n": n, "t": "Offri %d anzian%s (vale %d)" % [n, "o" if n == 1 else "i", n + bon]})
 	if opz.size() == 1:
@@ -883,7 +1123,7 @@ func _vince_asta() -> void:
 		_scrivi("Nessuno offre: «%s» esce dal gioco." % cd[0])
 		return
 	if int(a.spesa) > 0:
-		_togli_anziani(g, int(a.spesa))
+		_spendi_intel(g, int(a.spesa))
 		_scrivi("%s vince «%s» spendendo %d anzian%s." % [nome(g), cd[0], int(a.spesa), "o" if int(a.spesa) == 1 else "i"])
 	var fond := {"e": int(a.e), "i": int(a.i), "o": 0, "d": false}
 	var nuovi := []
@@ -990,6 +1230,9 @@ func avanzamento(g: int, x: String) -> bool:
 		"caos":
 			caos(g, 1)
 			return true
+	if x.begins_with("cull"):
+		_cull(g, int(x.substr(4)))
+		return true
 	return false
 
 func avanza_tech(g: int, t: String, mx: int) -> bool:
@@ -1121,8 +1364,8 @@ func _migrante_sacrificabile(g: int) -> int:
 func _sopprimi_uno(g: int, solo_citta := false) -> void:
 	var p: Dictionary = s.giocatori[g]
 	p.pool = int(p.pool) + 1
-	if not solo_citta and anziani(g) > 0:
-		_togli_anziani(g, 1)
+	if not solo_citta and intel(g) > 0:
+		_spendi_intel(g, 1)
 	elif not citta_di(g).is_empty():
 		_distruggi_citta(_citta_peggiore(g), false)
 	elif migranti_di(g).size() > 1:
@@ -1163,7 +1406,9 @@ func _rivoluzione(g: int, caotica: bool, verso: String) -> void:
 		_scrivi("Rivoluzione caotica di %s: «%s» si capovolge, la classe dirigente passa alla %s." % [nome(g), carta(f)[0], D.DISC_NOME[nuova]])
 	else:
 		_scrivi("Rivoluzione quieta di %s: la classe dirigente passa alla %s (%d dissidenti soppressi)." % [nome(g), D.DISC_NOME[nuova], n])
+	var vecchia := str(p.corona)
 	p.corona = nuova
+	_trasferisci_inv(g, vecchia, nuova)
 	_fine_attivita_se(g)
 
 func _fine_attivita_se(g: int) -> void:
@@ -1265,6 +1510,9 @@ func slot_lista(g: int, d: String) -> Array:
 		a.append({"f": i})
 	a.append({"pl": 1})
 	a.append({"pl": 0})
+	if av():
+		for i in (inv_di(g)[d] as Array).size():
+			a.append({"iv": i})
 	return a
 
 func slot_corrente(g: int) -> Dictionary:
@@ -1281,6 +1529,8 @@ func descrivi_slot(g: int) -> String:
 	var d := str(s.slot.col)
 	if sl.has("f"):
 		return "Attività: fondazione «%s»" % carta(s.giocatori[g].tab[d][int(sl.f)])[0]
+	if sl.has("iv"):
+		return "Attività: invenzione «%s»" % nome_idea(inv_di(g)[d][int(sl.iv)])
 	return "Attività: placca della specie, %s, riga %d" % [D.DISC_NOME[d], 2 - int(sl.pl)]
 
 func opzioni_slot(g: int) -> Array:
@@ -1289,11 +1539,18 @@ func opzioni_slot(g: int) -> Array:
 		return []
 	var d := str(s.slot.col)
 	var lista := []
+	var em := []
 	if sl.has("f"):
 		var f: Dictionary = s.giocatori[g].tab[d][int(sl.f)]
 		if f.d:
 			return []
 		lista = banda(f)[1]
+	elif sl.has("iv"):
+		var v: Dictionary = inv_di(g)[d][int(sl.iv)]
+		lista = banda_inv(v)[1]
+		for o in v.em:
+			if int(o) != g:
+				em.append(int(o))
 	else:
 		lista = D.PLACCA[d][int(sl.pl)]
 	var opz := []
@@ -1303,13 +1560,16 @@ func opzioni_slot(g: int) -> Array:
 		var cons: String = parti[1] if parti.size() > 1 else ""
 		if not azione_possibile(g, a):
 			continue
-		opz.append({"k": "az", "a": a, "c": cons, "t": testo_opzione(x)})
+		var o := {"k": "az", "a": a, "c": cons, "t": testo_opzione(x)}
+		if not em.is_empty():
+			o.em = em
+		opz.append(o)
 	return opz
 
 func azione_possibile(g: int, a: String) -> bool:
 	var p: Dictionary = s.giocatori[g]
 	var base: String = a.split("*")[0]
-	if D.NON_USATE.has(base):
+	if D.NON_USATE.has(base) and not av():
 		return false
 	if a.length() >= 2 and D.TECH.has(a.left(1)) and a.substr(1).is_valid_int():
 		return int(p.tech[a.left(1)]) < 5 and tv(g, a.left(1)) < int(a.substr(1))
@@ -1331,9 +1591,13 @@ func azione_possibile(g: int, a: String) -> bool:
 		"arti": return int(p.lib) > 0 and _idee_mercato().size() > 0
 		"inv": return not inventabili(g).is_empty()
 		"lib": return anziani(g) >= tv(g, "N") and int(p.tech.N) < 5
-		"ele": return anziani(g) >= 1
+		"ele": return intel(g) >= 1
 		"con": return _fondazioni_tutte(g).size() > 0
-		"cw": return anziani(g) >= 1 and _vittime_cw(g).size() > 0
+		"cw": return intel(g) >= 1 and _vittime_cw(g).size() > 0
+		"exo": return int(p.lib) > 0 and not bersagli_exo(g).is_empty()
+		"rac": return not bersagli_rac(g).is_empty()
+		"sci": return not candidati_lore(g, "I").is_empty()
+		"pse": return not candidati_lore(g, "C").is_empty()
 	return false
 
 func _idee_mercato() -> Array:
@@ -1431,6 +1695,26 @@ func _esegui_azione(g: int, a: String, cons: String) -> void:
 				opz5.append({"k": "con", "d": x[0], "i": x[1], "t": "Capovolgi «%s» (%s a %s)" % [carta(f)[0], D.DISC_NOME[x[0]], D.DISC_NOME[altra]]})
 			s.rich = {"g": g, "tipo": "bersaglio", "testo": "Costituzione: scegli la fondazione", "opz": opz5, "az": "con"}
 			return
+		"exo":
+			var opz7 := []
+			for x in bersagli_exo(g):
+				var v: Dictionary = inv_di(int(x[0]))[x[1]][int(x[2])]
+				opz7.append({"k": "exo", "v": int(x[0]), "d": x[1], "i": int(x[2]), "t": "Emissario su «%s» di %s" % [nome_idea(v), nome(int(x[0]))]})
+			s.rich = {"g": g, "tipo": "bersaglio", "testo": "Esogamia: scegli l'invenzione avversaria", "opz": opz7, "az": "exo"}
+			return
+		"rac":
+			var opz8 := []
+			for x in bersagli_rac(g):
+				var v2: Dictionary = inv_di(g)[x[0]][int(x[1])]
+				opz8.append({"k": "rac", "d": x[0], "i": int(x[1]), "o": int(x[2]), "t": "Caccia l'emissario di %s da «%s»" % [nome(int(x[2])), nome_idea(v2)]})
+			s.rich = {"g": g, "tipo": "bersaglio", "testo": "Razzismo: scegli l'emissario", "opz": opz8, "az": "rac"}
+			return
+		"sci", "pse":
+			var opz9 := []
+			for k in candidati_lore(g, "I" if base == "sci" else "C"):
+				opz9.append({"k": "sci", "l": k, "t": "Prendi «%s» dalla tradizione" % nome_idea(s.lore[k])})
+			s.rich = {"g": g, "tipo": "bersaglio", "testo": "%s: scegli l'idea dalla tradizione" % D.AZ[base], "opz": opz9, "az": base}
+			return
 		"cw":
 			var opz6 := []
 			for v in _vittime_cw(g):
@@ -1451,8 +1735,10 @@ func _conseguente(g: int) -> void:
 				if not mosse_urbanizza(g, cons).is_empty():
 					_esegui_azione(g, cons, "")
 					return
-			"pse", "exo":
-				pass
+			"pse", "exo", "sci", "rac":
+				if av() and azione_possibile(g, cons):
+					_esegui_azione(g, cons, "")
+					return
 			"pred":
 				if not mosse_transazione(g, "pred").is_empty():
 					_esegui_azione(g, "pred", "")
@@ -1628,12 +1914,19 @@ func _inventa(g: int, d: String, r: int) -> void:
 		if v != g:
 			altri.append(v)
 	var nuovi := []
+	var cull := int(idea_av(c).get("cull", 0)) if av() else 0
 	for x in idea[1]:
 		nuovi.append({"t": "eureka", "g": g, "x": x})
+	if cull > 0:
+		nuovi.append({"t": "eureka", "g": g, "x": "cull%d" % cull})
+	if av():
+		nuovi.append({"t": "rivendica", "g": g, "c": {"e": int(c.e), "d": str(c.d), "i": int(c.i)}})
 	for v in _ordine_da(g):
 		if altri.has(v):
 			for x in idea[1]:
 				nuovi.append({"t": "eureka", "g": v, "x": x})
+			if cull > 0:
+				nuovi.append({"t": "eureka", "g": v, "x": "cull%d" % cull})
 	s.coda = nuovi + s.coda
 
 func _chiedi_negoziazione(g: int, v: int) -> void:
@@ -1727,6 +2020,9 @@ func scegli(k: int) -> void:
 			_slot_avanti(g)
 			s.coda.push_front({"t": "attivita"})
 			if x.k != "salta":
+				for o in x.get("em", []):
+					s.coda.push_front({"t": "neg", "g": int(o), "v": g})
+					_scrivi("  %s ha un emissario sulla carta: riceve una negoziazione." % nome(int(o)))
 				_esegui_azione(g, str(x.a), str(x.c))
 		"bersaglio":
 			match x.k:
@@ -1743,8 +2039,27 @@ func scegli(k: int) -> void:
 					f.d = false
 					p.tab[banda(f)[0]].append(f)
 					_scrivi("%s capovolge «%s» con la costituzione." % [nome(g), carta(f)[0]])
+				"exo":
+					inv_di(int(x.v))[x.d][int(x.i)].em.append(g)
+					s.giocatori[g].lib = int(s.giocatori[g].lib) - 1
+					_scrivi("%s mette un emissario su «%s» di %s." % [nome(g), nome_idea(inv_di(int(x.v))[x.d][int(x.i)]), nome(int(x.v))])
+				"rac":
+					inv_di(g)[x.d][int(x.i)].em.erase(int(x.o))
+					s.giocatori[int(x.o)].lib = int(s.giocatori[int(x.o)].lib) + 1
+					_scrivi("%s caccia l'emissario di %s." % [nome(g), nome(int(x.o))])
+				"sci":
+					var c: Dictionary = s.lore[int(x.l)]
+					s.lore.remove_at(int(x.l))
+					var p3: Dictionary = s.giocatori[g]
+					var j := idea_av(c)
+					var o := 0 if str(j.su[0]) == p3.corona else 1
+					inv_di(g)[p3.corona].insert(0, {"e": int(c.e), "d": str(c.d), "i": int(c.i), "o": o, "em": []})
+					if s.fase == "attivita" and s.slot.has("col") and str(s.slot.col) == p3.corona and int(s.slot.pos) > (p3.tab[p3.corona] as Array).size() + 1:
+						s.slot.pos = int(s.slot.pos) + 1
+					_scrivi("%s prende «%s» dalla tradizione come invenzione." % [nome(g), nome_idea(c)])
+					_limite_inv(g)
 				"cw":
-					_togli_anziani(g, 1)
+					_spendi_intel(g, 1)
 					_scrivi("%s fa guerra fredda contro %s." % [nome(g), nome(int(x.v))])
 					caos(int(x.v), 1)
 			_conseguente(g)
@@ -1786,13 +2101,14 @@ func scegli(k: int) -> void:
 
 func _elegge(g: int, d: String) -> void:
 	var p: Dictionary = s.giocatori[g]
-	var n := anziani(g)
-	_togli_anziani(g, n)
+	var n := intel(g)
+	_spendi_intel(g, n)
 	var q := sopprimi_tutti(g, true)
 	_scrivi("%s spende %d anzian%s ed elegge la %s (%d dissident%s soppress%s)." % [nome(g), n, "o" if n == 1 else "i", D.DISC_NOME[d], q, "e" if q == 1 else "i", "o" if q == 1 else "i"])
 	if d != p.corona:
 		var vecchio_col := str(p.corona)
 		p.corona = d
+		_trasferisci_inv(g, vecchio_col, d)
 		if s.fase == "attivita" and not s.slot.get("fine", false) and s.slot.has("col"):
 			var vecchia := slot_lista(g, str(s.slot.col)).size()
 			var restanti: int = vecchia - int(s.slot.pos)
