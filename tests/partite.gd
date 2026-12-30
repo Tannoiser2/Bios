@@ -3,6 +3,7 @@ extends SceneTree
 func _init() -> void:
 	var n := int(OS.get_environment("PARTITE")) if OS.get_environment("PARTITE") != "" else 3
 	var liv := int(OS.get_environment("LIV")) if OS.get_environment("LIV") != "" else 2
+	var gioco := OS.get_environment("GIOCO") if OS.get_environment("GIOCO") != "" else "dente"
 	var vinte := {}
 	for k in n:
 		var t0 := Time.get_ticks_msec()
@@ -13,7 +14,7 @@ func _init() -> void:
 		var gg := []
 		for i in np:
 			gg.append({"col": cols[i], "nome": cols[i], "ia": true, "liv": liv})
-		m.nuova({"giocatori": gg, "seme": 1000 + k})
+		m.nuova({"giocatori": gg, "seme": 1000 + k, "gioco": gioco})
 		var passi := 0
 		while not m.s.fine and passi < 20000:
 			passi += 1

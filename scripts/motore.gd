@@ -7,6 +7,7 @@ extends RefCounted
 static var DATI := {}
 static var MUT := {}          # id -> mutazione
 static var ET := {}           # id -> evento
+static var BIO := {}          # id -> carta biosfera (Achterbahn)
 
 const FORME := ["arch", "burrower", "armored", "swimmer", "flyer"]
 const NOME_FORMA := {"arch": "Archetipo", "burrower": "Scavatore", "armored": "Corazzato", "swimmer": "Nuotatore", "flyer": "Volatore"}
@@ -24,17 +25,24 @@ const CRATONE_DI := {"O": "Laurentia", "B": "Siberia", "G": "Baltica", "W": "Gon
 const ORGANO := {"R": "nervoso (rosso)", "Y": "circolatorio (giallo)", "G": "digerente (verde)", "B": "riproduttivo (blu)", "W": "endotermico (bianco)", "P": "curiosità (viola)"}
 const ORGANO_BREVE := {"R": "rosso", "Y": "giallo", "G": "verde", "B": "blu", "W": "bianco", "P": "viola"}
 const EMOZIONE := {"R": "rabbia", "Y": "paura", "G": "felicità", "B": "gelosia", "P": "curiosità"}
-const BIOMA := {"mare": "Mare", "erba": "Erbe", "palude": "Palude"}
+const BIOMA := {"mare": "Mare", "erba": "Erbe", "palude": "Palude", "foresta": "Foresta", "montagna": "Montagna", "ghiaccio": "Ghiaccio", "fioritura": "Fioritura al largo", "largo": "Largo"}
 const COSTO := {
 	"mare": {"arch": 2, "burrower": 2, "armored": 2, "swimmer": 1, "flyer": 1},
 	"erba": {"arch": 1, "burrower": 1, "armored": 1, "swimmer": 2, "flyer": 1},
-	"palude": {"arch": 1, "burrower": 1, "armored": 1, "swimmer": 1, "flyer": 1}}
+	"palude": {"arch": 1, "burrower": 1, "armored": 1, "swimmer": 1, "flyer": 1},
+	"foresta": {"arch": 1, "burrower": 1, "armored": 1, "swimmer": 2, "flyer": 1},
+	"montagna": {"arch": 2, "burrower": 2, "armored": 2, "swimmer": 2, "flyer": 1},
+	"ghiaccio": {"arch": 2, "burrower": 2, "armored": 2, "swimmer": 2, "flyer": 1},
+	"fioritura": {"arch": 99, "burrower": 99, "armored": 99, "swimmer": 1, "flyer": 99},
+	"largo": {"arch": 99, "burrower": 99, "armored": 99, "swimmer": 99, "flyer": 99}}
 const ABITA := {
 	"mare": ["swimmer"],
 	"erba": ["arch", "burrower", "armored", "flyer"],
-	"palude": ["arch", "burrower", "armored", "swimmer", "flyer"]}
+	"palude": ["arch", "burrower", "armored", "swimmer", "flyer"],
+	"foresta": ["arch", "burrower", "armored", "flyer"],
+	"montagna": [], "ghiaccio": [], "fioritura": ["swimmer"], "largo": []}
 const ZATTERA := {"arch": 3, "burrower": 3, "armored": 3, "swimmer": 1, "flyer": 1}
-const CORRIDORE := {"mare": "Y", "erba": "Y", "palude": "R"}
+const CORRIDORE := {"mare": "Y", "erba": "Y", "palude": "R", "foresta": "R", "montagna": "Y", "ghiaccio": "Y", "fioritura": "Y", "largo": "Y"}
 const COSTI_ESPOSTE := [0, 2, 4, 6, 8]
 const STRUMENTO_FORMA := {"Pietra": "armored", "Campana": "swimmer", "Rete": "flyer", "Bastone": "burrower"}
 const NOME_STRUMENTO := {"Pietra": "Pietra", "Campana": "Campana subacquea", "Rete": "Rete", "Bastone": "Bastone"}
@@ -62,6 +70,9 @@ static func carica() -> void:
 	for e in DATI.eventi:
 		e.id = int(e.id)
 		ET[e.id] = e
+	for b in DATI.get("biosfera", []):
+		b.id = int(b.id)
+		BIO[b.id] = b
 
 ## I numeri arrivati da JSON sono float: li riporta interi dove servono.
 static func intero(v):
@@ -88,7 +99,7 @@ func nuova(cfg: Dictionary) -> void:
 		"mazzo": {"ry": [], "bg": []}, "scarti": {"ry": [], "bg": []}, "esp": {"ry": [], "bg": []},
 		"et_mazzo": [], "carta": 0, "ordine": [], "coda": [], "rich": {}, "diario": [], "fine": false,
 		"linguaggio": -1, "strumenti": [true, true, true, true], "uid": 0, "dadi": [], "esito": {},
-		"azioni": 0, "attivo": -1, "storia": []}
+		"azioni": 0, "attivo": -1, "storia": [], "gioco": str(cfg.get("gioco", "dente"))}
 	var cols := []
 	for g in cfg.giocatori:
 		cols.append(g.col)
@@ -97,7 +108,24 @@ func nuova(cfg: Dictionary) -> void:
 			"liv": int(g.get("liv", 2)), "skel": SCHELETRO[g.col], "specie": {}, "fossili": 0,
 			"archivio": [], "lazzaro": false}
 		s.giocatori.append(p)
-	_prepara_mappa(cols)
+	if ach():
+		_prepara_mappa_ach(bool(cfg.get("storica", false)))
+		s.bio_mazzi = {"caldo": [], "riccioli": [], "freddo": []}
+		s.bio_scarti = {"caldo": [], "riccioli": [], "freddo": []}
+		for b in DATI.biosfera:
+			s.bio_mazzi[b.mazzo].append(int(b.id))
+		for k in s.bio_mazzi:
+			_mescola(s.bio_mazzi[k])
+		s.bio = 0
+		s.vento = false
+		s.galoppante = false
+		var med := 0
+		for i in s.giocatori.size():
+			if int(s.giocatori[i].skel) < int(s.giocatori[med].skel):
+				med = i
+		s.medea = med
+	else:
+		_prepara_mappa(cols)
 	# carte mutazione
 	for m in DATI.mutazioni:
 		s.mazzo[m.mazzo].append(m.id)
@@ -113,10 +141,14 @@ func nuova(cfg: Dictionary) -> void:
 		p.specie["arch"] = _nuova_specie("arch", "arch")
 		var cr: String = CRATONE_DI[p.col]
 		var part := int(DATI.cratoni[cr].partenza)
+		p.specie["arch"].taglia = 1
 		for e in s.esagoni:
-			if e.cr == cr and int(e.k) == part:
+			if e.cr == cr and not e.get("off", false) and int(e.k) == part:
 				e.E.append({"g": i, "f": "arch", "p": false})
-	_scrivi("Inizia la partita: Ordoviciano. Ogni phylum ha il suo archetipo sul proprio cratone.")
+	if ach():
+		_scrivi("Inizia la partita (Achterbahn): Ordoviciano, clima Eden. Medea è %s." % nome(int(s.medea)))
+	else:
+		_scrivi("Inizia la partita: Ordoviciano. Ogni phylum ha il suo archetipo sul proprio cratone.")
 	s.fase = "turno"
 	avanza()
 
@@ -155,8 +187,13 @@ func _prepara_mappa(cols: Array) -> void:
 
 func _indicizza() -> void:
 	_idx.clear()
+	# prima il largo, poi la terra: uno scaffale coperto da un cratone sparisce
 	for e in s.esagoni:
-		_idx[Vector2i(int(e.q), int(e.r))] = int(e.id)
+		if e.get("off", false):
+			_idx[Vector2i(int(e.q), int(e.r))] = int(e.id)
+	for e in s.esagoni:
+		if not e.get("off", false):
+			_idx[Vector2i(int(e.q), int(e.r))] = int(e.id)
 
 func _nuova_specie(f: String, gen) -> Dictionary:
 	return {"f": f, "gen": gen, "bas": [], "mut": [], "pers": [], "neo": 0, "spesa": 0, "lim": 0, "emo0": {}, "str": []}
@@ -183,7 +220,7 @@ func copia() -> Motore:
 	var m := Motore.new()
 	m.s = s.duplicate(true)
 	m.rng.seed = rng.randi()
-	m._idx = _idx
+	m._idx = _idx.duplicate()
 	m.silenzioso = true
 	return m
 
@@ -208,11 +245,75 @@ func esagono(q: int, r: int) -> int:
 func vicini(i: int) -> Array:
 	var e: Dictionary = s.esagoni[i]
 	var v := []
+	var off_e: bool = e.get("off", false)
 	for d in VICINI:
 		var j := esagono(int(e.q) + d.x, int(e.r) + d.y)
-		if j >= 0:
-			v.append(j)
+		if j < 0:
+			continue
+		var o: Dictionary = s.esagoni[j]
+		var off_o: bool = o.get("off", false)
+		if off_e or off_o:
+			# il largo si raggiunge solo dalla costa nella stessa riga o dal largo vicino dello stesso cratone
+			if off_e and off_o:
+				if e.cr != o.cr:
+					continue
+			elif d.y != 0:
+				continue
+		v.append(j)
 	return v
+
+## Traversate in zattera da un esagono: [[arrivo, costo], ...].
+func zattere(i: int, f: String) -> Array:
+	var res := []
+	if not ach():
+		var z := zattera(i)
+		if z >= 0:
+			res.append([z, int(ZATTERA[f]) + costo_bioma(s.esagoni[z], f)])
+		return res
+	var e: Dictionary = s.esagoni[i]
+	if e.get("off", false):
+		return res
+	var r := int(e.r)
+	var q := int(e.q)
+	var dirs := []
+	if s.get("vento", false):
+		dirs = [1, -1]
+	else:
+		var w = DATI.serbatoio.vento.get(str(latitudine(r)), "")
+		if w == "E":
+			dirs = [1]
+		elif w == "W":
+			dirs = [-1]
+	if dirs.is_empty():
+		return res
+	var riga := []
+	for x in s.esagoni:
+		if int(x.r) == r and _idx.get(Vector2i(int(x.q), r), -1) == int(x.id) and int(x.id) != i:
+			riga.append(x)
+	for dx in dirs:
+		var vic := esagono(q + dx, r)
+		if vic >= 0 and not s.esagoni[vic].get("off", false):
+			continue  # non è una costa in questa direzione
+		var avanti := []
+		var dietro := []
+		for x in riga:
+			if (int(x.q) - q) * dx > 0:
+				avanti.append(x)
+			else:
+				dietro.append(x)
+		var ordina := func(a, b): return int(a.q) * dx < int(b.q) * dx
+		avanti.sort_custom(ordina)
+		dietro.sort_custom(ordina)
+		for x in avanti + dietro:
+			if x.get("off", false):
+				if f == "swimmer" and bioma(x) == "fioritura":
+					res.append([int(x.id), int(ZATTERA[f]) + 1])
+				continue
+			var c := costo_bioma(x, f)
+			if c < 99:
+				res.append([int(x.id), int(ZATTERA[f]) + c])
+			break
+	return res
 
 ## Zattera: dalla costa verso ovest (il vento soffia sempre a ovest nel gioco Dente e Artiglio),
 ## attraverso l'oceano fino alla prima costa della stessa latitudine (anche facendo il giro del globo).
@@ -305,16 +406,37 @@ func organi(sp: Dictionary, col: String) -> int:
 		for c in m.piu:
 			if c == col:
 				n += 1
+		if m.get("mostro", "") == col:
+			n += taglia(sp)
 	return n
 
 func organi_tot(sp: Dictionary) -> int:
 	var n: int = sp.bas.size()
 	for m in sp.mut:
 		n += m.piu.size()
+		if m.get("mostro", "") != "":
+			n += taglia(sp)
 	return n
 
+## Taglia della specie (dado della taglia): sempre 1 nel gioco Dente e Artiglio.
+func taglia(sp) -> int:
+	if sp == null:
+		return 1
+	return int(sp.get("taglia", 1))
+
 func punti_dispersione(sp: Dictionary) -> int:
-	return 1 + organi(sp, "B")
+	return taglia(sp) + organi(sp, "B")
+
+## Velenosa: una carta promossa (o il genotipo) col simbolo della vedova nera (J3), solo in Achterbahn.
+func velenosa(sp) -> bool:
+	if sp == null or not ach():
+		return false
+	if typeof(sp.gen) == TYPE_DICTIONARY and int(MUT[int(sp.gen.c)][sp.gen.o].veleno):
+		return true
+	for m in sp.mut:
+		if m.p and int(orient(m).veleno):
+			return true
+	return false
 
 func scheletro(g: int, sp: Dictionary) -> int:
 	for m in sp.mut:
@@ -434,6 +556,9 @@ func commestibile(g: int, f: String, c: Dictionary) -> bool:
 			forma_ok = true
 	if not forma_ok:
 		return false
+	# preda velenosa (F4b): serve un carnivoro velenoso o più grande
+	if velenosa(sph) and not velenosa(spc) and taglia(spc) <= taglia(sph):
+		return false
 	# erbivoro con strumento: immangiabile per i carnivori di quella forma, salvo carnivori con lo stesso strumento
 	for t in strh:
 		if STRUMENTO_FORMA[t] == f:
@@ -455,7 +580,7 @@ func puo_carnivoro(i: int, g: int, f: String) -> bool:
 	var e: Dictionary = s.esagoni[i]
 	if not preda_adatta(i, g, f):
 		return false
-	if abitabile(f, e.b):
+	if abitabile(f, bioma(e)):
 		return true
 	# campana subacquea: il carnivoro può stare in mare se ci sono prede nuotatrici
 	var sp = specie(g, f)
@@ -493,15 +618,18 @@ func perdente_erbivori(i: int, a: Dictionary, b: Dictionary) -> Dictionary:
 			return a
 		if eb and not ea:
 			return b
-		var rc: String = CORRIDORE[e.b]
+		var rc: String = CORRIDORE[bioma(e)]
 		var oa := organi(spa, rc)
 		var ob := organi(spb, rc)
 		if oa != ob:
 			return a if oa < ob else b
-	var ga := organi(spa, "G")
-	var gb := organi(spb, "G")
+	var um := umidita(i)
+	var ga := organi(spa, um)
+	var gb := organi(spb, um)
 	if ga != gb:
 		return a if ga < gb else b
+	if taglia(spa) != taglia(spb):
+		return a if taglia(spa) < taglia(spb) else b
 	if int(a.g) != int(b.g):
 		return a if scheletro(int(a.g), spa) > scheletro(int(b.g), spb) else b
 	# stesso colore: sceglie il proprietario (resta la specie con più organi, poi chi c'era già)
@@ -514,11 +642,22 @@ func perdente_carnivori(i: int, a: Dictionary, b: Dictionary) -> Dictionary:
 	var e: Dictionary = s.esagoni[i]
 	var spa: Dictionary = specie(int(a.g), a.f)
 	var spb: Dictionary = specie(int(b.g), b.f)
-	var rc: String = CORRIDORE[e.b]
+	var rc: String = CORRIDORE[bioma(e)]
 	var oa := organi(spa, rc)
 	var ob := organi(spb, rc)
 	if oa != ob:
 		return a if oa < ob else b
+	if ach():
+		# H4: perde chi ha più differenza di taglia con la preda; H5: perde il più piccolo
+		var preda := _vivi(e.E)
+		if not preda.is_empty():
+			var tp := taglia(specie(int(preda[0].g), preda[0].f))
+			var da := absi(taglia(spa) - tp)
+			var db := absi(taglia(spb) - tp)
+			if da != db:
+				return a if da > db else b
+		if taglia(spa) != taglia(spb):
+			return a if taglia(spa) < taglia(spb) else b
 	if int(a.g) != int(b.g):
 		return a if scheletro(int(a.g), spa) < scheletro(int(b.g), spb) else b
 	if organi_tot(spa) != organi_tot(spb):
@@ -530,7 +669,7 @@ func risolvi_esagono(i: int, nuovo = null) -> void:
 	var e: Dictionary = s.esagoni[i]
 	# erbivori in un bioma inabitabile
 	for c in e.E:
-		if not c.p and not abitabile(c.f, e.b):
+		if not c.p and not abitabile(c.f, bioma(e)):
 			c.p = true
 	# contesa fra erbivori
 	var vivi := _vivi(e.E)
@@ -545,7 +684,7 @@ func risolvi_esagono(i: int, nuovo = null) -> void:
 		perso.p = true
 		_scrivi("  Contesa fra erbivori in %s: %s %s supera %s %s." % [nome_esagono(i), NOME_FORMA[vinto.f], nome(int(vinto.g)), NOME_FORMA[perso.f], nome(int(perso.g))])
 		# scambio trofico: il perdente diventa carnivoro se può mangiare il vincitore
-		if commestibile(int(perso.g), perso.f, vinto) and abitabile(perso.f, e.b) and not _cannibale_dopo(i, perso):
+		if commestibile(int(perso.g), perso.f, vinto) and abitabile(perso.f, bioma(e)) and not _cannibale_dopo(i, perso):
 			e.E.erase(perso)
 			perso.p = false
 			e.C.append(perso)
@@ -581,6 +720,8 @@ func controlla_tutto() -> void:
 
 func nome_esagono(i: int) -> String:
 	var e: Dictionary = s.esagoni[i]
+	if e.get("off", false):
+		return "%s, largo %s" % [e.cr, {"N": "nord", "M": "centro", "S": "sud"}[e.k]]
 	var n := int(e.n)
 	return "%s %s" % [e.cr, ("centro" if n == 0 else str(n))]
 
@@ -631,12 +772,15 @@ func _nuovo_turno() -> void:
 			if not ord.has(i):
 				ord.append(i)
 		s.ordine = ord
-		if int(ev.mutageno):
-			s.coda.append({"t": "mutageno"})
-		if ev.rad != "":
-			s.coda.append({"t": "radiazione", "col": ev.rad})
-		if int(ev.epidemia):
-			s.coda.append({"t": "epidemia"})
+		if ach():
+			_eventi_ach(ev)
+		else:
+			if int(ev.mutageno):
+				s.coda.append({"t": "mutageno"})
+			if ev.rad != "":
+				s.coda.append({"t": "radiazione", "col": ev.rad})
+			if int(ev.epidemia):
+				s.coda.append({"t": "epidemia"})
 		s.coda.append({"t": "controlla"})
 	for g in s.ordine:
 		s.coda.append({"t": "azioni", "g": g})
@@ -658,23 +802,28 @@ func _t_mutageno(t: Dictionary) -> bool:
 					s.scarti[k].append(s.esp[k][i])
 				s.esp[k][i] = 0
 			_rifornisci(k)
-		var n := 1 + int(s.era)
-		var dadi := []
-		for i in n:
-			dadi.append(rng.randi_range(1, 6))
-		var lim: int = dadi.max()
-		s.dadi = dadi
-		_scrivi("  Mutageno: dadi %s, limite di organi %d (+2 per ogni organo bianco)." % [str(dadi), lim])
+		var lim := 0
+		if ach():
+			_scrivi("  Mutageno: limite di organi dai cuori (ossigeno %d, nuvole %d per il Verde), +2 per ogni organo bianco." % [int(DATI.serbatoio.ossigeno.cuori[s.serb.O]), int(DATI.serbatoio.nuvole.cuori[s.serb.N])])
+		else:
+			var n := 1 + int(s.era)
+			var dadi := []
+			for i in n:
+				dadi.append(rng.randi_range(1, 6))
+			lim = dadi.max()
+			s.dadi = dadi
+			_scrivi("  Mutageno: dadi %s, limite di organi %d (+2 per ogni organo bianco)." % [str(dadi), lim])
 		var nuovi := []
 		for g in s.ordine:
 			for f in FORME:
 				var sp = specie(g, f)
 				if sp == null:
 					continue
-				var mx: int = lim + 2 * organi(sp, "W")
+				var base: int = cuori(g, sp) if ach() else lim
+				var mx: int = base + 2 * organi(sp, "W")
 				var ecc: int = organi_tot(sp) - mx
 				if ecc > 0:
-					nuovi.append({"t": "atrofia", "g": g, "f": f, "n": ecc, "perche": "mutageno"})
+					nuovi.append({"t": "atrofia", "g": g, "f": f, "n": ecc, "perche": "mutageno", "lim": mx})
 		for i in range(nuovi.size() - 1, -1, -1):
 			_dopo(nuovi[i])
 	return true
@@ -700,6 +849,9 @@ func _piu_di_colori(sp: Dictionary, cols: String) -> Array:
 		for j in m.piu.size():
 			if cols.contains(m.piu[j]):
 				a.append({"u": m.u, "j": j, "c": m.piu[j]})
+		var mo: String = m.get("mostro", "")
+		if mo != "" and cols.contains(mo):
+			a.append({"u": m.u, "j": -1, "c": mo, "mostro": true})
 	return a
 
 func opzioni_atrofia(t: Dictionary) -> Array:
@@ -710,7 +862,11 @@ func opzioni_atrofia(t: Dictionary) -> Array:
 	var o := []
 	for x in _piu_di_colori(sp, cols):
 		var m := _mut(sp, x.u)
-		o.append({"k": "piu", "u": x.u, "j": x.j, "c": x.c, "t": "Organo %s su «%s»" % [ORGANO_BREVE[x.c], nome_mut(m)]})
+		if x.get("mostro", false):
+			var tg := taglia(sp)
+			o.append({"k": "mostro", "u": x.u, "c": x.c, "t": "Mostro %s su «%s»: %s" % [ORGANO_BREVE[x.c], nome_mut(m), ("la specie cala a taglia %d" % (tg - 1)) if tg > 1 else "via il segnalino"]})
+		else:
+			o.append({"k": "piu", "u": x.u, "j": x.j, "c": x.c, "t": "Organo %s su «%s»" % [ORGANO_BREVE[x.c], nome_mut(m)]})
 	if o.is_empty() and t.perche == "mutageno":
 		var visti := {}
 		for c in sp.bas:
@@ -726,7 +882,7 @@ func _t_atrofia(t: Dictionary) -> bool:
 	var o := opzioni_atrofia(t)
 	if o.is_empty():
 		return true
-	if o.size() == 1 and o[0].k == "piu":
+	if o.size() == 1 and o[0].k != "bas":
 		_applica_atrofia(t, o[0])
 		return int(t.n) <= 0
 	s.rich = {"g": t.g, "tipo": "atrofia", "testo": "%s: %s perdono %d organ%s (%s). Quale?" % [nome(int(t.g)), ART_PL[t.f], int(t.n), "o" if int(t.n) == 1 else "i", t.perche], "opz": o, "f": t.f}
@@ -744,9 +900,19 @@ func _applica_atrofia(t: Dictionary, o: Dictionary) -> void:
 	var m := _mut(sp, o.u)
 	if m.is_empty():
 		return
-	m.piu.remove_at(int(o.j))
-	_scrivi("  %s: %s perdono l'organo %s di «%s»." % [nome(g), ART_PL[t.f], ORGANO_BREVE[o.c], nome_mut(m)])
-	if m.piu.is_empty() and not sp.pers.has(m.u):
+	if o.k == "mostro":
+		if taglia(sp) > 1:
+			sp.taglia = taglia(sp) - 1
+			_scrivi("  %s: il mostro di «%s» si riduce: %s calano a taglia %d." % [nome(g), nome_mut(m), ART_PL[t.f], taglia(sp)])
+		else:
+			m.erase("mostro")
+			_scrivi("  %s: %s perdono il segnalino mostro di «%s»." % [nome(g), ART_PL[t.f], nome_mut(m)])
+	else:
+		m.piu.remove_at(int(o.j))
+		_scrivi("  %s: %s perdono l'organo %s di «%s»." % [nome(g), ART_PL[t.f], ORGANO_BREVE[o.c], nome_mut(m)])
+	if t.has("lim"):
+		t.n = maxi(0, organi_tot(sp) - int(t.lim))
+	if m.piu.is_empty() and m.get("mostro", "") == "" and not sp.pers.has(m.u):
 		_scarta_mut(g, sp, m)
 		_scrivi("    «%s» resta senza organi e viene scartata." % nome_mut(m))
 
@@ -827,7 +993,8 @@ func _t_azioni(t: Dictionary) -> bool:
 	var g := int(t.g)
 	if not t.has("via"):
 		t.via = true
-		s.azioni = AZIONI
+		s.azioni = azioni_max(g)
+		s.azioni_tot = int(s.azioni)
 		s.attivo = g
 		for f in s.giocatori[g].specie:
 			var sp: Dictionary = s.giocatori[g].specie[f]
@@ -859,8 +1026,11 @@ func costo_carta(g: int, f: String, riga: String, pos: int) -> int:
 func opzioni_azioni(g: int) -> Array:
 	var p: Dictionary = s.giocatori[g]
 	var o := []
+	var medea_ok: bool = ach() and int(s.get("medea", -1)) != g and int(s.azioni) == int(s.get("azioni_tot", 0))
 	if p.lazzaro:
 		o.append({"k": "resuscita", "t": "Resuscita il tuo archetipo"})
+		if medea_ok:
+			o.append({"k": "medea", "t": "Medea: prendi la carta del supercattivo (usa tutte le azioni)"})
 		o.append({"k": "passa", "t": "Passa"})
 		return o
 	for f in FORME:
@@ -888,13 +1058,24 @@ func opzioni_azioni(g: int) -> Array:
 				var od: Dictionary = MUT[int(m.c)][ori]
 				if int(od.max) < 1:
 					continue
+				var tg := taglia(sp)
 				if od.forma != "":
-					if specie(g, od.forma) != null or conta_mappa(g, od.forma) > 0:
+					var forma: String = od.forma
+					var kiwi := false
+					if ach() and int(od.max) < tg:
+						# la figlia è troppo grande per il genotipo: diventa un kiwi se l'archetipo è libero (E3e)
+						if specie(g, "arch") != null or conta_mappa(g, "arch") > 0 or f == "arch":
+							continue
+						forma = "arch"
+						kiwi = true
+					if specie(g, forma) != null or conta_mappa(g, forma) > 0:
 						continue
 					if conta_mappa(g, f) == 0:
 						continue
-					o.append({"k": "promuovi", "f": f, "u": m.u, "o": ori, "c": int(m.c), "spec": od.forma,
-						"t": "Speciazione: «%s» → nuova specie di %s" % [od.n, NOME_FORMA_PL[od.forma]]})
+					o.append({"k": "promuovi", "f": f, "u": m.u, "o": ori, "c": int(m.c), "spec": forma, "kiwi": kiwi,
+						"t": ("Speciazione: «%s» → nuova specie di %s" % [od.n, NOME_FORMA_PL[forma]]) if not kiwi else ("Speciazione: «%s» → un kiwi (nuovi Archetipi)" % od.n)})
+				elif ach() and int(od.max) < tg:
+					continue
 				else:
 					o.append({"k": "promuovi", "f": f, "u": m.u, "o": ori, "c": int(m.c), "spec": "",
 						"t": "Promuovi «%s» in «%s» (%s)" % [MUT[int(m.c)].n, od.n, NOME_FORMA_PL[f]]})
@@ -909,6 +1090,10 @@ func opzioni_azioni(g: int) -> Array:
 			bas = true
 	if bas:
 		o.append({"k": "neotenia", "t": "Neotenia: ogni specie può scartare un organo basale"})
+	if ach() and not p.specie.is_empty():
+		o.append({"k": "taglia", "t": "Taglia: ogni specie cresce o cala di un passo"})
+	if medea_ok:
+		o.append({"k": "medea", "t": "Medea: prendi la carta del supercattivo (usa tutte le azioni)"})
 	o.append({"k": "passa", "t": "Passa (rinuncia alle azioni rimaste)"})
 	return o
 
@@ -975,6 +1160,19 @@ func _fai_azione(g: int, o: Dictionary) -> void:
 			_prima({"t": "resuscita", "g": g})
 		"promuovi":
 			_promuovi(g, o)
+		"taglia":
+			_scrivi("%s cambia la taglia delle sue specie." % nome(g))
+			var nt := []
+			for f in FORME:
+				if specie(g, f) != null:
+					nt.append({"t": "taglia", "g": g, "f": f})
+			for i in range(nt.size() - 1, -1, -1):
+				_prima(nt[i])
+		"medea":
+			s.medea = g
+			s.azioni = 0
+			_scrivi("%s usa tutte le azioni e prende la carta di Medea, il supercattivo." % nome(g))
+			return
 	s.azioni = int(s.azioni) - 1
 
 func _promuovi(g: int, o: Dictionary) -> void:
@@ -989,17 +1187,29 @@ func _promuovi(g: int, o: Dictionary) -> void:
 	if od.forma != "":
 		# speciazione: la carta diventa il genotipo della figlia
 		sp.mut.erase(m)
-		var fi := _nuova_specie(od.forma, {"c": int(m.c), "o": o.o})
+		var forma: String = o.get("spec", od.forma)
+		if forma == "":
+			forma = od.forma
+		var fi := _nuova_specie(forma, {"c": int(m.c), "o": o.o})
+		if o.get("kiwi", false):
+			fi.gen = "arch"
+			if int(od.fossile):
+				s.giocatori[g].archivio.append("m%d%s" % [int(m.c), o.o])
+			s.scarti[MUT[int(m.c)].mazzo].append(int(m.c))
+			s.giocatori[g].archivio.erase("arch")
 		fi.bas = sp.bas.duplicate()
+		fi.taglia = taglia(sp)
 		if od.recessione != "" and fi.bas.has(od.recessione):
 			fi.bas.erase(od.recessione)
-		s.giocatori[g].specie[od.forma] = fi
+		s.giocatori[g].specie[forma] = fi
 		fi.lim = 0
-		_scrivi("%s: speciazione! «%s» genera %s." % [nome(g), od.n, ART_PL[od.forma]])
-		_prima({"t": "madre", "g": g, "f": o.f, "fi": od.forma})
+		_scrivi("%s: speciazione! «%s» genera %s%s." % [nome(g), od.n, ART_PL[forma], " (regola del kiwi)" if o.get("kiwi", false) else ""])
+		_prima({"t": "madre", "g": g, "f": o.f, "fi": forma})
 		return
 	for ch in od.piu:
 		m.piu.append(ch)
+	if ach() and od.mostro != "":
+		m.mostro = od.mostro
 	_scrivi("%s promuove «%s» in «%s»." % [nome(g), MUT[int(m.c)].n, od.n])
 	var viola := _ricomponi_personalita(sp)
 	var em := emozioni(sp)
@@ -1056,7 +1266,7 @@ func opzioni_madre(t: Dictionary) -> Array:
 func _figlia_vive(i: int, ruolo: String, g: int, f: String) -> bool:
 	var e: Dictionary = s.esagoni[i]
 	if ruolo == "E":
-		return abitabile(f, e.b)
+		return abitabile(f, bioma(e))
 	return puo_carnivoro(i, g, f)
 
 func _t_madre(t: Dictionary) -> bool:
@@ -1177,8 +1387,8 @@ func opzioni_resuscita(t: Dictionary) -> Array:
 	var g := int(t.g)
 	for e in s.esagoni:
 		var i := int(e.id)
-		if _vivi(e.E).is_empty() and abitabile("arch", e.b):
-			o.append({"k": "dove", "e": i, "r": "E", "t": "Erbivoro in %s (%s)" % [nome_esagono(i), BIOMA[e.b]]})
+		if _vivi(e.E).is_empty() and abitabile("arch", bioma(e)):
+			o.append({"k": "dove", "e": i, "r": "E", "t": "Erbivoro in %s (%s)" % [nome_esagono(i), BIOMA[bioma(e)]]})
 		if _vivi(e.C).is_empty() and puo_carnivoro(i, g, "arch"):
 			o.append({"k": "dove", "e": i, "r": "C", "t": "Carnivoro in %s" % nome_esagono(i)})
 	return o
@@ -1225,10 +1435,8 @@ func raggiungibili(g: int, f: String) -> Dictionary:
 		coda.remove_at(bi)
 		var passi := []
 		for j in vicini(i):
-			passi.append([j, int(COSTO[s.esagoni[j].b][f])])
-		var z := zattera(i)
-		if z >= 0:
-			passi.append([z, int(ZATTERA[f]) + int(COSTO[s.esagoni[z].b][f])])
+			passi.append([j, int(costo_bioma(s.esagoni[j], f))])
+		passi.append_array(zattere(i, f))
 		for pj in passi:
 			var nc: int = best[i] + pj[1]
 			if nc <= dp and (not best.has(pj[0]) or nc < best[pj[0]]):
@@ -1246,12 +1454,12 @@ func opzioni_disperdi(g: int) -> Array:
 		var rag := raggiungibili(g, f)
 		for i in rag:
 			var e: Dictionary = s.esagoni[i]
-			if abitabile(f, e.b) and not _cannibale(i, g, f, "E"):
+			if abitabile(f, bioma(e)) and not _cannibale(i, g, f, "E"):
 				o.append({"k": "metti", "f": f, "e": i, "r": "E", "esito": esito_piazza(g, f, i, "E"),
-					"t": "%s erbivoro in %s (%s)" % [NOME_FORMA[f], nome_esagono(i), BIOMA[e.b]]})
+					"t": "%s erbivoro in %s (%s)" % [NOME_FORMA[f], nome_esagono(i), BIOMA[bioma(e)]]})
 			if puo_carnivoro(i, g, f) and not _cannibale(i, g, f, "C"):
 				o.append({"k": "metti", "f": f, "e": i, "r": "C", "esito": esito_piazza(g, f, i, "C"),
-					"t": "%s carnivoro in %s (%s)" % [NOME_FORMA[f], nome_esagono(i), BIOMA[e.b]]})
+					"t": "%s carnivoro in %s (%s)" % [NOME_FORMA[f], nome_esagono(i), BIOMA[bioma(e)]]})
 		o.append({"k": "torna", "f": f, "t": "%s: torna fra i non nati" % NOME_FORMA[f], "esito": ""})
 	return o
 
@@ -1318,7 +1526,7 @@ func opzioni_endotermi(g: int) -> Array:
 	var o := []
 	for f in FORME:
 		var sp = specie(g, f)
-		if sp == null or organi(sp, "W") == 0:
+		if not endotermo(sp):
 			continue
 		for e in s.esagoni:
 			for ruolo in ["E", "C"]:
@@ -1328,7 +1536,7 @@ func opzioni_endotermi(g: int) -> Array:
 						var rag := _raggiungibili_da(da, f, punti_dispersione(sp))
 						for i in rag:
 							var d: Dictionary = s.esagoni[i]
-							if _vivi(d.E).is_empty() and abitabile(f, d.b) and not _cannibale(i, g, f, "E"):
+							if _vivi(d.E).is_empty() and abitabile(f, bioma(d)) and not _cannibale(i, g, f, "E"):
 								o.append({"k": "sposta", "da": da, "dr": ruolo, "f": f, "e": i, "r": "E", "t": "%s da %s a erbivoro in %s" % [NOME_FORMA[f], nome_esagono(da), nome_esagono(i)]})
 							if _vivi(d.C).is_empty() and puo_carnivoro(i, g, f) and not _cannibale(i, g, f, "C"):
 								o.append({"k": "sposta", "da": da, "dr": ruolo, "f": f, "e": i, "r": "C", "t": "%s da %s a carnivoro in %s" % [NOME_FORMA[f], nome_esagono(da), nome_esagono(i)]})
@@ -1342,10 +1550,8 @@ func _raggiungibili_da(da: int, f: String, dp: int) -> Dictionary:
 		var i: int = coda.pop_front()
 		var passi := []
 		for j in vicini(i):
-			passi.append([j, int(COSTO[s.esagoni[j].b][f])])
-		var z := zattera(i)
-		if z >= 0:
-			passi.append([z, int(ZATTERA[f]) + int(COSTO[s.esagoni[z].b][f])])
+			passi.append([j, int(costo_bioma(s.esagoni[j], f))])
+		passi.append_array(zattere(i, f))
 		for pj in passi:
 			var nc: int = best[i] + pj[1]
 			if nc <= dp and (not best.has(pj[0]) or nc < best[pj[0]]):
@@ -1383,7 +1589,7 @@ func _t_seppellisci(_t: Dictionary) -> bool:
 		if _vivi(e.E).is_empty():
 			var cand := []
 			for c in e.E:
-				if c.p and abitabile(c.f, e.b):
+				if c.p and abitabile(c.f, bioma(e)):
 					cand.append(c)
 			if not cand.is_empty():
 				var vinc: Dictionary = cand[0]
@@ -1469,6 +1675,9 @@ func _t_fine_turno(_t: Dictionary) -> bool:
 	if int(s.linguaggio) >= 0:
 		_punteggio_finale("linguaggio")
 		return true
+	if s.get("galoppante", false):
+		_punteggio_finale("serra")
+		return true
 	if fine_era:
 		if int(s.era) >= ERE:
 			_punteggio_finale("ere")
@@ -1510,6 +1719,8 @@ func _premi_fossili() -> void:
 func punti(g: int) -> Dictionary:
 	var p: Dictionary = s.giocatori[g]
 	var d := {"fossili": int(p.fossili), "archivio": p.archivio.size(), "mappa": creeple_in_mappa(g), "ospiti": ospiti_di(g), "emozioni": 0, "linguaggio": 0, "tableau": 0}
+	if ach():
+		d.medea = 1 if int(s.get("medea", -1)) == g else 0
 	for f in p.specie:
 		var sp: Dictionary = p.specie[f]
 		d.emozioni += emozioni(sp).size()
@@ -1538,7 +1749,917 @@ func _punteggio_finale(perche: String) -> void:
 	s.classifica = cl
 	s.perche = perche
 	s.storia.append(_istantanea())
-	_scrivi("=== Fine della partita (%s). Vince %s con %d punti. ===" % ["linguaggio" if perche == "linguaggio" else "fine del Mesozoico", nome(int(cl[0].g)), int(cl[0].totale)])
+	var motivo: String = {"linguaggio": "linguaggio", "serra": "serra galoppante"}.get(perche, "fine del Mesozoico")
+	_scrivi("=== Fine della partita (%s). Vince %s con %d punti. ===" % [motivo, nome(int(cl[0].g)), int(cl[0].totale)])
+
+# ================================================================ Achterbahn: clima, cratoni, Medea
+func ach() -> bool:
+	return s.get("gioco", "dente") == "achterbahn"
+
+## Bioma effettivo: il disco decide (F3); al largo c'è la fioritura se c'è il disco verde.
+func bioma(e: Dictionary) -> String:
+	if e.get("off", false):
+		return "fioritura" if e.get("d", "") == "BG" else "largo"
+	match e.get("d", ""):
+		"G":
+			return "foresta"
+		"B":
+			return "montagna"
+		"W":
+			return "ghiaccio"
+	return e.b
+
+func costo_bioma(e: Dictionary, f: String) -> int:
+	return int(COSTO[bioma(e)][f])
+
+func latitudine(r: int) -> int:
+	return clampi(r, 0, 7)
+
+## Colore della nicchia di umidità (G5): verde o bianco secondo la striscia delle latitudini.
+func umidita(i: int) -> String:
+	if not ach():
+		return "G"
+	return striscia()[latitudine(int(s.esagoni[i].r))]
+
+func clima() -> String:
+	return DATI.serbatoio.atmosfera.clima[s.serb.A.size()]
+
+func striscia() -> String:
+	var c := clima()
+	if c == "galoppante":
+		c = "serra"
+	return DATI.serbatoio.strisce[c]
+
+func mazzo_biosfera() -> String:
+	var c := clima()
+	if c in ["ghiacciaia", "glaciale"]:
+		return "freddo"
+	if c in ["fresco", "eden"]:
+		return "riccioli"
+	return "caldo"
+
+const NOME_CLIMA := {"ghiacciaia": "Ghiacciaia", "glaciale": "Era glaciale", "fresco": "Fresco", "eden": "Eden", "caldo": "Caldo", "serra": "Serra", "galoppante": "Serra galoppante"}
+const NOME_MAZZO := {"caldo": "Troppo caldo", "riccioli": "Riccioli d'oro", "freddo": "Troppo freddo"}
+const NOME_RISERVA := {"O": "ossigeno", "N": "nuvole", "A": "atmosfera", "C": "continenti", "M": "largo", "S": "nuvole o atmosfera"}
+const DA_RISERVA := {"O": "dall'ossigeno", "N": "dalle nuvole", "A": "dall'atmosfera", "C": "dai continenti", "M": "dal largo"}
+const A_RISERVA := {"O": "all'ossigeno", "N": "alle nuvole", "A": "all'atmosfera", "C": "sui continenti", "M": "al largo", "S": "alle nuvole o all'atmosfera"}
+const NOME_DISCO := {"G": "verde", "B": "nero", "W": "bianco"}
+const NOME_DISCHI := {"G": "verdi", "B": "neri", "W": "bianchi"}
+const MAX_RISERVA := {"O": 18, "N": 12, "A": 13}
+
+func ossigeno_perc() -> int:
+	var n: int = s.serb.O
+	if n == 0:
+		return 40
+	return int(DATI.serbatoio.ossigeno.perc[n])
+
+func albedo() -> String:
+	var n: int = s.serb.N
+	return "0" if n == 0 else str(DATI.serbatoio.nuvole.albedo[n])
+
+func cuori(g: int, sp) -> int:
+	var verde: bool = s.giocatori[g].col == "G"
+	if sp != null:
+		var sk := scheletro(g, sp)
+		if sk == 5:
+			verde = false
+		elif sk == 0:
+			verde = true
+	if verde:
+		return int(DATI.serbatoio.nuvole.cuori[s.serb.N])
+	return int(DATI.serbatoio.ossigeno.cuori[s.serb.O])
+
+func azioni_max(g: int) -> int:
+	if not ach():
+		return AZIONI
+	if s.giocatori[g].col == "G":
+		if s.get("galoppante", false):
+			return 5
+		return int(DATI.serbatoio.atmosfera.azioni[s.serb.A.size()])
+	return int(DATI.serbatoio.ossigeno.azioni[s.serb.O])
+
+func microbi() -> bool:
+	return int(s.serb.O) > 6
+
+func incendi() -> bool:
+	return int(s.serb.O) <= 6
+
+func precipitazioni() -> bool:
+	return int(s.serb.N) >= 4
+
+func nuvoloso() -> bool:
+	return int(s.serb.N) >= 8
+
+func endotermo(sp) -> bool:
+	return sp != null and (organi(sp, "W") > 0 or (ach() and taglia(sp) >= 6))
+
+func max_genotipo(sp: Dictionary) -> int:
+	if typeof(sp.gen) == TYPE_STRING:
+		return 6
+	return int(MUT[int(sp.gen.c)][sp.gen.o].max)
+
+# ---------------------------------------------------------------- preparazione Achterbahn
+const SCAFFALI := {"N": [2, -1], "M": [2, 0], "S": [1, 1]}
+
+func _prepara_mappa_ach(storica: bool) -> void:
+	var nomi := ["Laurentia", "Baltica", "Siberia", "Gondwana"]
+	if not storica:
+		_mescola(nomi)
+	s.cratoni = {}
+	s.terre = []
+	for k in nomi.size():
+		s.cratoni[nomi[k]] = {"q": k * 6, "r": 4, "dado": true}
+		s.terre.append([nomi[k]])
+	var pos: Array = DATI.posizioni
+	for cr in nomi:
+		var dc: Dictionary = DATI.cratoni[cr]
+		for k in 7:
+			var e := {"id": s.esagoni.size(), "q": 0, "r": 0, "cr": cr, "k": k, "n": int(pos[k][2]),
+				"b": dc.biomi[k], "E": [], "C": [], "d": ""}
+			if k == 3:
+				e.d = "B" if cr == "Siberia" else "W"
+			s.esagoni.append(e)
+		for sc in ["N", "M", "S"]:
+			var e2 := {"id": s.esagoni.size(), "q": 0, "r": 0, "cr": cr, "k": sc, "n": -1, "b": "largo",
+				"E": [], "C": [], "d": "", "off": true}
+			if sc == "N":
+				e2.d = "B"
+			elif sc == "S":
+				e2.d = "BG"
+			s.esagoni.append(e2)
+	s.serb = {"O": 14, "N": 6, "A": ["B", "B", "B", "W", "W", "W"]}
+	_ricalcola_mappa()
+
+## Posizione assoluta di un esagono dal suo cratone.
+func _pos_esagono(e: Dictionary, cq: int, cr_r: int) -> Vector2i:
+	if e.get("off", false):
+		var o: Array = SCAFFALI[e.k]
+		return Vector2i(cq + int(o[0]), cr_r + int(o[1]))
+	var p: Array = DATI.posizioni[int(e.k)]
+	return Vector2i(cq + int(p[0]), cr_r + int(p[1]))
+
+## Ridispone le terre da ovest a est con il mare in mezzo e ricostruisce l'indice degli esagoni.
+func _ricalcola_mappa() -> void:
+	var limite := -999.0
+	for gruppo in s.terre:
+		var mn := 999.0
+		var mx := -999.0
+		for e in s.esagoni:
+			if not gruppo.has(e.cr):
+				continue
+			var c: Dictionary = s.cratoni[e.cr]
+			var p := _pos_esagono(e, int(c.q), int(c.r))
+			var lon := p.x + p.y * 0.5
+			mn = minf(mn, lon)
+			mx = maxf(mx, lon)
+		var sp := 0
+		if limite > -999.0:
+			sp = int(ceil(limite + 2.0 - mn))
+		else:
+			sp = int(round(-mn))
+		for cr in gruppo:
+			s.cratoni[cr].q = int(s.cratoni[cr].q) + sp
+		limite = mx + sp
+	s.giro = limite + 2.0
+	for e in s.esagoni:
+		var c: Dictionary = s.cratoni[e.cr]
+		var p := _pos_esagono(e, int(c.q), int(c.r))
+		e.q = p.x
+		e.r = p.y
+	_indicizza()
+
+func _terra_di(cr: String) -> int:
+	for k in s.terre.size():
+		if s.terre[k].has(cr):
+			return k
+	return -1
+
+func _righe_terra(gruppo: Array) -> Dictionary:
+	var d := {}
+	for e in s.esagoni:
+		if gruppo.has(e.cr) and not e.get("off", false):
+			d[int(e.r)] = true
+	return d
+
+func _celle_terra(gruppo: Array, dq: int) -> Dictionary:
+	var d := {}
+	for e in s.esagoni:
+		if gruppo.has(e.cr) and not e.get("off", false):
+			d[Vector2i(int(e.q) + dq, int(e.r))] = int(e.id)
+	return d
+
+# ---------------------------------------------------------------- dischi
+## Libera un disco verso una riserva (verde: ossigeno; nero: atmosfera; bianco: nuvole o atmosfera).
+func _libera_disco(col: String, verso := "") -> void:
+	if col == "G":
+		s.serb.O = mini(18, int(s.serb.O) + 1)
+		return
+	if col == "B":
+		if s.serb.A.size() >= 13:
+			var k: int = s.serb.A.find("W")
+			if k >= 0:
+				s.serb.A.remove_at(k)
+				s.serb.N = mini(12, int(s.serb.N) + 1)
+		if s.serb.A.size() < 13:
+			s.serb.A.append("B")
+		return
+	if verso == "":
+		verso = _medea_seme()
+	if verso == "A" and s.serb.A.size() < 13:
+		s.serb.A.append("W")
+	elif int(s.serb.N) < 12:
+		s.serb.N = int(s.serb.N) + 1
+	else:
+		s.serb.A.append("W")
+
+## Prende un disco da una riserva; con la riserva vuota (D14) da un'altra riserva o dalla mappa.
+func _prendi_disco(col: String, da: String, gun := false) -> bool:
+	if _togli_da_riserva(col, da):
+		return true
+	if gun:
+		return false
+	for r in ["N", "A", "O"]:
+		if r != da and _togli_da_riserva(col, r):
+			return true
+	# dalla mappa: Medea sceglie (qui il disco più lontano dalle sue creeple)
+	var cand := []
+	for e in s.esagoni:
+		if _idx.get(Vector2i(int(e.q), int(e.r)), -1) != int(e.id):
+			continue
+		var d: String = e.get("d", "")
+		if (col == "G" and d.contains("G")) or (col != "G" and d.begins_with(col)):
+			cand.append(int(e.id))
+	if cand.is_empty():
+		return false
+	var i: int = _medea_migliore(cand, "togli", col)
+	_togli_disco_esagono(i, col, false)
+	return true
+
+func _togli_da_riserva(col: String, da: String) -> bool:
+	match da:
+		"O":
+			if col == "G" and int(s.serb.O) > 0:
+				s.serb.O = int(s.serb.O) - 1
+				return true
+		"N":
+			if col == "W" and int(s.serb.N) > 0:
+				s.serb.N = int(s.serb.N) - 1
+				return true
+		"A":
+			var k: int = s.serb.A.find(col)
+			if k >= 0:
+				s.serb.A.remove_at(k)
+				return true
+	return false
+
+## Toglie il disco di un esagono e lo libera (con il nero al largo se ne va anche il verde sopra).
+func _togli_disco_esagono(i: int, col: String, libera := true, verso := "") -> void:
+	var e: Dictionary = s.esagoni[i]
+	var d: String = e.get("d", "")
+	if e.get("off", false):
+		if col == "G" and d == "BG":
+			e.d = "B"
+			if libera:
+				_libera_disco("G")
+			_pericolo_al_largo(i)
+		elif col == "B" and d.begins_with("B"):
+			e.d = ""
+			if libera:
+				_libera_disco("B")
+				if d == "BG":
+					_libera_disco("G")
+			_pericolo_al_largo(i)
+		return
+	if d == "":
+		return
+	e.d = ""
+	if libera:
+		_libera_disco(d, verso)
+
+func _pericolo_al_largo(i: int) -> void:
+	for c in s.esagoni[i].E + s.esagoni[i].C:
+		if not abitabile(c.f, bioma(s.esagoni[i])):
+			c.p = true
+
+## Posa un disco su un esagono continentale (disco di Damocle: libera quello che c'era sotto).
+func _posa_disco(i: int, col: String) -> void:
+	var e: Dictionary = s.esagoni[i]
+	if e.get("off", false):
+		if col == "B":
+			e.d = "B"
+		elif col == "G":
+			e.d = "BG"
+		return
+	var d: String = e.get("d", "")
+	if d != "":
+		_libera_disco(d)
+	e.d = col
+
+func _gerarchia(col: String) -> int:
+	return {"G": 1, "W": 2, "B": 3}.get(col, 0)
+
+## Esagoni dove si può posare un disco (D10f, D12).
+func bersagli_posa(col: String, dove: String, ombra: bool) -> Array:
+	var a := []
+	for e in s.esagoni:
+		var i := int(e.id)
+		if _idx.get(Vector2i(int(e.q), int(e.r)), -1) != i:
+			continue
+		var d: String = e.get("d", "")
+		if dove == "M":
+			if not e.get("off", false):
+				continue
+			if (col == "B" and d == "") or (col == "G" and d == "B"):
+				a.append(i)
+			continue
+		if e.get("off", false):
+			continue
+		if col == "G" and d != "":
+			continue
+		if col != "G" and _gerarchia(d) >= _gerarchia(col):
+			continue
+		if ombra and col == "W" and not _in_ombra(i):
+			continue
+		a.append(i)
+	return a
+
+## Ombra pluviometrica: centro di un cratone o sottovento e accanto a una montagna (D12a).
+func _in_ombra(i: int) -> bool:
+	var e: Dictionary = s.esagoni[i]
+	if int(e.k) == 3:
+		return true
+	for dx in [1, -1]:
+		var j := esagono(int(e.q) - dx, int(e.r))
+		if j < 0:
+			continue
+		var m: Dictionary = s.esagoni[j]
+		if m.get("off", false) or m.get("d", "") != "B":
+			continue
+		var w = DATI.serbatoio.vento.get(str(latitudine(int(m.r))), "")
+		if s.get("vento", false) or (w == "E" and dx == 1) or (w == "W" and dx == -1):
+			return true
+	return false
+
+func sorgenti_togli(col: String, da: String) -> Array:
+	var a := []
+	for e in s.esagoni:
+		var i := int(e.id)
+		if _idx.get(Vector2i(int(e.q), int(e.r)), -1) != i:
+			continue
+		var d: String = e.get("d", "")
+		if da == "M":
+			if e.get("off", false) and ((col == "G" and d == "BG") or (col == "B" and d.begins_with("B"))):
+				a.append(i)
+		elif not e.get("off", false) and d == col:
+			a.append(i)
+	return a
+
+# ---------------------------------------------------------------- Medea (decisioni automatiche)
+func _medea_seme() -> String:
+	# nuvole o atmosfera: tiene il clima vicino a Eden, a meno che Medea sia il Verde (più nuvole, più cuori)
+	var m := int(s.get("medea", -1))
+	if m >= 0 and s.giocatori[m].col == "G" and int(s.serb.N) < 7:
+		return "N"
+	return "A" if s.serb.A.size() < 6 else "N"
+
+## Valore per Medea di colpire un esagono: creeple avversarie messe in pericolo contro le sue.
+func _valore_medea(i: int, modo: String, col: String) -> float:
+	var m := int(s.get("medea", -1))
+	var e: Dictionary = s.esagoni[i]
+	var dopo := ""
+	var v := 0.0
+	if modo == "posa":
+		if col == "G":
+			return rng.randf() * 0.1
+		dopo = "montagna" if col == "B" else "ghiaccio"
+	else:
+		if e.get("off", false):
+			dopo = "largo"
+		else:
+			return rng.randf() * 0.1 + (0.3 if e.E.is_empty() and e.C.is_empty() else 0.0)
+	for c in e.E + e.C:
+		if c.p:
+			continue
+		if not abitabile(c.f, dopo):
+			v += -1.5 if int(c.g) == m else 1.0
+	return v + rng.randf() * 0.1
+
+func _medea_migliore(cand: Array, modo: String, col: String) -> int:
+	var best: int = cand[0]
+	var bv := -999.0
+	for i in cand:
+		var v := _valore_medea(i, modo, col)
+		if v > bv:
+			bv = v
+			best = i
+	return best
+
+func _medea_umana() -> bool:
+	var m := int(s.get("medea", -1))
+	return m >= 0 and not s.giocatori[m].ia and not silenzioso
+
+# ---------------------------------------------------------------- fase degli eventi Achterbahn
+func _eventi_ach(ev: Dictionary) -> void:
+	s.bio = 0
+	s.vento = false
+	if ev.alto != "stabile":
+		var mz := mazzo_biosfera()
+		if s.bio_mazzi[mz].is_empty():
+			s.bio_mazzi[mz] = s.bio_scarti[mz].duplicate()
+			s.bio_scarti[mz].clear()
+			_mescola(s.bio_mazzi[mz])
+		var id: int = s.bio_mazzi[mz].pop_back()
+		s.bio_scarti[mz].append(id)
+		s.bio = id
+		_scrivi("  Biosfera (%s): %s, cratone %s." % [NOME_MAZZO[mz], BIO[id].n, BIO[id].cr])
+	else:
+		_scrivi("  Biosfera stabile: nessuna carta biosfera.")
+	for p in ev.passi:
+		s.coda.append({"t": "passo", "p": p})
+	if int(s.bio) > 0:
+		var cr: String = BIO[int(s.bio)].cr
+		if ev.alto == "cratere":
+			s.coda.append({"t": "passo", "p": {"t": "cratere", "cr": cr}})
+		elif ev.alto.begins_with("N") or ev.alto.begins_with("S"):
+			var n := int(ev.alto.substr(1))
+			s.coda.append({"t": "passo", "p": {"t": "deriva", "cr": cr, "n": -n if ev.alto.begins_with("N") else n}})
+		for p in BIO[int(s.bio)].passi:
+			s.coda.append({"t": "passo", "p": p})
+	s.coda.append({"t": "fine_eventi"})
+
+func _t_passo(t: Dictionary) -> bool:
+	var p: Dictionary = t.p
+	match p.t:
+		"gruppo":
+			var ok := true
+			var perche := ""
+			match p.cond:
+				"P":
+					ok = precipitazioni()
+					perche = "precipitazioni"
+				"N":
+					ok = nuvoloso()
+					perche = "cielo coperto"
+				"M":
+					ok = microbi()
+					perche = "microbi (ossigeno basso)"
+				"F":
+					ok = incendi()
+					perche = "incendi (ossigeno alto)"
+			if not ok:
+				_scrivi("  Senza %s: gli eventi fra parentesi non avvengono." % perche)
+				return true
+			for k in range(p.passi.size() - 1, -1, -1):
+				_dopo({"t": "passo", "p": p.passi[k]})
+			return true
+		"mutageno":
+			_dopo({"t": "mutageno"})
+		"rad":
+			_dopo({"t": "radiazione", "col": p.col})
+		"epidemia":
+			_dopo({"t": "epidemia"})
+		"vento":
+			s.vento = true
+			_scrivi("  Vento: in questo turno si naviga in zattera a est e a ovest in tutte le latitudini.")
+		"climax":
+			_climax(p.lat)
+		"diluvio":
+			_diluvio()
+		"cratere":
+			_cratere(p.cr)
+		"deriva":
+			_deriva(p.cr, int(p.n))
+		"collisione":
+			_collisione(p.cr, p.dir)
+		"rift":
+			_rift()
+		"sposta":
+			return _t_sposta(t)
+	return true
+
+func _climax(lats: Array) -> void:
+	var fasce := striscia()
+	for l in lats:
+		var col: String = fasce[int(l)]
+		var n := 0
+		for e in s.esagoni:
+			if e.get("off", false) or e.b != "erba" or latitudine(int(e.r)) != int(l):
+				continue
+			if _idx.get(Vector2i(int(e.q), int(e.r)), -1) != int(e.id):
+				continue
+			var altro := "W" if col == "G" else "G"
+			if e.get("d", "") == altro:
+				_togli_disco_esagono(int(e.id), altro)
+		for e in s.esagoni:
+			if e.get("off", false) or e.b != "erba" or latitudine(int(e.r)) != int(l) or e.get("d", "") != "":
+				continue
+			if _idx.get(Vector2i(int(e.q), int(e.r)), -1) != int(e.id):
+				continue
+			if _prendi_disco(col, "O" if col == "G" else _medea_seme_prendi()):
+				e.d = col
+				n += 1
+		if n > 0:
+			_scrivi("  Climax a latitudine %d (%s): %d esagon%s di erbe diventano %s." % [int(l), "umida" if col == "G" else "arida", n, "o" if n == 1 else "i", "foresta" if col == "G" else "ghiaccio"])
+		else:
+			_scrivi("  Climax a latitudine %d: nessuna erba libera." % int(l))
+
+func _medea_seme_prendi() -> String:
+	# da dove prendere un disco bianco: dalle nuvole o dall'atmosfera
+	return "N" if int(s.serb.N) > 0 and (s.serb.A.count("W") == 0 or s.serb.A.size() <= 6) else "A"
+
+func _diluvio() -> void:
+	var cl := mazzo_biosfera()
+	var fasce := striscia()
+	var n := 0
+	for e in s.esagoni:
+		if e.get("off", false) or e.b != "mare":
+			continue
+		if _idx.get(Vector2i(int(e.q), int(e.r)), -1) != int(e.id):
+			continue
+		if e.get("d", "") != "":
+			_togli_disco_esagono(int(e.id), e.d)
+			n += 1
+		if cl == "freddo":
+			var col: String = fasce[latitudine(int(e.r))]
+			if _prendi_disco(col, "O" if col == "G" else _medea_seme_prendi()):
+				e.d = col
+	if cl == "freddo":
+		_scrivi("  Diluvio con clima troppo freddo: i mari diventano terra (foreste o ghiaccio).")
+	else:
+		_scrivi("  Diluvio: il mare sale e libera i dischi sui mari (%d)." % n)
+
+func _cratere(cr: String) -> void:
+	var dado := rng.randi_range(1, 6)
+	s.dadi = [dado]
+	for e in s.esagoni:
+		if e.cr == cr and not e.get("off", false) and int(e.n) == dado:
+			if e.get("d", "") == "B":
+				_scrivi("  Cratere su %s %d (dado %d): c'è già una montagna." % [cr, dado, dado])
+				return
+			if _prendi_disco("B", "A"):
+				_posa_disco(int(e.id), "B")
+				_scrivi("  Cratere su %s %d (dado %d): nasce una montagna." % [cr, dado, dado])
+			return
+
+func _deriva(cr: String, n: int) -> void:
+	var c: Dictionary = s.cratoni[cr]
+	if not c.dado:
+		_scrivi("  Deriva di %s annullata: il cratone non ha il dado della latitudine." % cr)
+		return
+	var nuovo := clampi(int(c.r) + n, 1, 6)
+	var d := nuovo - int(c.r)
+	if d == 0:
+		_scrivi("  Deriva di %s: non può andare oltre." % cr)
+		return
+	for x in s.terre[_terra_di(cr)]:
+		s.cratoni[x].r = int(s.cratoni[x].r) + d
+	_ricalcola_mappa()
+	_scrivi("  Deriva: %s si sposta di %d latitudin%s verso %s (ora %d)." % [cr, absi(d), "e" if absi(d) == 1 else "i", "nord" if d < 0 else "sud", nuovo])
+
+func _collisione(cr: String, dir: String) -> void:
+	var c: Dictionary = s.cratoni[cr]
+	if not c.dado:
+		_scrivi("  Collisione di %s annullata: il cratone non ha il dado della latitudine." % cr)
+		return
+	var n: int = s.terre.size()
+	if n < 2:
+		return
+	var im := _terra_di(cr)
+	var mov: Array = s.terre[im]
+	var righe := _righe_terra(mov)
+	var dx := 1 if dir == "E" else -1
+	var it := -1
+	for k in range(1, n):
+		var j := posmod(im + dx * k, n)
+		var rr := _righe_terra(s.terre[j])
+		for r in righe:
+			if rr.has(r):
+				it = j
+				break
+		if it >= 0:
+			break
+	if it < 0:
+		var j2 := posmod(im + dx, n)
+		var tmp = s.terre[im]
+		s.terre[im] = s.terre[j2]
+		s.terre[j2] = tmp
+		_ricalcola_mappa()
+		_scrivi("  %s scivola accanto a %s verso %s senza scontrarsi." % [cr, ", ".join(s.terre[im]), "est" if dx > 0 else "ovest"])
+		return
+	var bers: Array = s.terre[it]
+	var cb := _celle_terra(bers, 0)
+	# parte lontano dal bersaglio e avanza finché tocca una costa nella stessa riga
+	var mn := 999
+	var mx := -999
+	for v in cb:
+		mn = mini(mn, v.x)
+		mx = maxi(mx, v.x)
+	var cm0 := _celle_terra(mov, 0)
+	var mmn := 999
+	var mmx := -999
+	for v in cm0:
+		mmn = mini(mmn, v.x)
+		mmx = maxi(mmx, v.x)
+	var dq: int = (mn - 12 - mmx) if dx > 0 else (mx + 12 - mmn)
+	for passo in 80:
+		var cm := _celle_terra(mov, dq + dx)
+		var sovr := false
+		for v in cm:
+			if cb.has(v):
+				sovr = true
+		if sovr:
+			break
+		dq += dx
+		var tocca := false
+		for v in cm:
+			if cb.has(Vector2i(v.x + dx, v.y)):
+				tocca = true
+		if tocca:
+			break
+	# applica lo spostamento
+	for x in mov:
+		s.cratoni[x].q = int(s.cratoni[x].q) + dq
+	for e in s.esagoni:
+		if mov.has(e.cr):
+			e.q = int(e.q) + dq
+	var terra_m := _celle_terra(mov, 0)
+	var terra_b := _celle_terra(bers, 0)
+	# scaffali al largo coperti: dischi liberati, nuotatori tornano fra i non nati (D3d)
+	for e in s.esagoni:
+		if not e.get("off", false):
+			continue
+		var pv := Vector2i(int(e.q), int(e.r))
+		if (mov.has(e.cr) and terra_b.has(pv)) or (bers.has(e.cr) and terra_m.has(pv)):
+			var d: String = e.get("d", "")
+			if d.begins_with("B"):
+				_togli_disco_esagono(int(e.id), "B")
+			for ruolo in ["E", "C"]:
+				for cc in e[ruolo].duplicate():
+					e[ruolo].erase(cc)
+			_scrivi("  Lo scaffale al largo di %s finisce sotto la collisione." % e.cr)
+	# orogenesi: montagne sulla terra colpita accanto a quella che arriva (D3c)
+	var monti := 0
+	for v in terra_b:
+		var ib: int = terra_b[v]
+		for d in VICINI:
+			if terra_m.has(v + d):
+				if s.esagoni[ib].get("d", "") != "B" and _prendi_disco("B", "A"):
+					_posa_disco(ib, "B")
+					monti += 1
+				break
+	for x in bers:
+		s.cratoni[x].dado = false
+	var nuovo := []
+	if dx > 0:
+		nuovo = mov + bers
+	else:
+		nuovo = bers + mov
+	s.terre[it] = nuovo
+	s.terre.erase(mov)
+	_ricalcola_mappa()
+	_scrivi("  Collisione: %s si scontra con %s; nasc%s %d montagn%s." % [cr, ", ".join(bers), "e" if monti == 1 else "ono", monti, "a" if monti == 1 else "e"])
+
+func _rift() -> void:
+	for k in range(s.terre.size() - 1, -1, -1):
+		var g: Array = s.terre[k]
+		if g.size() < 3:
+			continue
+		var ord := g.duplicate()
+		ord.sort_custom(func(a, b): return int(s.cratoni[a].q) + int(s.cratoni[a].r) * 0.5 < int(s.cratoni[b].q) + int(s.cratoni[b].r) * 0.5)
+		s.terre.remove_at(k)
+		for j in ord.size():
+			var c: Dictionary = s.cratoni[ord[j]]
+			c.dado = true
+			c.r = clampi(int(c.r), 1, 6)
+			s.terre.insert(k + j, [ord[j]])
+		_scrivi("  Rottura della Pangea: %s si separano." % ", ".join(ord))
+		_ricalcola_mappa()
+		return
+	_scrivi("  Rottura della Pangea: non c'è nessun supercontinente da rompere.")
+
+## Spostamento di un disco (D10): eventuale «grilletto facile» e scelte di Medea.
+func _t_sposta(t: Dictionary) -> bool:
+	var p: Dictionary = t.p
+	var m := int(s.get("medea", -1))
+	if int(p.get("gun", 0)) and not t.has("gun"):
+		var buono := _valore_gun(p)
+		if _medea_umana():
+			s.rich = {"g": m, "tipo": "medea_gun", "testo": "Medea: grilletto facile! Sposti tutti i dischi %s %s %s invece di uno solo?" % [NOME_DISCHI[p.c], DA_RISERVA[p.da], A_RISERVA[p.a]],
+				"opz": [{"k": "si", "t": "Sì, tutti i dischi"}, {"k": "no", "t": "No, uno solo"}]}
+			return false
+		t.gun = m >= 0 and buono >= 1.0
+	var tutti: bool = t.get("gun", false)
+	if tutti and not t.has("ceduta"):
+		t.ceduta = true
+		_scrivi("  Medea preme il grilletto: si spostano tutti i dischi %s %s %s." % [NOME_DISCHI[p.c], DA_RISERVA[p.da], A_RISERVA[p.a]])
+		if _verde_in_gioco() and s.giocatori.size() > 1:
+			_dopo({"t": "cedi_medea"})
+	var n := 0
+	var giri := 0
+	var dove := []
+	while giri < 30:
+		giri += 1
+		var r := _sposta_uno(p, tutti)
+		if r == -2:
+			break
+		n += 1
+		if r >= 0:
+			dove.append(nome_esagono(r))
+		if not tutti:
+			break
+	var arrivo: String = A_RISERVA[p.a]
+	if not dove.is_empty():
+		arrivo = "su " + ", ".join(dove)
+	if n == 0:
+		_scrivi("  Nessun disco %s da spostare %s %s." % [NOME_DISCO[p.c], DA_RISERVA[p.da], A_RISERVA[p.a]])
+	elif not tutti:
+		_scrivi("  Un disco %s passa %s %s." % [NOME_DISCO[p.c], DA_RISERVA[p.da], arrivo])
+	else:
+		_scrivi("    %d dischi spostati%s." % [n, "" if dove.is_empty() else " (" + ", ".join(dove) + ")"])
+	return true
+
+func _verde_in_gioco() -> bool:
+	for q in s.giocatori:
+		if q.col == "G":
+			return true
+	return false
+
+func _valore_gun(p: Dictionary) -> float:
+	var v := 0.0
+	if p.da in ["C", "M"]:
+		for i in sorgenti_togli(p.c, p.da):
+			v += _valore_medea(i, "togli", p.c)
+	if p.a in ["C", "M"] and p.c != "G":
+		for i in bersagli_posa(p.c, p.a, int(p.get("ombra", 0)) == 1):
+			v += maxf(0.0, _valore_medea(i, "posa", p.c))
+	return v
+
+## Sposta un disco: restituisce l'esagono d'arrivo, -1 se va in una riserva, -2 se non si può spostare.
+func _sposta_uno(p: Dictionary, gun: bool) -> int:
+	var col: String = p.c
+	var ombra := int(p.get("ombra", 0)) == 1
+	var dest := []
+	if p.a in ["C", "M"]:
+		dest = bersagli_posa(col, p.a, ombra)
+		if dest.is_empty():
+			return -2
+	# prende il disco
+	if p.da in ["C", "M"]:
+		var src := sorgenti_togli(col, p.da)
+		if src.is_empty():
+			if gun or not _prendi_disco(col, "A" if col != "G" else "O", false):
+				return -2
+		else:
+			var i: int = _medea_migliore(src, "togli", col)
+			_togli_disco_esagono(i, col, false)
+	elif not _prendi_disco(col, p.da, gun):
+		return -2
+	# lo mette
+	if p.a in ["C", "M"]:
+		var j: int = _medea_migliore(dest, "posa", col)
+		_posa_disco(j, col)
+		return j
+	elif p.a == "S":
+		_libera_disco(col)
+	else:
+		_metti_in_riserva(col, p.a)
+	return -1
+
+func _metti_in_riserva(col: String, r: String) -> void:
+	match r:
+		"O":
+			if col == "G":
+				_libera_disco("G")
+			else:
+				_libera_disco(col, "A")
+		"N":
+			if col == "W" and int(s.serb.N) < 12:
+				s.serb.N = int(s.serb.N) + 1
+			else:
+				_libera_disco(col, "A")
+		"A":
+			if s.serb.A.size() < 13:
+				s.serb.A.append(col)
+			else:
+				_libera_disco(col, "N")
+
+func _t_cedi_medea(t: Dictionary) -> bool:
+	var m := int(s.medea)
+	var o := []
+	for g in s.giocatori.size():
+		if g != m:
+			o.append({"k": "a", "g": g, "t": "Dai Medea a %s" % nome(g)})
+	if o.is_empty():
+		return true
+	if _medea_umana():
+		s.rich = {"g": m, "tipo": "cedi_medea", "testo": "Rimbalzo: Medea ha sparato e deve cedere la carta a un altro giocatore.", "opz": o}
+		return false
+	# l'IA la dà al giocatore che ha meno popolazione
+	var best: Dictionary = o[0]
+	for x in o:
+		if popolazione(int(x.g)) < popolazione(int(best.g)):
+			best = x
+	_r_cedi_medea(t, best)
+	return true
+
+func _r_cedi_medea(_t: Dictionary, o: Dictionary) -> void:
+	s.medea = int(o.g)
+	_scrivi("  La carta di Medea passa a %s." % nome(int(o.g)))
+
+func _t_fine_eventi(_t: Dictionary) -> bool:
+	if s.serb.A.size() >= 13 and not s.get("galoppante", false):
+		s.galoppante = true
+		_scrivi("  L'atmosfera è piena: SERRA GALOPPANTE! La partita finisce alla fine di questo turno; il Verde ha 5 azioni.")
+	_scrivi("  Clima: %s; ossigeno %d%%, albedo %s, %d dischi nell'atmosfera." % [NOME_CLIMA[clima()], ossigeno_perc(), albedo(), s.serb.A.size()])
+	return true
+
+# ---------------------------------------------------------------- taglia
+func opzioni_taglia(t: Dictionary) -> Array:
+	var sp = specie(int(t.g), t.f)
+	var o := []
+	if sp == null:
+		return o
+	var tg := taglia(sp)
+	o.append({"k": "resta", "t": "Resta di taglia %d" % tg, "n": tg})
+	if tg < 6:
+		o.append({"k": "cresci", "t": "Cresce a taglia %d%s" % [tg + 1, _nota_taglia(int(t.g), sp, tg + 1)], "n": tg + 1})
+	if tg > 1:
+		o.append({"k": "cala", "t": "Cala a taglia %d%s" % [tg - 1, _nota_taglia(int(t.g), sp, tg - 1)], "n": tg - 1})
+	return o
+
+func _nota_taglia(g: int, sp: Dictionary, n: int) -> String:
+	var perse := 0
+	for m in sp.mut:
+		if m.p and int(orient(m).max) < n:
+			perse += 1
+	var t := ""
+	if perse > 0:
+		t += " (perde %d mutazion%s)" % [perse, "e" if perse == 1 else "i"]
+	if max_genotipo(sp) < n:
+		t += " (supera il genotipo: %s)" % ("diventa un kiwi" if specie(g, "arch") == null and sp.f != "arch" else "si estingue")
+	return t
+
+func _t_taglia(t: Dictionary) -> bool:
+	var o := opzioni_taglia(t)
+	if o.size() <= 1:
+		return true
+	s.rich = {"g": t.g, "tipo": "taglia", "testo": "Taglia %s: ora %d. Cresce, cala o resta?" % [DEI[t.f], taglia(specie(int(t.g), t.f))], "opz": o, "f": t.f}
+	return false
+
+func _r_taglia(t: Dictionary, o: Dictionary) -> void:
+	if o.k != "resta":
+		_cambia_taglia(int(t.g), t.f, int(o.n))
+	t.fatto = true
+
+func _cambia_taglia(g: int, f: String, n: int) -> void:
+	var sp: Dictionary = specie(g, f)
+	sp.taglia = n
+	_scrivi("  %s passano a taglia %d." % [ART_PL_M[f], n])
+	for m in sp.mut.duplicate():
+		if m.p and int(orient(m).max) < n:
+			if sp.pers.has(m.u):
+				m.piu = []
+				m.erase("mostro")
+				_scrivi("    «%s» supera la taglia massima: perde gli organi ma resta nella personalità." % nome_mut(m))
+			else:
+				_scarta_mut(g, sp, m)
+				_scrivi("    «%s» supera la taglia massima e viene scartata." % nome_mut(m))
+	if max_genotipo(sp) < n:
+		_kiwi_o_estinzione(g, f)
+	controlla_tutto()
+	_estinzioni()
+
+## Regola del kiwi (E6b): il genotipo troppo grande diventa archetipo se l'archetipo è estinto.
+func _kiwi_o_estinzione(g: int, f: String) -> void:
+	var p: Dictionary = s.giocatori[g]
+	var sp: Dictionary = p.specie[f]
+	if f == "arch":
+		return
+	if p.specie.has("arch") or conta_mappa(g, "arch") > 0:
+		_scrivi("    Il genotipo non regge la nuova taglia: %s si estinguono." % ART_PL[f])
+		estingui(g, f)
+		return
+	var od: Dictionary = MUT[int(sp.gen.c)][sp.gen.o]
+	if int(od.fossile):
+		p.archivio.append("m%d%s" % [int(sp.gen.c), sp.gen.o])
+	s.scarti[MUT[int(sp.gen.c)].mazzo].append(int(sp.gen.c))
+	sp.gen = "arch"
+	sp.f = "arch"
+	p.specie.erase(f)
+	p.specie["arch"] = sp
+	p.archivio.erase("arch")
+	for e in s.esagoni:
+		for ruolo in ["E", "C"]:
+			for c in e[ruolo]:
+				if int(c.g) == g and c.f == f:
+					c.f = "arch"
+	for q in s.giocatori:
+		for k in q.specie:
+			for m in q.specie[k].mut:
+				for x in m.get("osp", []):
+					if int(x.g) == g and x.f == f:
+						x.f = "arch"
+	_scrivi("    Regola del kiwi: %s diventano Archetipi." % ART_PL[f])
 
 # ================================================================ scelte
 ## Applica la scelta k (indice fra s.rich.opz) del giocatore g. Restituisce false se non è il suo turno.
@@ -1584,6 +2705,14 @@ func scegli(g: int, k: int) -> bool:
 			_r_disperdi(t, scelta)
 		"endotermo":
 			_r_endotermo(t, scelta)
+		"taglia":
+			_r_taglia(t, scelta)
+			s.coda.erase(t)
+		"medea_gun":
+			t.gun = scelta.k == "si"
+		"cedi_medea":
+			_r_cedi_medea(t, scelta)
+			s.coda.erase(t)
 	avanza()
 	return true
 

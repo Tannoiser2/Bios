@@ -139,6 +139,17 @@ static func _rapida(c: Motore, g: int) -> int:
 			return 0
 		"resuscita":
 			return 0
+		"taglia":
+			# cresce se non perde nulla e resta sotto il genotipo
+			var sp4 = c.specie(g, r.f)
+			for k in o.size():
+				if o[k].k == "cresci" and not String(o[k].t).contains("(") and sp4 != null and c.taglia(sp4) < 4:
+					return k
+			return 0
+		"medea_gun":
+			return 1
+		"cedi_medea":
+			return 0
 		"azione":
 			for k in o.size():
 				if o[k].k == "popola":
@@ -263,6 +274,10 @@ static func _azione_rapida(c: Motore, g: int) -> int:
 				v = 5.0 if x.spec == "" else 7.0
 			"neotenia":
 				v = -2.0
+			"taglia":
+				v = 1.0
+			"medea":
+				v = -4.0
 			"passa":
 				v = -10.0
 		if v > bv:
@@ -276,6 +291,7 @@ static var W := {
 	"emozione": 10.0, "emozione_fut": 6.0, "linguaggio": 60.0, "potenziale": 5.0,
 	"rango": 7.0, "forza": 1.0, "carta": 1.5, "rischio": 8.0, "lazzaro": 25.0,
 	"avv": 0.6, "strumento": 4.0, "specie": 30.0, "spazio": 3.0,
+	"taglia": 3.0, "azioni": 4.0, "medea": 12.0,
 }
 
 ## Quanto sta bene il giocatore g: la sua stima meno quella del rivale più forte.
@@ -330,6 +346,10 @@ static func stima(c: Motore, g: int, pop: Array) -> float:
 		var vicino := clampf(1.0 - float(s.et_mazzo.size()) / 5.0, 0.3, 1.0)
 		v += sotto * float(W.rango) * vicino
 	var rischio_mutageno := 2.5 + float(s.era)
+	if c.ach():
+		if int(s.get("medea", -1)) == g:
+			v += float(W.medea)
+		v += float(c.azioni_max(g)) * float(W.azioni) * resto
 	for f in p.specie:
 		var sp: Dictionary = p.specie[f]
 		v += float(sp.neo) * float(W.neo)
@@ -352,6 +372,9 @@ static func stima(c: Motore, g: int, pop: Array) -> float:
 						v += 1.2 * resto
 		if np > 0 and resto > 0.0:
 			v += float(_potenziale(c, sp, em.size())) * float(W.potenziale) * resto
+		if c.ach():
+			rischio_mutageno = float(c.cuori(g, sp)) + 0.5
+			v += float(c.taglia(sp) - 1) * float(W.taglia) * (0.5 + 0.5 * resto)
 		var lim := rischio_mutageno + 2.0 * c.organi(sp, "W")
 		var bas: float = sp.bas.size()
 		if bas > lim - 0.5:
@@ -410,6 +433,10 @@ static func consiglio(m: Motore) -> Dictionary:
 			perche = {"libero": "Lì non c'è concorrenza: il creeple si stabilisce subito.", "vince": "Vinci la contesa e scacci il rivale.", "perde": "Attenzione: qui perderesti la contesa."}.get(o.get("esito", ""), "")
 		"neotenia":
 			perche = "Con meno organi basali rischi meno l'estinzione quando arriva un mutageno."
+		"taglia":
+			perche = "La taglia aggiunge punti di dispersione e decide le contese fra specie pari; attento alla taglia massima delle carte."
+		"medea":
+			perche = "Con Medea decidi dove cadono i dischi del clima e vali un punto a fine partita."
 		_:
 			perche = ""
 	return {"k": k, "t": o.t, "perche": perche}
