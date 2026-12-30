@@ -188,14 +188,23 @@ func _prepara() -> void:
 	var py := (H - ph) / 2
 	UI.metti(c, p, Rect2(px, py, pw, ph))
 	var tit := "Nuova partita su questo schermo" if modo == "locale" else "Partita sulla TV con i telefoni"
-	var gw := minf(250, (pw - 60) * 0.2)
-	UI.metti(c, UI.titolo(tit.to_upper(), 34 if pw > 1300 else 26), Rect2(px + 30, py + 24, pw - 90 - 2 * gw, 44))
-	var ach: bool = scelte.get("gioco", "dente") == "achterbahn"
-	UI.metti(c, UI.bottone("Dente e Artiglio", func(): scelte.gioco = "dente"; _prepara(), 21, UI.CARTA if ach else UI.OCRA), Rect2(px + pw - 30 - 2 * gw - 8, py + 20, gw, 48))
-	UI.metti(c, UI.bottone("Achterbahn", func(): scelte.gioco = "achterbahn"; _prepara(), 21, UI.OCRA if ach else UI.CARTA), Rect2(px + pw - 30 - gw, py + 20, gw, 48))
+	# scelta del gioco: quattro pulsanti a destra del titolo
+	var gioco: String = scelte.get("gioco", "dente")
+	var giochi := [["dente", "Dente e Artiglio"], ["achterbahn", "Achterbahn"], ["marte", "Marte (solitario)"], ["venere", "Venere"]]
+	var gw := minf(210, (pw - 60) * 0.62 / 4.0 - 6)
+	var gx := px + pw - 30 - 4 * (gw + 6) + 6
+	UI.metti(c, UI.titolo(("Nuova partita" if modo == "locale" else "Sulla TV").to_upper(), 34 if pw > 1300 else 26), Rect2(px + 30, py + 24, gx - px - 40, 44))
+	for gi in giochi.size():
+		var gid: String = giochi[gi][0]
+		UI.metti(c, UI.bottone(giochi[gi][1], func(): scelte.gioco = gid; _prepara(), 19 if gw >= 170 else 17, UI.OCRA if gioco == gid else UI.CARTA), Rect2(gx + gi * (gw + 6), py + 20, gw, 48))
+	var ach: bool = gioco != "dente"
 	var sp := "Gioco Dente e Artiglio: 2 ere, 11 turni, da 2 a 4 phylum. Anche tutti IA: tu guardi."
-	if ach:
+	if gioco == "achterbahn":
 		sp = "Gioco completo Achterbahn: clima, deriva dei continenti, taglia, mostri, veleno e Medea. Da 2 a 4 phylum, anche tutti IA."
+	elif gioco == "marte":
+		sp = "Solitario su Marte: tu sei un animale (il primo posto occupato che non è il Verde), il Verde è la pianta semiautomatica. Tieni in vita i mari."
+	elif gioco == "venere":
+		sp = "Venere: Verde e un animale giocano pianta contro animale; con 2 o 3 animali la pianta è automatica e la guida Medea."
 	if modo == "tv":
 		sp = ("Achterbahn. " if ach else "Dente e Artiglio. ") + "I posti «Telefono» si occupano inquadrando il QR code nella schermata successiva. Gli altri li gioca l'IA."
 	UI.metti(c, UI.testo(sp, 22, UI.GRIGIO), Rect2(px + 30, py + 72, pw - 60, 34))
@@ -308,7 +317,25 @@ func _cfg() -> Dictionary:
 				if int(pt.g) == j and pt.nome != "":
 					nome = pt.nome
 		gg.append({"col": pp.col, "nome": nome, "ia": ia, "liv": int(pp.tipo.right(1)) if ia else 2})
-	return {"giocatori": gg, "seme": randi(), "gioco": scelte.get("gioco", "dente")}
+	var gioco: String = scelte.get("gioco", "dente")
+	if gioco == "marte" or gioco == "venere":
+		# serve sempre la pianta (il Verde); su Marte un solo animale
+		var verdi := gg.filter(func(x): return x.col == "G")
+		var animali := gg.filter(func(x): return x.col != "G")
+		if verdi.is_empty():
+			verdi = [{"col": "G", "nome": NOMI_IA["G"], "ia": true, "liv": 2}]
+		if animali.is_empty():
+			animali = [{"col": "W", "nome": "Bianco", "ia": false, "liv": 2}]
+		var tieni := animali.slice(0, 1) if gioco == "marte" else animali
+		var nuovo := []
+		for x in gg:
+			if tieni.has(x) or verdi.has(x):
+				nuovo.append(x)
+		for x in verdi + tieni:
+			if not nuovo.has(x):
+				nuovo.append(x)
+		gg = nuovo
+	return {"giocatori": gg, "seme": randi(), "gioco": gioco}
 
 func _nuova_partita() -> void:
 	m = Motore.new()
@@ -589,7 +616,7 @@ func _consiglio() -> void:
 func _scarica_log() -> void:
 	if m == null:
 		return
-	var d := {"gioco": "Bios: Megafauna 2a ed. - " + ("Achterbahn" if m.ach() else "Dente e Artiglio"), "data": Time.get_datetime_string_from_system(),
+	var d := {"gioco": "Bios: Megafauna 2a ed. - " + {"dente": "Dente e Artiglio", "achterbahn": "Achterbahn", "marte": "Solitario su Marte", "venere": "Venere"}.get(str(m.s.get("gioco", "dente")), ""), "data": Time.get_datetime_string_from_system(),
 		"giocatori": m.s.giocatori.map(func(p): return {"col": p.col, "nome": p.nome, "ia": p.ia, "liv": p.liv}),
 		"decisioni": registro, "classifica": m.s.get("classifica", []), "storia": m.s.storia, "finale": m.salva_stato()}
 	var dove := rete.scarica("bios_log_%s.json" % codice_partita, JSON.stringify(d, " "))
@@ -612,9 +639,21 @@ func _fine() -> void:
 	var py := (H - ph) / 2
 	UI.metti(c, p, Rect2(px, py, pw, ph))
 	var vin: Dictionary = m.s.giocatori[int(cl[0].g)]
-	UI.metti(c, UI.titolo(("VINCE %s" % vin.nome).to_upper(), 40, UI.GIOCATORE[vin.col] if vin.col != "W" else UI.INCHIOSTRO), Rect2(px + 30, py + 24, pw - 60, 52))
-	var perche: String = {"linguaggio": "Un phylum ha acquisito il linguaggio.", "serra": "Effetto serra galoppante: l'atmosfera è piena, la partita finisce."}.get(m.s.perche, "Il Mesozoico è finito: conteggio finale.")
-	UI.metti(c, UI.testo(perche, 24, UI.GRIGIO), Rect2(px + 30, py + 80, pw - 60, 34))
+	var titolo_fine := ("VINCE %s" % vin.nome).to_upper()
+	var vd := str(m.s.get("verdetto", ""))
+	if vd.begins_with("Sconfitta"):
+		titolo_fine = "PARTITA PERSA"
+	elif vd.begins_with("Nessuno"):
+		titolo_fine = "NESSUN VINCITORE"
+	elif vd.begins_with("Vittoria decisiva"):
+		titolo_fine = "VITTORIA DECISIVA"
+	elif vd.begins_with("Vittoria"):
+		titolo_fine = "VITTORIA"
+	UI.metti(c, UI.titolo(titolo_fine, 40, UI.GIOCATORE[vin.col] if vin.col != "W" else UI.INCHIOSTRO), Rect2(px + 30, py + 24, pw - 60, 52))
+	var perche: String = {"linguaggio": "Un phylum ha acquisito il linguaggio.", "serra": "Effetto serra galoppante: l'atmosfera è piena, la partita finisce.", "chicxulub": "La cometa di Chicxulub chiude il Cenozoico.", "mari": "I mari sono evaporati.", "pianta": "La pianta si è estinta."}.get(m.s.perche, "L'ultima era è finita: conteggio finale.")
+	if m.s.has("verdetto"):
+		perche += " " + str(m.s.verdetto)
+	UI.metti(c, UI.testo(perche, 21, UI.GRIGIO), Rect2(px + 30, py + 78, pw - 60, 58))
 	var cols := ["", "Fossili", "Archivio", "In mappa", "Ospiti", "Emozioni", "Linguaggio", "Tableau", "Totale"]
 	var keys := ["", "fossili", "archivio", "mappa", "ospiti", "emozioni", "linguaggio", "tableau", "totale"]
 	var cw := (pw - 60) / cols.size()
@@ -685,6 +724,7 @@ func _avvia_replay() -> void:
 				return
 			var x: Dictionary = st[i]
 			for k in copia.s.esagoni.size():
+				copia.s.esagoni[k].P = []
 				copia.s.esagoni[k].E = []
 				copia.s.esagoni[k].C = []
 				for cr in x.mappa[k]:

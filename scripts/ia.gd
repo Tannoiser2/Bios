@@ -13,7 +13,8 @@ static func scegli(m: Motore, liv := 2) -> int:
 	var o: Array = r.opz
 	if o.size() == 1:
 		return 0
-	var g := int(r.g)
+	# la pianta automatica di Venere: Medea la guida, ma la mossa si valuta dal punto di vista della pianta
+	var g := int(r.get("per", r.g))
 	match r.tipo:
 		"azione":
 			return _azione(m, g, liv)
@@ -53,7 +54,7 @@ static func _finisci(c: Motore, g: int, passi: int) -> void:
 	while not c.s.fine and not c.s.rich.is_empty() and giri < 40:
 		giri += 1
 		var r: Dictionary = c.s.rich
-		if int(r.g) != g:
+		if int(r.get("per", r.g)) != g:
 			return
 		if r.tipo == "azione" or r.tipo == "disperdi":
 			if passi <= 0:
@@ -67,6 +68,8 @@ static func _finisci(c: Motore, g: int, passi: int) -> void:
 static func _rapida(c: Motore, g: int) -> int:
 	var r: Dictionary = c.s.rich
 	var o: Array = r.opz
+	# la pianta automatica guidata da Medea (Venere): le specie sono della pianta
+	g = int(r.get("per", g))
 	match r.tipo:
 		"atrofia":
 			# perde l'organo sulla carta meno preziosa: prima le non promosse, mai i basali se può
@@ -201,7 +204,7 @@ static func _azione(m: Motore, g: int, liv: int) -> int:
 			if Time.get_ticks_msec() - t0 > budget:
 				break
 			var c2: Motore = copie[k]
-			if c2 == null or c2.s.fine or c2.s.rich.is_empty() or int(c2.s.rich.g) != g or c2.s.rich.tipo != "azione":
+			if c2 == null or c2.s.fine or c2.s.rich.is_empty() or int(c2.s.rich.get("per", c2.s.rich.g)) != g or c2.s.rich.tipo != "azione":
 				continue
 			var o2: Array = c2.s.rich.opz
 			var best2 := -1e9
@@ -235,11 +238,11 @@ static func _simula_resto(c: Motore, g: int, liv: int) -> void:
 	while not c.s.fine and not c.s.rich.is_empty() and giri < 60:
 		giri += 1
 		var r: Dictionary = c.s.rich
-		if int(r.g) != g:
+		if int(r.get("per", r.g)) != g:
 			# gli altri giocatori: si ferma prima della dispersione altrui (livello 3 continua)
 			if liv < 3 or r.tipo == "azione":
 				return
-			c.scegli(int(r.g), _rapida(c, int(r.g)))
+			c.scegli(int(r.get("per", r.g)), _rapida(c, int(r.get("per", r.g))))
 			continue
 		if r.tipo == "azione":
 			c.scegli(g, _azione_rapida(c, g))
@@ -275,12 +278,14 @@ static var W := {
 	"mappa": 10.0, "mappa_fut": 3.0, "pericolo": 2.0, "neo": 7.0, "punto": 10.0,
 	"emozione": 10.0, "emozione_fut": 6.0, "linguaggio": 60.0, "potenziale": 5.0,
 	"rango": 7.0, "forza": 1.0, "carta": 1.5, "rischio": 8.0, "lazzaro": 25.0,
-	"avv": 0.6, "strumento": 4.0, "specie": 30.0, "spazio": 3.0, "medea": 2.0, "taglia": 2.0,
+	"avv": 0.6, "strumento": 4.0, "specie": 30.0, "spazio": 3.0, "medea": 2.0, "taglia": 2.0, "mari": 30.0, "pianta": 8.0,
 }
 
 ## Quanto sta bene il giocatore g: la sua stima meno quella del rivale più forte.
 static func valore(c: Motore, g: int) -> float:
 	var s: Dictionary = c.s
+	if s.fine and c.pianeta() and (c.mari() == 0 or str(s.get("verdetto", "")).begins_with("Sconfitta")):
+		return -2000.0
 	if s.fine:
 		var cl: Array = s.get("classifica", [])
 		var mio := 0.0
@@ -294,12 +299,30 @@ static func valore(c: Motore, g: int) -> float:
 	var pop := []
 	for h in s.giocatori.size():
 		pop.append(c.popolazione(h))
-	var mia := stima(c, g, pop)
+	var gs := g
+	# su Venere chi è Medea guida la pianta automatica: la valuta come se fosse sua solo per i mari
+	var mia := stima(c, gs, pop)
 	var altro2 := -1e9
 	for h in s.giocatori.size():
-		if h != g:
+		if h != gs and c.in_gara(h):
 			altro2 = maxf(altro2, stima(c, h, pop))
-	return mia - float(W.avv) * altro2
+	if altro2 < -1e8:
+		altro2 = 0.0
+	var v := mia - float(W.avv) * altro2
+	if c.pianeta():
+		# senza mari perdono tutti; su Marte serve anche che la pianta sopravviva
+		v += float(c.mari()) * float(W.mari)
+		var gv := c.verde()
+		if s.gioco == "marte" and gv >= 0 and gv != g:
+			var vive := 0
+			for e in s.esagoni:
+				for x in e.P + e.E:
+					if int(x.g) == gv and not x.p:
+						vive += 1
+			v += float(vive) * float(W.pianta)
+			if s.giocatori[gv].specie.is_empty():
+				v -= 300.0
+	return v
 
 ## Stima del punteggio finale del giocatore g (in decimi di punto).
 static func stima(c: Motore, g: int, pop: Array) -> float:
@@ -308,7 +331,7 @@ static func stima(c: Motore, g: int, pop: Array) -> float:
 	var resto := clampf((11.0 - float(s.turno)) / 10.0, 0.0, 1.0)
 	var v := 0.0
 	for e in s.esagoni:
-		for r in ["E", "C"]:
+		for r in Motore.RUOLI:
 			for x in e[r]:
 				if int(x.g) == g:
 					v += float(W.pericolo) if x.p else float(W.mappa) + float(W.mappa_fut) * resto

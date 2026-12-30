@@ -43,7 +43,7 @@ func centro_esagono(i: int) -> Vector2:
 	var x := q + r / 2.0
 	if m.ach():
 		# globo cilindrico: si taglia nel tratto di oceano più largo, così ogni continente resta intero
-		x = fposmod(x - _cucitura(), float(Motore.CIRC))
+		x = fposmod(x - _cucitura(), float(m.circ()))
 	return Vector2(R * sqrt(3.0) * x, R * 1.5 * r)
 
 var _cuc_chiave := ""
@@ -53,7 +53,7 @@ func _cucitura() -> float:
 	var k := ""
 	for e in m.s.esagoni:
 		if not e.has("off"):
-			var x := fposmod(float(e.q) + float(e.r) / 2.0, float(Motore.CIRC))
+			var x := fposmod(float(e.q) + float(e.r) / 2.0, float(m.circ()))
 			xs.append(x)
 			k += "%d," % int(x * 2)
 	if k == _cuc_chiave:
@@ -63,7 +63,7 @@ func _cucitura() -> float:
 	var best := -1.0
 	for j in xs.size():
 		var a: float = xs[j]
-		var b: float = xs[(j + 1) % xs.size()] + (float(Motore.CIRC) if j == xs.size() - 1 else 0.0)
+		var b: float = xs[(j + 1) % xs.size()] + (float(m.circ()) if j == xs.size() - 1 else 0.0)
 		if b - a > best:
 			best = b - a
 			_cuc = a + (b - a) / 2.0 - 1.0
@@ -201,8 +201,14 @@ func _draw() -> void:
 			continue
 		var c := centro_esagono(i)
 		var sc := 0.55 if e.has("off") else 1.0
-		_disegna_gruppo(e.C, c + Vector2(0, -R * 0.40 * sc), s, sc)
-		_disegna_gruppo(e.E, c + Vector2(0, R * 0.36 * sc), s, sc)
+		if m.pianeta():
+			# tre livelli: carnivori in alto, erbivori al centro, piante in basso
+			_disegna_gruppo(e.C, c + Vector2(0, -R * 0.48 * sc), s, sc * 0.8)
+			_disegna_gruppo(e.E, c + Vector2(0, R * 0.04 * sc), s, sc * 0.8)
+			_disegna_gruppo(e.P, c + Vector2(0, R * 0.52 * sc), s, sc * 0.8)
+		else:
+			_disegna_gruppo(e.C, c + Vector2(0, -R * 0.40 * sc), s, sc)
+			_disegna_gruppo(e.E, c + Vector2(0, R * 0.36 * sc), s, sc)
 	# etichette delle evidenziazioni (sempre dritte)
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	for i in evid:
@@ -235,6 +241,8 @@ func _disegna_gruppo(lista: Array, c: Vector2, s: Dictionary, sc := 1.0) -> void
 ## Fasce delle latitudini (gioco Achterbahn): colore dell'umidità, numero e venti ai due lati.
 func _latitudini() -> void:
 	var u: String = Motore.DATI.riserve.strisce[m.striscia()].u
+	if m.pianeta():
+		u = "GGGGGGGG"
 	var lim := _limiti()
 	var x0 := lim.position.x
 	var x1 := lim.end.x
@@ -242,18 +250,23 @@ func _latitudini() -> void:
 		var yc := R * 1.5 * lat
 		var rr := Rect2(x0, yc - R * 0.75, x1 - x0, R * 1.5)
 		var umido: bool = u[lat] == "G"
-		draw_rect(rr, Color(0.30, 0.55, 0.25, 0.22) if umido else Color(0.92, 0.95, 1.0, 0.20))
+		if m.pianeta():
+			draw_rect(rr, Color(0.75, 0.40, 0.25, 0.10) if lat % 2 == 0 else Color(0.75, 0.40, 0.25, 0.18))
+		else:
+			draw_rect(rr, Color(0.30, 0.55, 0.25, 0.22) if umido else Color(0.92, 0.95, 1.0, 0.20))
 		draw_line(Vector2(x0, rr.position.y), Vector2(x1, rr.position.y), Color(1, 1, 1, 0.18), 3.0)
 		if lat == 4:
 			draw_line(Vector2(x0, rr.position.y), Vector2(x1, rr.position.y), Color(1, 1, 1, 0.55), 6.0)
 		var f := UI.font_cond_b
 		for xl in [x0 + R * 0.25, x1 - R * 1.35]:
-			draw_rect(Rect2(xl, yc - R * 0.32, R * 0.64, R * 0.64), Color(0.55, 0.78, 0.35) if umido else Color(0.97, 0.97, 0.95))
+			draw_rect(Rect2(xl, yc - R * 0.32, R * 0.64, R * 0.64), Color(0.55, 0.78, 0.35) if umido and not m.pianeta() else Color(0.97, 0.97, 0.95))
 			draw_string(f, Vector2(xl + R * 0.15, yc + R * 0.18), str(lat), HORIZONTAL_ALIGNMENT_LEFT, -1, int(R * 0.5), UI.INCHIOSTRO)
 		var v = Motore.DATI.riserve.venti.get(str(lat))
 		var dirs := []
 		if m.s.get("vento", false):
 			dirs = [1, -1]
+		elif m.pianeta():
+			dirs = [1] if m.s.gioco == "marte" else [-1]
 		elif v != null:
 			dirs = [int(v)]
 		for d in dirs:
@@ -276,6 +289,9 @@ func _piattaforme() -> void:
 		draw_circle(c, R * 0.52, Color(0.80, 0.90, 0.95, 0.55))
 		draw_arc(c, R * 0.52, 0, TAU, 32, Color(1, 1, 1, 0.8), 3.0)
 		var d: String = e.get("d", "")
+		if e.get("olimpo", false):
+			draw_arc(c, R * 0.52, 0, TAU, 32, Color(0.85, 0.2, 0.15), 6.0)
+			draw_string(UI.font_cond_b, c + Vector2(-R * 0.5, R * 0.42), "OLYMPUS", HORIZONTAL_ALIGNMENT_CENTER, R, int(R * 0.22), Color.WHITE)
 		if d.contains("N"):
 			_disco(c + Vector2(-R * 0.18, -R * 0.02), "N", 0.85)
 		if d.contains("V"):

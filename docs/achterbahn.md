@@ -31,7 +31,20 @@ Scelte di questa versione: la deriva o il cratere dell'angolo si risolve dopo le
 - `GIOCO=achterbahn PARTITE=6 godot --headless --path . -s tests/partite.gd`: partite da 2, 3 e 4 phylum fino alla fine senza errori (anche Dente e Artiglio).
 - `tests/foto_ach.gd` a 1920x1080, 1180x820 e 1024x768; `tools/controlla_glifi.py` senza caratteri mancanti.
 
+## Marte e Venere (parti K e L) — implementati
+
+- Giochi `marte` e `venere` nel motore (`pianeta()`), con la partita lunga di tre ere e la cometa di Chicxulub (A6a).
+- Cratoni Tharsis, Arabia, Aphrodite e Ishtar ritagliati dalla grafica del modulo TTS (`assets/img/mappa/`), bacini e altopiani in `carte.json` (`cratoni`).
+- Preparazione K3 (dischi, mari nei bacini, carbonio al largo sulla costa ovest, Olympus Mons), animali Lazzaro, due archetipi della pianta accanto al mare, ossigeno dai creeple verdi non nati (K4).
+- Tre livelli trofici (K2): piante con i loro habitat e corridori (K7b), erbivori che devono mangiare una pianta, contese fra erbivori con le regole dei carnivori, cactus mangiabili con due organi verdi, piante che appassiscono (K7c).
+- Eventi K1/K5: niente climax, diluvio ed ombra pluviometrica che fanno evaporare i mari, dischi verdi ignorati salvo il grilletto facile che estingue una specie della pianta, cratoni terrestri tradotti per simbolo, vulcani accanto all'Olympus Mons, tettonica a lumaca, spaccatura sempre, radiazione doppia, epidemia senza piante, serra galoppante solo su Venere con 24 dischi; danza della pioggia (K6); venti di Marte e di Venere (K7d).
+- Pianta semiautomatica (K8) giocata dall'IA con i vincoli del regolamento; su Marte, mettendo il Verde su «Umano», si gioca la variante con la pianta controllata dal giocatore.
+- Venere: pianta contro animale (L1: Medea alla pianta, semina delle nuvole all'animale, fossili con gli animali che valgono doppio) e fra animali (L2: pianta automatica guidata da Medea, fuori classifica).
+- Fine e verdetto: mari evaporati, pianta estinta, vittoria e vittoria decisiva a 15 punti (K0c, K0d, L1c, L2c).
+- Verifica: `tests/pianeti.gd` (partite IA su Marte e Venere fino alla fine), `tests/foto_pianeti.gd`.
+- Nota: sono partite molto dure (lo dice il regolamento: i pianeti perdono i loro oceani); le IA spesso perdono i mari prima della fine.
+
 ## Dopo
 
-- Solitario su Marte (parte K: il Verde semi-automatico, Olympus Mons, la danza della pioggia) e varianti di Venere (parte L).
 - Bios: Mesofauna, gioco a sé nel modulo TTS.
+- Campagna della trilogia (C2, C3) e apomorfie sperimentali (J8).

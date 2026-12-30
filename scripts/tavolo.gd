@@ -96,8 +96,8 @@ func _barra(r: Rect2) -> void:
 	var lg := UI.quadro(UI.img("logo.webp"), Vector2(250, 26))
 	UI.metti(_pannello, lg, Rect2(14, 18, 250, 30))
 	var s: Dictionary = m.s
-	var era := "Era I · Paleozoico" if int(s.era) == 1 else "Era II · Mesozoico"
-	var t := UI.testo("Turno %d di 11   %s" % [int(s.turno), era], 24, UI.CARTA, UI.font_cond, false)
+	var era: String = ["Era I · Paleozoico", "Era II · Mesozoico", "Era III · Cenozoico"][clampi(int(s.era) - 1, 0, 2)]
+	var t := UI.testo(("Turno %d di 16   %s" if m.pianeta() else "Turno %d di 11   %s") % [int(s.turno), era], 24, UI.CARTA, UI.font_cond, false)
 	UI.metti(_pannello, t, Rect2(282, 18, 340, 32))
 	# fasi
 	var fasi := [["eventi", "Eventi"], ["azioni", "Azioni"], ["disperdi", "Dispersione"], ["seppellisci", "Sepolture"]]
@@ -265,7 +265,7 @@ func _decisione(r: Rect2) -> void:
 			if bx != x:
 				y += 52
 			var spg = m.specie(g, forma_disp)
-			var at3 := UI.testo("Tocca un esagono evidenziato: in alto carnivoro, in basso erbivoro. Punti di dispersione: %d." % (m.punti_dispersione(spg) if spg else 1), 19, UI.GRIGIO)
+			var at3 := UI.testo(("Tocca un esagono evidenziato: C carnivoro, E erbivoro, P pianta. Punti di dispersione: %d." if m.pianeta() else "Tocca un esagono evidenziato: in alto carnivoro, in basso erbivoro. Punti di dispersione: %d.") % (m.punti_dispersione(spg) if spg else 1), 19, UI.GRIGIO)
 			UI.metti(_pannello, at3, Rect2(x, y, w, 52))
 			y += 54
 			_legenda(Rect2(x, y, w, 30))
@@ -601,7 +601,7 @@ func _evidenzia() -> void:
 				var col := verde
 				var cons := false
 				for op in per[i]:
-					lettere.append("C" if op.r == "C" else "E")
+					lettere.append(op.r)
 					if op.esito == "perde" and col == verde:
 						col = UI.ROSSO
 					elif op.esito == "vince":
@@ -615,7 +615,7 @@ func _evidenzia() -> void:
 				mappa.evid[i] = {"col": col, "testo": tx}
 			# madri della forma scelta
 			for e in m.s.esagoni:
-				for rr in ["E", "C"]:
+				for rr in Motore.RUOLI:
 					for c in e[rr]:
 						if int(c.g) == g and c.f == forma_disp:
 							mappa.segna[int(e.id)] = Color(1, 1, 1, 0.55)
@@ -680,13 +680,15 @@ func _info_esagono(i: int) -> void:
 	var f := _finestra(Vector2(600, 400))
 	UI.metti(f, UI.titolo(m.nome_esagono(i).to_upper(), 26), Rect2(20, 16, 560, 36))
 	var b := m.bio(i)
-	var t := "Bioma: %s. Corridore: %s.\n" % [Motore.NOME_BIOMA[b], "giallo (inseguimento)" if Motore.CORRIDORE[b] == "Y" else "rosso (agguato)"]
-	if m.ach():
+	var t := "Bioma: %s. Corridore: %s.\n" % [Motore.NOME_BIOMA[b], "giallo (inseguimento)" if m.corridore(i) == "Y" else "rosso (agguato)"]
+	if m.pianeta() and not e.has("off"):
+		t += "%s, %s.\n" % [Motore.BIOMA[e.b], "mare" if m.dist_acqua(i) == 0 else ("a %d esagon%s dal mare" % [m.dist_acqua(i), "o" if m.dist_acqua(i) == 1 else "i"] if m.dist_acqua(i) < 9 else "lontano dal mare")]
+	if m.ach() and not m.pianeta():
 		t += "Latitudine %d, umidità %s.%s\n" % [m.lat_esagono(i), "verde (umida)" if m.umidita(i) == "G" else "bianca (arida)", (" Sotto il disco: %s." % Motore.BIOMA[e.b]) if e.get("d", "") != "" and not e.has("off") else ""]
-	for rr in ["C", "E"]:
+	for rr in ["C", "E", "P"]:
 		for c in e[rr]:
-			t += "%s %s di %s%s\n" % ["Carnivoro" if rr == "C" else "Erbivoro", Motore.NOME_FORMA[c.f].to_lower(), m.nome(int(c.g)), " (in pericolo)" if c.p else ""]
-	if e.C.is_empty() and e.E.is_empty():
+			t += "%s %s di %s%s\n" % [{"C": "Carnivoro", "E": "Erbivoro", "P": "Pianta"}[rr], Motore.NOME_FORMA[c.f].to_lower(), m.nome(int(c.g)), " (in pericolo)" if c.p else ""]
+	if e.C.is_empty() and e.E.is_empty() and e.P.is_empty():
 		t += "Nessun creeple."
 	UI.metti(f, UI.testo(t, 21), Rect2(20, 60, 560, 260))
 	UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(420, 336, 160, 50))
@@ -952,7 +954,11 @@ func _disegna_clima(c: Control, verticale: bool) -> void:
 	var cond := "%s · %s · %s" % ["microbi sì" if m._cond_ok("microbi") else "microbi no", "incendi sì" if m._cond_ok("fuoco") else "incendi no", "piogge sì" if m._cond_ok("prec") else "piogge no"]
 	if verticale:
 		var y := 4.0
-		c.draw_string(fb, Vector2(0, y + 20), "CLIMA: %s" % m.nome_livello().to_upper(), HORIZONTAL_ALIGNMENT_LEFT, w, 22, UI.LIME)
+		var tcl := "CLIMA: %s" % m.nome_livello().to_upper()
+		var fcl := 22
+		while fcl > 13 and fb.get_string_size(tcl, HORIZONTAL_ALIGNMENT_LEFT, -1, fcl).x > w:
+			fcl -= 1
+		c.draw_string(fb, Vector2(0, y + 20), tcl, HORIZONTAL_ALIGNMENT_LEFT, w, fcl, UI.LIME)
 		y += 30
 		for rg in righe:
 			c.draw_string(fb, Vector2(0, y + 16), rg[0], HORIZONTAL_ALIGNMENT_LEFT, w, 17, UI.CARTA)
@@ -968,6 +974,16 @@ func _disegna_clima(c: Control, verticale: bool) -> void:
 		# striscia delle latitudini
 		var u: String = Motore.DATI.riserve.strisce[m.striscia()].u
 		var resto := c.size.y - y
+		if m.pianeta():
+			# niente striscia delle latitudini: mari e venti del pianeta
+			var righe_p := ["%s: mari %d" % ["MARTE" if s.gioco == "marte" else "VENERE", m.mari()],
+				"Ossigeno: piante verdi non nate",
+				"Venti %s in tutte le latitudini" % ("verso est" if s.gioco == "marte" else "verso ovest"),
+				"Umidità sempre verde",
+				"Senza mari perdono tutti"]
+			for k in righe_p.size():
+				c.draw_string(fb if k == 0 else fc, Vector2(0, y + 18 + k * 22), righe_p[k], HORIZONTAL_ALIGNMENT_LEFT, w, 18 if k == 0 else 15, UI.LIME if k == 0 else UI.CARTA2)
+			resto = 0
 		if resto >= 8 * 14:
 			var rh := minf(26, resto / 8.0)
 			for lat in 8:

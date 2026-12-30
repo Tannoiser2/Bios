@@ -17,7 +17,7 @@ const VIOLA := Color(0.56, 0.31, 0.64)
 const ORGANO := {"R": Color(0.88, 0.27, 0.23), "Y": Color(0.95, 0.76, 0.11), "G": Color(0.42, 0.75, 0.29), "B": Color(0.12, 0.66, 0.88), "W": Color(0.96, 0.96, 0.95), "P": Color(0.56, 0.31, 0.64)}
 const GIOCATORE := {"G": Color(0.16, 0.62, 0.30), "O": Color(0.94, 0.49, 0.13), "B": Color(0.17, 0.17, 0.17), "W": Color(0.93, 0.91, 0.87)}
 const TESTO_SU := {"G": Color.WHITE, "O": Color.WHITE, "B": Color.WHITE, "W": Color(0.13, 0.12, 0.12)}
-const BIOMA_COL := {"mare": Color(0.30, 0.70, 0.80), "erba": Color(0.55, 0.66, 0.24), "palude": Color(0.50, 0.38, 0.22)}
+const BIOMA_COL := {"mare": Color(0.30, 0.70, 0.80), "erba": Color(0.55, 0.66, 0.24), "palude": Color(0.50, 0.38, 0.22), "alto": Color(0.78, 0.52, 0.30), "bacino": Color(0.45, 0.35, 0.28)}
 
 static var font_tit: Font
 static var font_txt: Font

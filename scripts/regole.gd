@@ -27,7 +27,7 @@ const PAGINE := [
 	{"t": "Sepolture ed estinzioni", "ill": "sepoltura", "x": "Endotermi: una specie con almeno un organo bianco è endoterma. Prima delle sepolture i suoi creeple in pericolo possono spostarsi, con i loro punti di dispersione, in un posto libero e abitabile (da erbivoro o da carnivoro) e tornano in piedi.\n\nSepolture: un creeple in pericolo si rialza se nel suo posto non c'è più nessun rivale vivo e il posto è abitabile (fra più creeple in pericolo nello stesso posto si fa una contesa); un erbivoro in pericolo può anche passare a carnivoro se c'è una preda adatta e il posto del carnivoro è libero. Tutti gli altri in pericolo tornano fra i non nati.\n\nEstinzione: una specie si estingue se perde un organo basale o tutti i creeple in mappa. Le sue mutazioni si scartano; il genotipo con l'icona del fossile e gli strumenti vanno nel tuo archivio fossile (1 punto ciascuno). Senza più creeple diventi Lazzaro."},
 	{"t": "Emozioni, linguaggio, strumenti", "ill": "emozioni", "x": "Molte carte promosse hanno mezze faccine colorate: la testa sul bordo destro, la coda sul bordo sinistro (le «menti» le hanno entrambe). Una testa accanto alla coda dello stesso colore forma un'emozione: rabbia (rosso), paura (giallo), felicità (verde), gelosia (blu), curiosità (viola).\n\nLa personalità è una sola fila di carte collegate, con al massimo una testa e una coda alle estremità. Le carte non escono più dalla personalità e non si scartano nemmeno se perdono gli organi (gatto del Cheshire). In questa versione la personalità si ricompone da sola nel modo che dà più emozioni.\n\nOgni emozione vale 1 punto e dimezza i costi del suo colore. Tre emozioni di almeno due colori in una specie danno il linguaggio: 3 punti in più e la partita finisce alla fine del turno.\n\nOgni curiosità (viola) fa prendere uno strumento: Pietra (corazzati), Campana subacquea (nuotatori), Rete (volatori), Bastone (scavatori). Il carnivoro con lo strumento caccia quella forma; l'erbivoro diventa immangiabile per i carnivori di quella forma. La campana permette al carnivoro di vivere in mare se ci sono nuotatori da mangiare."},
 	{"t": "Fossili e punteggio", "ill": "punteggio", "x": "Fine dell'era: alla fine del turno in cui si è girato il quinto evento dell'era ogni giocatore conta la popolazione (creeple in mappa più ospiti sulle sue carte di mutualismo) e prende un fossile per ogni giocatore che ne ha meno di lui.\n\nAlla fine della seconda era (o quando arriva il linguaggio) si contano i punti:\n- 1 per ogni fossile e per ogni carta nell'archivio fossile;\n- 1 per ogni creeple in mappa;\n- 1 per ogni ospite sulle tue carte di mutualismo;\n- 1 per ogni emozione, più 3 se hai il linguaggio;\n- 1 per ogni carta del tableau con l'icona del fossile (l'archetipo, i genotipi delle specie nate da speciazione, gli strumenti).\n\nVince chi ha più punti; con un pareggio si divide la posizione."},
-	{"t": "Scelte di questa versione", "ill": "copertina", "x": "Dove il regolamento lascia una decisione al giocatore, il gioco digitale fa così:\n- la personalità si ricompone da sola, scegliendo la fila che dà più emozioni senza togliere carte già dentro;\n- lo scambio trofico si fa sempre quando è possibile, perché salva il creeple;\n- nelle contese fra due specie dello stesso colore resta la specie con più organi (a parità, chi c'era già);\n- i cubetti, i creeple e i dischi non hanno limiti di quantità (la «deriva genetica» del regolamento non serve);\n- veleno, mostri, Medea e taglia non si usano, come prevede il gioco Dente e Artiglio (ci sono nel gioco completo «Achterbahn», seconda sezione);\n- il solitario su Marte e la variante di Venere, come Bios: Mesofauna, non sono ancora inclusi.\n\nBios: Megafauna è di Phil Eklund, Jon Manker e Andrew Doull (Sierra Madre Games, Ion Game Design). Versione digitale amatoriale, non ufficiale, con le carte tradotte in italiano sulla grafica originale. Font: Montserrat e Barlow (licenza OFL)."},
+	{"t": "Scelte di questa versione", "ill": "copertina", "x": "Dove il regolamento lascia una decisione al giocatore, il gioco digitale fa così:\n- la personalità si ricompone da sola, scegliendo la fila che dà più emozioni senza togliere carte già dentro;\n- lo scambio trofico si fa sempre quando è possibile, perché salva il creeple;\n- nelle contese fra due specie dello stesso colore resta la specie con più organi (a parità, chi c'era già);\n- i cubetti, i creeple e i dischi non hanno limiti di quantità (la «deriva genetica» del regolamento non serve);\n- veleno, mostri, Medea e taglia non si usano, come prevede il gioco Dente e Artiglio (ci sono nel gioco completo «Achterbahn», seconda sezione);\n- il solitario su Marte e le varianti di Venere sono nella terza sezione del regolamento; Bios: Mesofauna, che è un gioco a sé, non è incluso.\n\nBios: Megafauna è di Phil Eklund, Jon Manker e Andrew Doull (Sierra Madre Games, Ion Game Design). Versione digitale amatoriale, non ufficiale, con le carte tradotte in italiano sulla grafica originale. Font: Montserrat e Barlow (licenza OFL)."},
 ]
 
 const PAGINE_ACH := [
@@ -45,8 +45,17 @@ const PAGINE_ACH := [
 	{"t": "Scelte di questa versione (Achterbahn)", "ill": "strisce", "x": "Dove il regolamento lascia margine, il gioco digitale fa così:\n- la deriva o il cratere dell'icona in alto si risolve dopo le icone dell'evento extraterrestre e prima di quelle della carta biosfera;\n- Medea sceglie una volta per evento dove vanno (o da dove vengono) i dischi bianchi;\n- l'ombra pluviometrica considera i tre esagoni sottovento a una montagna, nelle latitudini con il vento;\n- dopo una spaccatura della Pangea i cratoni si separano di uno spazio d'oceano, mantenendo l'ordine;\n- le collisioni e le derive non fanno mai sovrapporre due cratoni: chi si muove si ferma accanto;\n- il globo ha una circonferenza di 24 esagoni; la mappa lo taglia nel tratto d'oceano più largo;\n- l'azione Medea si può scegliere solo come prima azione del turno."},
 ]
 
+const PAGINE_PIANETI := [
+	{"t": "Marte e Venere", "ill": "pianeti", "x": "Due varianti del gioco completo Achterbahn su pianeti che perdono i loro oceani (parti K e L del regolamento).\n\nSolitario su Marte: tu giochi un animale (Arancio, Nero o Bianco) e accanto a lui c'è il Verde, una pianta aliena semiautomatica. Vinci se a fine partita sei vivo e i mari non sono evaporati; con almeno 15 punti è una vittoria decisiva. Si perde se i mari spariscono o se la pianta si estingue.\n\nVenere, pianta contro animale: due giocatori, uno è il Verde.\nVenere fra animali: due o tre animali, la pianta è automatica e la guida chi ha la carta Medea.\n\nSi gioca la partita lunga: tre ere, fino a 16 turni; nell'era III la cometa di Chicxulub chiude la partita. Su Venere vince chi ha più punti, ma solo se i mari ci sono ancora e nessuno si è estinto."},
+	{"t": "Preparazione sui pianeti", "ill": "pianeti", "x": "Marte usa i cratoni Tharsis e Arabia, Venere Aphrodite e Ishtar, separati all'equatore. Ogni esagono è un altopiano o un bacino: nei bacini c'è un disco bianco, il mare (4 su Marte, 6 su Venere). Sulle tre piattaforme al largo della costa ovest di ogni cratone c'è un disco nero; quella più a nord di Tharsis è l'Olympus Mons, che non si toglie mai (salvo una collisione) e dove non vive nessuno.\n\nMarte ha 6 dischi neri e 6 bianchi, Venere 12 e 12; niente dischi verdi. I bianchi avanzati si dividono fra nuvole e atmosfera, i neri vanno in atmosfera.\n\nGli animali partono come Lazzaro e al primo turno resuscitano. La pianta ha 5 creeple per forma (niente volatori) e mette due archetipi accanto al mare. I creeple verdi non nati stanno sulla traccia dell'ossigeno: fanno da dischi verdi, quindi più piante in mappa vogliono dire più ossigeno e più azioni per gli animali."},
+	{"t": "Piante, erbivori e carnivori", "ill": "pianeti", "x": "Sui pianeti ci sono tre livelli: in basso le piante (solo il Verde), al centro gli erbivori, in alto i carnivori. Il Verde può essere pianta o erbivoro, mai carnivoro; gli animali sono erbivori o carnivori.\n\nHabitat delle piante aliene: la pianta di palude (archetipo) e il tubero (scavatore) a un esagono dal mare; l'alga (nuotatore) nel mare o su una piattaforma al largo con il carbonio; il cactus (corazzato) a uno o due esagoni dal mare. Una pianta fuori dal suo habitat appassisce e muore alle sepolture.\n\nUn erbivoro può vivere solo dove c'è una pianta da mangiare: della sua forma o un archetipo; chi ha almeno due organi verdi mangia anche i cactus. La contesa fra erbivori segue le regole dei carnivori, con la pianta come preda. Il corridore dell'esagono è quello della pianta: rosso per la pianta di palude e il tubero, giallo per l'alga e il cactus.\n\nEntrare in terraferma costa 1 (2 ai nuotatori), nel mare 2 (1 a nuotatori e volatori). L'umidità è sempre verde."},
+	{"t": "Eventi su Marte e Venere", "ill": "pianeti", "x": "Prima degli eventi si pesca sempre una carta biosfera, secondo l'atmosfera. Cambiano:\n- niente climax; il diluvio conta solo dal clima tiepido in su e fa evaporare un disco bianco;\n- l'ombra pluviometrica fa sublimare un disco bianco;\n- si ignorano gli eventi sui dischi verdi, ma un grilletto facile che libera dischi verdi permette a Medea di far estinguere una specie della pianta (non l'archetipo);\n- gli eventi sui cratoni terrestri valgono solo per quello con lo stesso simbolo (su Marte Gondwana è Tharsis e Laurentia è Arabia, su Venere Baltica è Aphrodite e Siberia è Ishtar);\n- su Marte i vulcani (eruzione VEI 8, trappi di basalti, anello di fuoco) fanno nascere la montagna accanto all'Olympus Mons;\n- tettonica a lumaca: i continenti si muovono solo quando arriva un evento con la biosfera stabile, e con i movimenti della carta precedente;\n- la spaccatura della Pangea divide sempre i due cratoni;\n- la radiazione toglie un organo di entrambi i colori;\n- l'epidemia ignora le piante;\n- su Marte non c'è serra galoppante, su Venere solo con tutti i 24 dischi in cielo."},
+	{"t": "Medea, danza della pioggia e venti", "ill": "medea", "x": "Su Marte la carta Medea è sempre tua; su Venere pianta contro animale la tiene la pianta, ma la semina delle nuvole la decide l'animale; fra animali parte da chi ha lo scheletro più basso e si può prendere con l'azione Medea, e chi la tiene guida anche la pianta.\n\nDanza della pioggia: se la popolazione di Medea supera il suo limite di organi (cuore scuro o verde, senza contare gli organi bianchi), alla fine degli eventi può far piovere un disco bianco dalle nuvole su un bacino, che torna mare; può anche spostare una montagna al largo (erosione). In quel turno la pianta ha un'azione in meno.\n\nVenti: su Marte soffiano verso est in tutte le latitudini, su Venere verso ovest; con il vento forte in entrambe le direzioni.\n\nPianta semiautomatica: prende per prima la carta della pianta carnivora più economica, promuove per prime le carte con veleno o mutualismo, cresce soltanto e non resuscita; dove c'è già una pianta deve fare l'erbivoro, se può. Nel solitario su Marte, se metti il Verde su «Umano», la giochi tu senza questi vincoli."},
+	{"t": "Scelte di questa versione (pianeti)", "ill": "pianeti", "x": "- Bacini e altopiani dei quattro cratoni sono letti dalla grafica originale: Tharsis e Arabia hanno due bacini ciascuno, Aphrodite e Ishtar tre;\n- i due archetipi iniziali della pianta si mettono a caso accanto al mare;\n- nel solitario la pianta semiautomatica la gioca l'IA con i vincoli del regolamento (puoi giocarla tu mettendo il Verde su Umano);\n- il corridore delle piante aliene è rosso per la pianta di palude e il tubero, giallo per l'alga e il cactus;\n- nella contesa fra due piante resta quella con più organi verdi, poi la più grande; a parità quella che c'era già;\n- il globo dei pianeti è largo 16 esagoni;\n- su Venere fra animali la pianta non è in classifica e non riceve fossili;\n- nei premi fossili di Venere ogni creeple animale vale 2."},
+]
+
 func _pagine() -> Array:
-	return PAGINE if sez == "dente" else PAGINE_ACH
+	return PAGINE if sez == "dente" else (PAGINE_ACH if sez == "ach" else PAGINE_PIANETI)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -74,11 +83,13 @@ func _disegna() -> void:
 	var band := UI.pannello(Color(0.18, 0.16, 0.13), Color.TRANSPARENT, 0, 14, false)
 	UI.metti(self, band, Rect2(px, py, pw, 64))
 	# due sezioni: gioco Dente e Artiglio e gioco completo Achterbahn
-	var sw := clampf(pw * 0.16, 150, 230)
-	UI.metti(self, UI.bottone("Dente e Artiglio", func(): sez = "dente"; pag = 0; _indice = false; _disegna(), 19, UI.OCRA if sez == "dente" else UI.CARTA2), Rect2(px + pw - 2 * sw - 26, py + 10, sw, 44))
-	UI.metti(self, UI.bottone("Achterbahn", func(): sez = "ach"; pag = 0; _indice = false; _disegna(), 19, UI.OCRA if sez == "ach" else UI.CARTA2), Rect2(px + pw - sw - 16, py + 10, sw, 44))
-	var tsz := 30 if pw > 1300 else 24
-	UI.metti(self, UI.titolo(pg.t.to_upper(), tsz, UI.CARTA), Rect2(px + 26, py + 14, pw - 2 * sw - 70, 40))
+	var sw := clampf(pw * 0.13, 140, 210)
+	var sezioni := [["dente", "Dente e Artiglio"], ["ach", "Achterbahn"], ["pianeti", "Marte e Venere"]]
+	for si in 3:
+		var sid: String = sezioni[si][0]
+		UI.metti(self, UI.bottone(sezioni[si][1], func(): sez = sid; pag = 0; _indice = false; _disegna(), 18, UI.OCRA if sez == sid else UI.CARTA2), Rect2(px + pw - (3 - si) * (sw + 8) - 8, py + 10, sw, 44))
+	var tsz := 28 if pw > 1300 else 22
+	UI.metti(self, UI.titolo(pg.t.to_upper(), tsz, UI.CARTA), Rect2(px + 26, py + 14, pw - 3 * (sw + 8) - 50, 40))
 	# illustrazione a sinistra, testo a destra
 	var iw := pw * 0.40
 	var ih := ph - 64 - 110
@@ -181,6 +192,8 @@ func _illustra(c: Control, tipo: String, d: Vector2) -> void:
 				UI.metti(c, UI.quadro(UI.img(ids2[i]), Vector2(h2 * 800 / 524, h2)), Rect2(0, i * (h2 + 10), h2 * 800 / 524, h2))
 		"taglia":
 			_due_carte(c, d, 13, true, 60, false)
+		"pianeti":
+			UI.metti(c, Disegno.new(_pianeti_ill), Rect2(Vector2.ZERO, d))
 		"mostri":
 			_due_carte(c, d, 26, false, 44, false)
 		"biomi":
@@ -238,6 +251,27 @@ func _esagoni_ill(cv: Control, tipo: String) -> void:
 			var tx := "%s, %d" % ["vive" if ab else "passa", int(Motore.COSTO[b][f])]
 			cv.draw_string(UI.font_cond, Vector2(cw * k, y + rh * 0.6), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UI.INCHIOSTRO if ab else UI.GRIGIO)
 			k += 1
+
+## I quattro cratoni di Marte e Venere.
+func _pianeti_ill(cv: Control) -> void:
+	var d := cv.size
+	var nomi := ["Tharsis", "Arabia", "Aphrodite", "Ishtar"]
+	var w := d.x / 2 - 10
+	var R := minf(w / 5.6, (d.y / 2 - 40) / 4.8)
+	var pos: Array = Motore.DATI.posizioni
+	for i in 4:
+		var o := Vector2((i % 2) * (w + 20) + w / 2, (i / 2) * (d.y / 2) + d.y / 4 + 10)
+		for k in 7:
+			var q := float(pos[k][0])
+			var r := float(pos[k][1])
+			var cc := o + Vector2(R * sqrt(3.0) * (q + r / 2.0), R * 1.5 * r)
+			var tx := UI.img("mappa/%s_%d.webp" % [nomi[i], k])
+			var tw := R * sqrt(3.0)
+			cv.draw_texture_rect(tx, Rect2(cc - Vector2(tw, tw * 1.15) / 2, Vector2(tw, tw * 1.15)), false)
+			if Motore.DATI.cratoni[nomi[i]].biomi[k] == "bacino":
+				cv.draw_circle(cc + Vector2(-R * 0.45, 0), R * 0.22, Color(0.96, 0.96, 0.96))
+				cv.draw_arc(cc + Vector2(-R * 0.45, 0), R * 0.22, 0, TAU, 20, Color(0, 0, 0, 0.7), 2.0)
+		cv.draw_string(UI.font_cond_b, Vector2((i % 2) * (w + 20) + 4, (i / 2) * (d.y / 2) + 22), ("Marte: " if i < 2 else "Venere: ") + nomi[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UI.INCHIOSTRO)
 
 ## Biomi del gioco Achterbahn: esagoni con i dischi e la tabella dei costi.
 func _biomi_ill(cv: Control) -> void:

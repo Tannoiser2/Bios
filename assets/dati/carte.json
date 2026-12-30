@@ -4170,6 +4170,58 @@
 "erba"
 ],
 "partenza": 1
+},
+"Tharsis": {
+"start": "",
+"biomi": [
+"alto",
+"bacino",
+"alto",
+"alto",
+"bacino",
+"alto",
+"alto"
+],
+"partenza": -1
+},
+"Arabia": {
+"start": "",
+"biomi": [
+"alto",
+"bacino",
+"alto",
+"alto",
+"alto",
+"alto",
+"bacino"
+],
+"partenza": -1
+},
+"Aphrodite": {
+"start": "",
+"biomi": [
+"alto",
+"alto",
+"bacino",
+"bacino",
+"bacino",
+"alto",
+"alto"
+],
+"partenza": -1
+},
+"Ishtar": {
+"start": "",
+"biomi": [
+"alto",
+"bacino",
+"alto",
+"alto",
+"bacino",
+"alto",
+"bacino"
+],
+"partenza": -1
 }
 },
 "posizioni": [
