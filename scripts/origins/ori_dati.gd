@@ -43,7 +43,7 @@ const FILO := {
 const AZ := {
 	"sp": "Diffondere", "art": "Arte", "pre": "Preghiera", "enc": "Encefalizzare", "abs": "Astrazione",
 	"spe": "Specializzare", "inv": "Inventare", "lib": "Biblioteca", "ele": "Eleggere", "dom": "Addomesticare",
-	"cul": "Coltivare", "pro": "Prospezione", "lux": "Prospezione di lusso", "dem": "Demagogia", "pur": "Purga",
+	"cul": "Coltivare", "pro": "Prospezione", "lux": "Prospezione di lusso", "met": "Prospezione di metallo", "dem": "Demagogia", "pur": "Purga",
 	"war": "Guerra", "pred": "Predicare", "ens": "Schiavizzare", "tra": "Commercio", "arti": "Artigiano",
 	"con": "Costituzione", "cw": "Guerra fredda", "exo": "Esogamia", "rac": "Razzismo", "sci": "Scienza", "pse": "Pseudoscienza", "caos": "Caos"}
 const AZ_SPIEGA := {
@@ -60,6 +60,7 @@ const AZ_SPIEGA := {
 	"cul": "Trasforma un migrante in città su una risorsa bianca (orticoltura) di un esagono che tocca.",
 	"pro": "Trasforma un migrante in città su una risorsa nera (minerale, lusso, petrolio, uranio), se hai la tecnologia richiesta.",
 	"lux": "Prospezione solo su una risorsa di lusso.",
+	"met": "Prospezione solo su una risorsa di metallo.",
 	"dem": "Sposta la filosofia di 0 o 1 passo.",
 	"pur": "Scarta tutte le altre fondazioni della colonna (i dissidenti su di esse vengono soppressi).",
 	"war": "Diffondi su un migrante nemico o accanto a una sua città: vince la metallurgia più alta.",
@@ -243,3 +244,5 @@ const PLACCA := {"C": [["sp", "art", "dom*5"], ["spe", "inv", "lib", "ele"]],
 const MARRONI := ["guerra", "lavoro"]
 const BIANCHE := ["bianco"]
 const NERE := ["lusso", "metallo", "petrolio", "uranio"]
+# risorse bianche che sono biocarburanti (icona della lampada); le altre sono orticoltura
+const BIOCARBURANTI := ["Jojoba", "Colza", "Cera d'api", "Foca", "Balena", "Cocco", "Arachide"]

@@ -123,6 +123,9 @@ func nuova(cfg: Dictionary) -> void:
 		_mescola(idx)
 		for k in int(ns[e]):
 			s.sfide.append({"t": "sfida", "e": e, "i": idx[k]})
+		if not s.has("avanzi"):
+			s.avanzi = [[], [], [], []]
+		s.avanzi[e] = idx.slice(int(ns[e]))
 		s.sfide.append({"t": "cometa", "e": e})
 	_prepara_mazzi(0)
 	_rifornisci()
@@ -310,6 +313,10 @@ func citta_tipo(g: int, tipo: String) -> bool:
 		var rr: Dictionary = es(int(k)).ris[int(c.r)]
 		if "C" + str(rr.c) == tipo:
 			return true
+		if str(rr.c) == "bianco":
+			var bio := D.BIOCARBURANTI.has(str(rr.n))
+			if (tipo == "Cbio" and bio) or (tipo == "Cort" and not bio):
+				return true
 	return false
 
 ## requisiti di un'idea per diventare invenzione: menopausa, tecnologie (tutte) e tipi di città (almeno uno)
@@ -340,7 +347,7 @@ func testo_req_idea(j: Dictionary) -> String:
 	for r in j.get("req", []):
 		var t := str(r)
 		if t.begins_with("C"):
-			cc.append({"Cany": "una città qualsiasi", "Clavoro": "una città su animali da lavoro", "Cguerra": "una città su animali da guerra", "Cbianco": "una città su risorsa bianca",
+			cc.append({"Cany": "una città qualsiasi", "Clavoro": "una città su animali da lavoro", "Cguerra": "una città su animali da guerra", "Cbio": "una città su biocarburante", "Cort": "una città su orticoltura",
 				"Cmetallo": "una città su metallo", "Cpetrolio": "una città su petrolio", "Curanio": "una città su uranio"}.get(t, t))
 		else:
 			a.append("%s %s" % [D.TECH_NOME[t.left(1)], t.substr(1)])
@@ -736,6 +743,7 @@ func _risorsa_ok(g: int, rr: Dictionary, tipo: String) -> bool:
 		"cul": if not D.BIANCHE.has(c): return false
 		"pro": if not D.NERE.has(c): return false
 		"lux": if c != "lusso": return false
+		"met": if c != "metallo": return false
 	if rr.req != null:
 		var t := str(rr.req[0])
 		if tv(g, t) < int(rr.req[1]):
@@ -773,6 +781,7 @@ func _esegui(t: Dictionary) -> void:
 		"inventa": _chiedi_inventa(int(t.g), bool(t.get("eureka", false)))
 		"spec": _chiedi_spec(int(t.g), int(t.n))
 		"rivendica": _rivendica(int(t.g), t.c)
+		"milank": _milank(str(t.da), str(t.a))
 
 func _turno() -> void:
 	var n: int = s.giocatori.size()
@@ -1028,6 +1037,32 @@ func _cambia_clima(ch: int, da: String, a: String) -> void:
 		_scrivi("%s: nessun chip da girare." % {"W": "Riscaldamento", "B": "Raffreddamento", "G": "Deforestazione", "O": "Forestazione"}[da])
 		return
 	s.coda.push_front({"t": "clima_chit", "g": ch, "da": da, "a": a})
+	if av() and da in ["B", "W"] and a in ["B", "W"]:
+		s.coda.insert(1, {"t": "milank", "da": da, "a": a})
+
+## gioco avanzato (J1): se restano chip da girare si pesca una carta avanzata dell'epoca; se ha lo stesso evento,
+## tutti i chip girano (era glaciale o deglaciazione)
+func _milank(da: String, a: String) -> void:
+	if not s.chit.values().has(da):
+		return
+	var av_e: Array = s.get("avanzi", [[], [], [], []])[int(s.epoca)]
+	if av_e.is_empty():
+		return
+	var i: int = av_e[rng.randi_range(0, av_e.size() - 1)]
+	var cd: Array = D.SFIDE[int(s.epoca)][i]
+	var ev := "fred" if da == "B" else "cald"
+	_scrivi("Cicli di Milankovitch: si guarda «%s» tra le carte avanzate dell'epoca." % cd[0])
+	if not (cd[4] == ev or cd[5] == ev):
+		return
+	_scrivi("%s: tutti i chip %s diventano %s!" % ["Era glaciale" if da == "B" else "Deglaciazione", _nome_clima(da), _nome_clima(a)])
+	for k in s.chit.keys():
+		if s.chit[k] != da:
+			continue
+		var dest := destinazioni_clima(a)
+		if dest.is_empty():
+			s.chit[k] = a
+			continue
+		_applica_clima({"da": int(k), "h": dest[rng.randi_range(0, dest.size() - 1)]}, a)
 
 func destinazioni_clima(a: String) -> Array:
 	var r := []
@@ -1586,7 +1621,7 @@ func azione_possibile(g: int, a: String) -> bool:
 		"caos": return true
 		"sp": return not mosse_diffusione(g).is_empty()
 		"war", "pred", "ens", "tra": return not mosse_transazione(g, base).is_empty()
-		"dom", "cul", "pro", "lux": return not mosse_urbanizza(g, base).is_empty()
+		"dom", "cul", "pro", "lux", "met": return not mosse_urbanizza(g, base).is_empty()
 		"spe": return int(p.lib) > 0 and _idee_mercato().size() > 0
 		"arti": return int(p.lib) > 0 and _idee_mercato().size() > 0
 		"inv": return not inventabili(g).is_empty()
@@ -1663,7 +1698,7 @@ func _esegui_azione(g: int, a: String, cons: String) -> void:
 				opz2.append({"k": "tr", "m": m, "t": _testo_transazione(g, m), "spot": int(m.a)})
 			s.rich = {"g": g, "tipo": "bersaglio", "testo": "%s: scegli il bersaglio" % D.AZ[base], "opz": opz2, "az": base}
 			return
-		"dom", "cul", "pro", "lux":
+		"dom", "cul", "pro", "lux", "met":
 			var mu := mosse_urbanizza(g, base)
 			var opz3 := []
 			for m in mu:

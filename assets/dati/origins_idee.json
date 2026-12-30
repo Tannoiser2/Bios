@@ -288,7 +288,7 @@
 "P",
 [
 "pro",
-"pro>M3"
+"met>M3"
 ]
 ],
 "giu": [
@@ -296,7 +296,7 @@
 [
 "arti",
 "pro",
-"pro>M3"
+"met>M3"
 ]
 ],
 "req": [
@@ -573,7 +573,7 @@
 ]
 ],
 "req": [
-"Cbianco"
+"Cort"
 ],
 "meno": false,
 "cull": 1
@@ -658,7 +658,7 @@
 ],
 "req": [
 "Cpetrolio",
-"Cbianco",
+"Cbio",
 "Curanio"
 ],
 "meno": false,
@@ -683,7 +683,7 @@
 ],
 "req": [
 "Cpetrolio",
-"Cbianco",
+"Cbio",
 "Curanio"
 ],
 "meno": false,
@@ -1163,7 +1163,7 @@
 ],
 "req": [
 "Cpetrolio",
-"Cbianco",
+"Cbio",
 "Curanio"
 ],
 "meno": false,
@@ -1188,7 +1188,7 @@
 ],
 "req": [
 "Cpetrolio",
-"Cbianco",
+"Cbio",
 "Curanio"
 ],
 "meno": false,
@@ -1349,7 +1349,7 @@
 ]
 ],
 "req": [
-"Cbianco"
+"Cbio"
 ],
 "meno": false,
 "cull": 1
@@ -1374,7 +1374,7 @@
 ],
 "req": [
 "Cmetallo",
-"Cbianco"
+"Cbio"
 ],
 "meno": false,
 "cull": 1
@@ -1399,7 +1399,7 @@
 ],
 "req": [
 "Cmetallo",
-"Cbianco"
+"Cbio"
 ],
 "meno": false,
 "cull": 1
@@ -1424,7 +1424,7 @@
 ],
 "req": [
 "Cmetallo",
-"Cbianco"
+"Cbio"
 ],
 "meno": false,
 "cull": 1
@@ -1616,13 +1616,13 @@
 [
 "E5",
 "arti",
-"pro>M3"
+"met>M3"
 ]
 ],
 "giu": [
 "C",
 [
-"pro>M3"
+"met>M3"
 ]
 ],
 "req": [
@@ -2089,7 +2089,7 @@
 ]
 ],
 "req": [
-"Cbianco",
+"Cbio",
 "Cpetrolio"
 ],
 "meno": false,
@@ -2337,7 +2337,7 @@
 "I",
 [
 "war",
-"pro>M3"
+"met>M3"
 ]
 ],
 "giu": [
@@ -2368,7 +2368,7 @@
 [
 "dom",
 "pro",
-"pro>M3"
+"met>M3"
 ]
 ],
 "req": [
@@ -2427,7 +2427,7 @@
 [
 "E5",
 "abs",
-"pro>M3"
+"met>M3"
 ]
 ],
 "giu": [
@@ -2435,7 +2435,7 @@
 [
 "arti",
 "pro",
-"pro>M3"
+"met>M3"
 ]
 ],
 "req": [
