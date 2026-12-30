@@ -10,7 +10,7 @@ var strato: Control
 var m: Motore
 var modo := ""                  # locale, tv, tutorial
 var schermata := "splash"
-var scelte := {"n": 2, "posti": [], "audio": true, "nome": "Giocatore", "casuali": true}
+var scelte := {"posti": [], "audio": true, "nome": "Giocatore", "casuali": true}
 var posti_tv := []              # TV: {g, uid, nome}
 var url_stanza := ""
 var codice_partita := ""
@@ -150,7 +150,7 @@ func _menu() -> void:
 		B.append(["Riprendi la partita", "Continua da dove eri rimasto", func(): _riprendi(salvata)])
 	B.append(["Nuova partita", "Su questo schermo: contro l'IA o passandovi il dispositivo", func(): modo = "locale"; _prepara()])
 	B.append(["Sulla TV con i telefoni", "Lo schermo fa da tavolo, ognuno gioca dal suo telefono con il QR code", func(): modo = "tv"; _prepara()])
-	B.append(["Tutorial guidato", "Una partita a turni guidati per imparare passo passo", func(): _tutorial()])
+	B.append(["Tutorial guidato", "Una partita intera con una guida che consiglia ogni mossa e spiega perché", func(): _tutorial()])
 	B.append(["Regolamento illustrato", "Tutte le regole del gioco Dente e Artiglio", func(): _regole()])
 	B.append(["Riprendi con un codice", "Partita salvata online: il tuo codice è %s" % codice_partita, func(): _chiedi_codice()])
 	var bh := minf((H * 0.82) / B.size() - 12, 104)
@@ -175,6 +175,11 @@ func _prepara() -> void:
 	var H := _dim().y
 	if scelte.posti.is_empty() or scelte.posti.size() != 4:
 		scelte.posti = [{"col": "W", "tipo": "umano"}, {"col": "B", "tipo": "ia2"}, {"col": "O", "tipo": "ia2"}, {"col": "G", "tipo": "ia2"}]
+	# vecchio formato con il numero di giocatori: i posti oltre il numero diventano «Nessuno»
+	if scelte.has("n"):
+		for i in range(int(scelte.n), 4):
+			scelte.posti[i].tipo = "nessuno"
+		scelte.erase("n")
 	var p := UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true)
 	var pw := minf(W - 60, 1500)
 	var ph := minf(H - 60, 900)
@@ -183,49 +188,74 @@ func _prepara() -> void:
 	UI.metti(c, p, Rect2(px, py, pw, ph))
 	var tit := "Nuova partita su questo schermo" if modo == "locale" else "Partita sulla TV con i telefoni"
 	UI.metti(c, UI.titolo(tit.to_upper(), 34), Rect2(px + 30, py + 24, pw - 60, 44))
-	var sp := "Gioco Dente e Artiglio: 2 ere, 11 turni. Da 2 a 4 phylum; i posti senza persona li gioca l'IA."
+	var sp := "Gioco Dente e Artiglio: 2 ere, 11 turni, da 2 a 4 phylum. Anche tutti IA: tu guardi."
 	if modo == "tv":
 		sp = "I posti «Telefono» si occupano inquadrando il QR code nella schermata successiva. Gli altri li gioca l'IA."
 	UI.metti(c, UI.testo(sp, 22, UI.GRIGIO), Rect2(px + 30, py + 72, pw - 60, 34))
-	# numero di giocatori
-	var y := py + 120
-	UI.metti(c, UI.testo("Giocatori:", 26, UI.INCHIOSTRO, UI.font_gras, false), Rect2(px + 30, y + 10, 150, 40))
-	for n in [2, 3, 4]:
-		var nn: int = n
-		var bt := UI.bottone("%d" % n, func(): scelte.n = nn; _prepara(), 28, UI.OCRA if int(scelte.n) == n else UI.CARTA2)
-		UI.metti(c, bt, Rect2(px + 190 + (n - 2) * 90, y, 76, 56))
-	y += 76
+	# menu dei posti: per ognuno nome, chi lo gioca (o nessuno) e phylum
+	var y := py + 116
 	var colw := (pw - 60) / 4.0
+	var basso := py + ph - 100
 	for i in 4:
 		var x := px + 30 + i * colw
-		var att: bool = i < int(scelte.n)
 		var pp: Dictionary = scelte.posti[i]
+		var att: bool = pp.tipo != "nessuno"
 		var box := UI.pannello(UI.GIOCATORE[pp.col] if att else Color(0.8, 0.78, 0.74), Color(0, 0, 0, 0.3), 2, 14, false)
-		UI.metti(c, box, Rect2(x, y, colw - 16, ph - (y - py) - 110))
-		if not att:
-			continue
-		var tc: Color = UI.TESTO_SU[pp.col]
-		UI.metti(c, UI.titolo(Motore.PHYLUM[pp.col].to_upper(), 22, tc), Rect2(x + 14, y + 14, colw - 44, 30))
-		UI.metti(c, UI.testo(Motore.SOTTO[pp.col] + ". Numero scheletrico %d." % Motore.SCHELETRO[pp.col], 19, tc), Rect2(x + 14, y + 48, colw - 44, 54))
-		var ar := UI.quadro(UI.img("arch_%s.webp" % pp.col), Vector2(colw - 44, (colw - 44) * 0.5), true)
-		UI.metti(c, ar, Rect2(x + 14, y + 108, colw - 44, (colw - 44) * 0.5))
-		var yy := y + 118 + (colw - 44) * 0.5
-		var tipi := [["umano", "Persona" if modo == "locale" else "Telefono"], ["ia1", "IA facile"], ["ia2", "IA normale"], ["ia3", "IA esperta"]]
+		UI.metti(c, box, Rect2(x, y, colw - 16, basso - y))
+		var tc: Color = UI.TESTO_SU[pp.col] if att else UI.INCHIOSTRO
+		var iw := colw - 44
+		UI.metti(c, UI.titolo(("POSTO %d · " % (i + 1)) + Motore.PHYLUM[pp.col].to_upper(), 20, tc), Rect2(x + 14, y + 12, iw, 28))
+		var yy := y + 46
+		var tipi := [["umano", "Umano" if modo == "locale" else "Telefono"], ["ia1", "IA facile"], ["ia2", "IA normale"], ["ia3", "IA esperta"], ["nessuno", "Nessuno"]]
+		var bh := 40.0
+		var fisso := 44 + tipi.size() * (bh + 4) + 50 + 8
+		if att:
+			var nome := LineEdit.new()
+			nome.text = str(pp.get("nome", ""))
+			nome.placeholder_text = NOMI_IA[pp.col] if pp.tipo != "umano" else (Motore.NOME_COLORE[pp.col] if modo == "locale" else "dal telefono")
+			nome.add_theme_font_override("font", UI.font_cond_b)
+			nome.add_theme_font_size_override("font_size", 21)
+			nome.max_length = 16
+			nome.add_theme_color_override("font_color", UI.INCHIOSTRO)
+			nome.add_theme_color_override("font_placeholder_color", Color(0.45, 0.43, 0.40))
+			var ii0: int = i
+			nome.text_changed.connect(func(t: String): scelte.posti[ii0].nome = t.strip_edges())
+			UI.metti(c, nome, Rect2(x + 14, yy, iw, 40))
+			yy += 46
+			var ih := minf(iw * 0.5, basso - yy - fisso)
+			if ih >= 50:
+				var ar := UI.quadro(UI.img("arch_%s.webp" % pp.col), Vector2(iw, ih), true)
+				UI.metti(c, ar, Rect2(x + 14, yy, iw, ih))
+				yy += ih + 8
 		for tp in tipi:
 			var ii: int = i
 			var tt: String = tp[0]
-			var bt := UI.bottone(tp[1], func(): scelte.posti[ii].tipo = tt; _prepara(), 21, UI.OCRA if pp.tipo == tp[0] else UI.CARTA)
-			UI.metti(c, bt, Rect2(x + 14, yy, colw - 44, 44))
-			yy += 50
-		var cambia := UI.bottone("Cambia phylum", func(): _cambia_colore(i), 19, UI.CARTA2)
-		UI.metti(c, cambia, Rect2(x + 14, yy + 6, colw - 44, 42))
+			var bt := UI.bottone(tp[1], func(): scelte.posti[ii].tipo = tt; _prepara(), 20, UI.OCRA if pp.tipo == tp[0] else UI.CARTA)
+			UI.metti(c, bt, Rect2(x + 14, yy, iw, bh))
+			yy += bh + 4
+		if att:
+			var cambia := UI.bottone("Cambia phylum", func(): _cambia_colore(i), 19, UI.CARTA2)
+			UI.metti(c, cambia, Rect2(x + 14, yy + 6, iw, 40))
+	var n_att := _attivi().size()
+	if n_att < 2:
+		UI.metti(c, UI.testo("Servono almeno 2 posti occupati.", 22, UI.ROSSO, UI.font_cond_b, false), Rect2(px + 280, py + ph - 76, pw - 640, 40))
 	var by := py + ph - 86
 	UI.metti(c, UI.bottone("Indietro", _menu, 26), Rect2(px + 30, by, 220, 60))
-	UI.metti(c, UI.bottone("Inizia" if modo == "locale" else "Apri la stanza", _avvia_preparata, 28, UI.LIME), Rect2(px + pw - 330, by, 300, 60))
+	var via := UI.bottone("Inizia" if modo == "locale" else "Apri la stanza", _avvia_preparata, 28, UI.LIME if _attivi().size() >= 2 else UI.CARTA2)
+	via.disabled = _attivi().size() < 2
+	UI.metti(c, via, Rect2(px + pw - 330, by, 300, 60))
+
+## Indici dei posti occupati (non «Nessuno»), nell'ordine.
+func _attivi() -> Array:
+	var a := []
+	for i in 4:
+		if scelte.posti[i].tipo != "nessuno":
+			a.append(i)
+	return a
 
 func _cambia_colore(i: int) -> void:
 	var usati := []
-	for k in int(scelte.n):
+	for k in _attivi():
 		if k != i:
 			usati.append(scelte.posti[k].col)
 	var cols := Motore.COLORI
@@ -234,8 +264,8 @@ func _cambia_colore(i: int) -> void:
 		var c2: String = cols[(j + d) % 4]
 		if not usati.has(c2):
 			# scambia con il posto spento che lo aveva
-			for k in range(int(scelte.n), 4):
-				if scelte.posti[k].col == c2:
+			for k in 4:
+				if k != i and scelte.posti[k].col == c2:
 					scelte.posti[k].col = scelte.posti[i].col
 			scelte.posti[i].col = c2
 			break
@@ -248,9 +278,10 @@ func _avvia_preparata() -> void:
 	_salva_scelte()
 	if modo == "tv":
 		posti_tv = []
-		for i in int(scelte.n):
-			if scelte.posti[i].tipo == "umano":
-				posti_tv.append({"g": i, "uid": "", "nome": ""})
+		var att := _attivi()
+		for j in att.size():
+			if scelte.posti[att[j]].tipo == "umano":
+				posti_tv.append({"g": j, "uid": "", "nome": ""})
 		rete.avvia()
 		_stanza()
 		return
@@ -258,13 +289,16 @@ func _avvia_preparata() -> void:
 
 func _cfg() -> Dictionary:
 	var gg := []
-	for i in int(scelte.n):
-		var pp: Dictionary = scelte.posti[i]
+	var att := _attivi()
+	for j in att.size():
+		var pp: Dictionary = scelte.posti[att[j]]
 		var ia: bool = pp.tipo != "umano"
 		var nome: String = NOMI_IA[pp.col] if ia else Motore.NOME_COLORE[pp.col]
+		if str(pp.get("nome", "")) != "":
+			nome = str(pp.nome)
 		if modo == "tv" and not ia:
 			for pt in posti_tv:
-				if int(pt.g) == i and pt.nome != "":
+				if int(pt.g) == j and pt.nome != "":
 					nome = pt.nome
 		gg.append({"col": pp.col, "nome": nome, "ia": ia, "liv": int(pp.tipo.right(1)) if ia else 2})
 	return {"giocatori": gg, "seme": randi()}
@@ -283,6 +317,7 @@ func _entra_gioco() -> void:
 	UI.svuota(strato)
 	tav.visible = true
 	tav.locali = []
+	tav.guida_dati = {}
 	for g in m.s.giocatori.size():
 		if m.s.giocatori[g].ia:
 			continue
@@ -319,7 +354,7 @@ func _stanza() -> void:
 	y += 46
 	var pronti := true
 	for pt in posti_tv:
-		var col: String = scelte.posti[int(pt.g)].col
+		var col: String = scelte.posti[_attivi()[int(pt.g)]].col
 		var b := UI.pannello(UI.GIOCATORE[col], Color(0, 0, 0, 0.3), 2, 12, false)
 		UI.metti(c, b, Rect2(x, y, pw - qs - 90, 60))
 		var nm: String = pt.nome if pt.uid != "" else "in attesa di un telefono..."
@@ -328,7 +363,7 @@ func _stanza() -> void:
 		UI.metti(c, UI.testo("%s: %s" % [Motore.PHYLUM[col], nm], 24, UI.TESTO_SU[col], UI.font_cond_b, false), Rect2(x + 16, y + 14, pw - qs - 120, 34))
 		y += 70
 	var ia := 0
-	for i in int(scelte.n):
+	for i in _attivi():
 		if scelte.posti[i].tipo != "umano":
 			ia += 1
 	UI.metti(c, UI.testo("Posti dell'IA: %d" % ia, 22, UI.GRIGIO), Rect2(x, y + 10, pw - qs - 90, 34))
@@ -444,6 +479,8 @@ func _process(d: float) -> void:
 	if m.s.giocatori[g].ia:
 		_attesa_ia += d
 		var t := 0.55 if m.s.rich.tipo == "azione" else 0.35
+		if guida:
+			t *= 2.5  # nel tutorial l'avversario gioca più piano, per seguirlo
 		if _attesa_ia >= t:
 			_attesa_ia = 0.0
 			var k := IA.scegli(m, int(m.s.giocatori[g].liv))

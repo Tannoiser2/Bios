@@ -10,7 +10,7 @@ Versione digitale di **Bios: Megafauna (seconda edizione)** di Phil Eklund, real
 - **IA** in tre livelli (facile, normale, esperta) e pulsante **Consiglio** che suggerisce la mossa con il motivo. Ai livelli normale ed esperto prova anche le coppie di azioni del turno (per esempio prendere una carta e promuoverla subito in una nuova specie). I pesi della valutazione si regolano con i tornei automatici di `tests/torneo.gd` contro la versione precedente (`tests/ia_vecchia.gd`).
 - **Partita sulla TV con i telefoni**: la TV fa da tavolo 2D, ognuno entra dal telefono col QR code (pagina `telefono.html`), stato su Firebase.
 - **Salvataggio**: in locale e online su Firebase con un codice di 6 lettere per riprendere da qualsiasi dispositivo.
-- **Tutorial guidato** (primi 3 turni con la mossa consigliata evidenziata e spiegazioni passo passo) e **regolamento illustrato** di 17 pagine.
+- **Tutorial guidato** per l'intera partita: a ogni decisione un riquadro fisso spiega la fase, consiglia una mossa e dice perché con i numeri della situazione (organi, emozioni, nuove specie), con il pulsante «Gioca la mossa consigliata»; e **regolamento illustrato** di 17 pagine.
 - A fine partita: tabella dei punti per categoria, grafico della popolazione, **replay continuo** e **LOG scaricabile** per addestrare l'IA.
 
 ## Non ancora incluso

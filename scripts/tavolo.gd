@@ -19,6 +19,7 @@ var W := 1920.0
 var H := 1080.0
 var _ri: Rect2                   # zona della mappa
 var _due_file := false
+var guida_dati := {}            # tutorial: riquadro della guida (titolo, testo, consiglio, perche, k)
 var _pannello: Control
 var _fondo: TextureRect
 var _ultima_riga := ""
@@ -404,10 +405,53 @@ func _giocatori(r: Rect2) -> void:
 	var s: Dictionary = m.s
 	var n: int = s.giocatori.size()
 	var h := (r.size.y - (n - 1) * 8) / n
+	if not guida_dati.is_empty():
+		# tutorial: schede compatte in alto, sotto il riquadro della guida
+		h = minf(h, 150)
+		var yg := r.position.y + n * (h + 8)
+		_riquadro_guida(Rect2(r.position.x, yg, r.size.x, r.end.y - yg))
 	var y := r.position.y
 	for g in s.ordine:
 		_scheda(g, Rect2(r.position.x, y, r.size.x, h))
 		y += h + 8
+
+func _riquadro_guida(r: Rect2) -> void:
+	var d := guida_dati
+	var pn := UI.pannello(Color(0.99, 0.97, 0.9), UI.LIME, 4, 14, true)
+	UI.metti(_pannello, pn, r)
+	var w := r.size.x - 28
+	var ha_k := d.has("k") and int(d.k) >= 0
+	var basso := 62.0 if ha_k else 12.0
+	var testo := str(d.get("testo", ""))
+	var cons := ""
+	if d.has("consiglio"):
+		cons = "TI CONSIGLIO: " + str(d.consiglio) + "\n" + str(d.get("perche", ""))
+	# riduce il carattere finché tutto entra nel riquadro, senza barre di scorrimento
+	var fs := 19
+	var disp := r.size.y - 50 - basso
+	while fs > 13:
+		var h1 := UI.font_txt.get_multiline_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y if testo != "" else 0.0
+		var h2 := UI.font_txt.get_multiline_string_size(cons, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y if cons != "" else 0.0
+		if (h1 + h2) * 1.1 + 24 <= disp:
+			break
+		fs -= 1
+	UI.metti(pn, UI.titolo(str(d.get("titolo", "")).to_upper(), 20), Rect2(14, 10, w, 30))
+	var y := 46.0
+	if testo != "":
+		var t1 := UI.testo(testo, fs)
+		var h1b := UI.font_txt.get_multiline_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y
+		h1b *= 1.1
+		UI.metti(pn, t1, Rect2(14, y, w, h1b + 4))
+		y += h1b + 18
+	if cons != "":
+		var fondo := Disegno.new(func(c: Control): c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(0.79, 0.84, 0.27, 0.22)))
+		var h2b := UI.font_txt.get_multiline_string_size(cons, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y * 1.1
+		UI.metti(pn, fondo, Rect2(8, y - 4, w + 12, h2b + 10))
+		UI.metti(pn, UI.testo(cons, fs), Rect2(14, y, w, h2b + 4))
+	if ha_k:
+		var kk := int(d.k)
+		var b := UI.bottone("Gioca la mossa consigliata", func(): chiudi(); scelta.emit(kk), 19, UI.LIME)
+		UI.metti(pn, b, Rect2(14, r.size.y - 56, w, 46))
 
 func _scheda(g: int, r: Rect2) -> void:
 	var s: Dictionary = m.s
