@@ -72,6 +72,7 @@ func _ridisegna() -> void:
 		"prepara": _prepara()
 		"stanza": _stanza()
 		"fine": _fine()
+		"tabellone": _rivedi_tabellone()
 		"gioco":
 			if m:
 				tav.aggiorna(m)
@@ -844,9 +845,74 @@ func _fine() -> void:
 	var gr := Disegno.new(_grafico)
 	UI.metti(c, gr, Rect2(px + 30, y + 16, pw - 60, py + ph - y - 130))
 	var by := py + ph - 86
-	UI.metti(c, UI.bottone("Menu", func(): rete.chiudi(); _menu(), 24), Rect2(px + 30, by, 200, 60))
-	UI.metti(c, UI.bottone("Replay della partita", _avvia_replay, 24, UI.OCRA), Rect2(px + pw / 2 - 260, by, 300, 60))
-	UI.metti(c, UI.bottone("Scarica il risultato" if m.s.get("campagna", false) else "Scarica il LOG per l'IA", _scarica_log, 24, UI.LIME), Rect2(px + pw - 330, by, 300, 60))
+	var bw := (pw - 60 - 3 * 16) / 4.0
+	var fs := 22 if bw >= 260 else 18
+	UI.metti(c, UI.bottone("Menu", func(): rete.chiudi(); _menu(), fs), Rect2(px + 30, by, bw, 60))
+	UI.metti(c, UI.bottone("Rivedi il tabellone", _rivedi_tabellone, fs, UI.OCRA), Rect2(px + 30 + (bw + 16), by, bw, 60))
+	UI.metti(c, UI.bottone("Replay della partita", _avvia_replay, fs, UI.OCRA), Rect2(px + 30 + 2 * (bw + 16), by, bw, 60))
+	UI.metti(c, UI.bottone("Scarica il risultato" if m.s.get("campagna", false) else "Scarica il LOG per l'IA", _scarica_log, fs, UI.LIME), Rect2(px + 30 + 3 * (bw + 16), by, bw, 60))
+
+# il tabellone a fine partita: si parte dallo stato finale e si può sfogliare turno per turno
+func _applica_storia(copia, x: Dictionary) -> void:
+	for k in copia.s.esagoni.size():
+		copia.s.esagoni[k].P = []
+		copia.s.esagoni[k].E = []
+		copia.s.esagoni[k].C = []
+		for cr in x.mappa[k]:
+			copia.s.esagoni[k][cr[2]].append({"g": int(cr[0]), "f": cr[1], "p": false})
+		if x.has("geo"):
+			var gg: Array = x.geo[k]
+			copia.s.esagoni[k].q = int(gg[0])
+			copia.s.esagoni[k].r = int(gg[1])
+			copia.s.esagoni[k].d = str(gg[2])
+			copia.s.esagoni[k].cop = bool(gg[3])
+	if x.has("ris"):
+		copia.s.ris = x.ris.duplicate()
+
+func _rivedi_tabellone() -> void:
+	schermata = "tabellone"
+	var c := _pagina("oceano.webp")
+	var W := _dim().x
+	var H := _dim().y
+	var mp := Mappa.new()
+	UI.metti(c, mp, Rect2(0, 60, W, H - 140))
+	var finale = m.copia()
+	var copia = m.copia()
+	mp.azzera_animazioni()
+	mp.imposta(copia)
+	var st: Array = m.s.storia
+	var et := UI.titolo("", 30, UI.CARTA)
+	UI.metti(c, et, Rect2(30, 14, W - 60, 40))
+	var idx := [st.size()]  # st.size() = stato finale
+	var mostra := func():
+		if idx[0] >= st.size():
+			copia.s = finale.s.duplicate(true)
+			var pop := []
+			for d in m.s.classifica:
+				pop.append("%s %d" % [m.s.giocatori[int(d.g)].nome, int(d.totale)])
+			et.text = "TABELLONE FINALE   ·   " + "   ".join(pop)
+		else:
+			var x: Dictionary = st[idx[0]]
+			_applica_storia(copia, x)
+			var pop2 := []
+			for g in m.s.giocatori.size():
+				pop2.append("%s %d" % [m.s.giocatori[g].nome, int(x.pop[g])])
+			et.text = "TURNO %d   ·   %s" % [int(x.turno), "   ".join(pop2)]
+		mp.imposta(copia)
+	mostra.call()
+	var bw := minf(240.0, (W - 40 - 3 * 16) / 4.0)
+	var fs := 22 if bw >= 200 else 17
+	var by := H - 72
+	UI.metti(c, UI.bottone("Risultati", func(): _fine(), fs), Rect2(20, by, bw, 56))
+	UI.metti(c, UI.bottone("Turno precedente", func():
+		idx[0] = maxi(0, idx[0] - 1)
+		mostra.call(), fs, UI.OCRA), Rect2(W / 2 - bw - 8, by, bw, 56))
+	UI.metti(c, UI.bottone("Turno successivo", func():
+		idx[0] = mini(st.size(), idx[0] + 1)
+		mostra.call(), fs, UI.OCRA), Rect2(W / 2 + 8, by, bw, 56))
+	UI.metti(c, UI.bottone("Stato finale", func():
+		idx[0] = st.size()
+		mostra.call(), fs, UI.LIME), Rect2(W - 20 - bw, by, bw, 56))
 
 func _grafico(cv: Control) -> void:
 	var st: Array = m.s.storia
@@ -890,20 +956,7 @@ func _avvia_replay() -> void:
 			if schermata != "replay":
 				return
 			var x: Dictionary = st[i]
-			for k in copia.s.esagoni.size():
-				copia.s.esagoni[k].P = []
-				copia.s.esagoni[k].E = []
-				copia.s.esagoni[k].C = []
-				for cr in x.mappa[k]:
-					copia.s.esagoni[k][cr[2]].append({"g": int(cr[0]), "f": cr[1], "p": false})
-				if x.has("geo"):
-					var gg: Array = x.geo[k]
-					copia.s.esagoni[k].q = int(gg[0])
-					copia.s.esagoni[k].r = int(gg[1])
-					copia.s.esagoni[k].d = str(gg[2])
-					copia.s.esagoni[k].cop = bool(gg[3])
-			if x.has("ris"):
-				copia.s.ris = x.ris.duplicate()
+			_applica_storia(copia, x)
 			var pop := []
 			for g in m.s.giocatori.size():
 				pop.append("%s %d" % [m.s.giocatori[g].nome, int(x.pop[g])])
