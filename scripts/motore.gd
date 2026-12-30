@@ -2454,12 +2454,28 @@ func _t_sposta(t: Dictionary) -> bool:
 		_scrivi("  Medea preme il grilletto: si spostano tutti i dischi %s %s %s." % [NOME_DISCHI[p.c], DA_RISERVA[p.da], A_RISERVA[p.a]])
 		if _verde_in_gioco() and s.giocatori.size() > 1:
 			_dopo({"t": "cedi_medea"})
+	if not tutti and _medea_umana():
+		# Medea umana sceglie da dove e dove (superpotere della biosfera, D12) e nuvole o atmosfera (D13)
+		if p.da in ["C", "M"] and not t.has("da_i"):
+			var src := sorgenti_togli(p.c, p.da)
+			if src.size() > 1:
+				s.rich = {"g": m, "tipo": "medea_da", "testo": "Medea: da quale esagono togli il disco %s?" % NOME_DISCO[p.c], "opz": _opz_esagoni(src)}
+				return false
+		if p.a in ["C", "M"] and not t.has("a_i"):
+			var dst := bersagli_posa(p.c, p.a, int(p.get("ombra", 0)) == 1)
+			if dst.size() > 1:
+				s.rich = {"g": m, "tipo": "medea_a", "testo": "Medea: su quale esagono metti il disco %s?" % NOME_DISCO[p.c], "opz": _opz_esagoni(dst)}
+				return false
+		if p.a == "S" and not t.has("seme"):
+			s.rich = {"g": m, "tipo": "medea_seme", "testo": "Medea: il disco bianco va nelle nuvole o nell'atmosfera?",
+				"opz": [{"k": "N", "t": "Nelle nuvole (più albedo e cuori per il Verde)"}, {"k": "A", "t": "Nell'atmosfera (più caldo)"}]}
+			return false
 	var n := 0
 	var giri := 0
 	var dove := []
 	while giri < 30:
 		giri += 1
-		var r := _sposta_uno(p, tutti)
+		var r := _sposta_uno(p, tutti, t)
 		if r == -2:
 			break
 		n += 1
@@ -2495,7 +2511,17 @@ func _valore_gun(p: Dictionary) -> float:
 	return v
 
 ## Sposta un disco: restituisce l'esagono d'arrivo, -1 se va in una riserva, -2 se non si può spostare.
-func _sposta_uno(p: Dictionary, gun: bool) -> int:
+func _opz_esagoni(lista: Array) -> Array:
+	var o := []
+	for i in lista:
+		var e: Dictionary = s.esagoni[i]
+		var chi := []
+		for c in e.E + e.C:
+			chi.append("%s %s" % [NOME_FORMA[c.f], nome(int(c.g))])
+		o.append({"k": "esagono", "e": i, "t": "%s (%s)%s" % [nome_esagono(i), BIOMA[bioma(e)], "" if chi.is_empty() else ": " + ", ".join(chi)]})
+	return o
+
+func _sposta_uno(p: Dictionary, gun: bool, scelte := {}) -> int:
 	var col: String = p.c
 	var ombra := int(p.get("ombra", 0)) == 1
 	var dest := []
@@ -2510,17 +2536,21 @@ func _sposta_uno(p: Dictionary, gun: bool) -> int:
 			if gun or not _prendi_disco(col, "A" if col != "G" else "O", false):
 				return -2
 		else:
-			var i: int = _medea_migliore(src, "togli", col)
+			var i: int = int(scelte.get("da_i", -1))
+			if not src.has(i):
+				i = _medea_migliore(src, "togli", col)
 			_togli_disco_esagono(i, col, false)
 	elif not _prendi_disco(col, p.da, gun):
 		return -2
 	# lo mette
 	if p.a in ["C", "M"]:
-		var j: int = _medea_migliore(dest, "posa", col)
+		var j: int = int(scelte.get("a_i", -1))
+		if not dest.has(j):
+			j = _medea_migliore(dest, "posa", col)
 		_posa_disco(j, col)
 		return j
 	elif p.a == "S":
-		_libera_disco(col)
+		_libera_disco(col, str(scelte.get("seme", "")))
 	else:
 		_metti_in_riserva(col, p.a)
 	return -1
@@ -2710,6 +2740,12 @@ func scegli(g: int, k: int) -> bool:
 			s.coda.erase(t)
 		"medea_gun":
 			t.gun = scelta.k == "si"
+		"medea_da":
+			t.da_i = int(scelta.e)
+		"medea_a":
+			t.a_i = int(scelta.e)
+		"medea_seme":
+			t.seme = scelta.k
 		"cedi_medea":
 			_r_cedi_medea(t, scelta)
 			s.coda.erase(t)

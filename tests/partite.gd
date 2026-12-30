@@ -13,7 +13,7 @@ func _init() -> void:
 		var np := 2 + (k % 3)
 		var gg := []
 		for i in np:
-			gg.append({"col": cols[i], "nome": cols[i], "ia": true, "liv": liv})
+			gg.append({"col": cols[i], "nome": cols[i], "ia": not (i == 0 and OS.get_environment("UMANO") != ""), "liv": liv})
 		m.nuova({"giocatori": gg, "seme": 1000 + k, "gioco": gioco})
 		var passi := 0
 		while not m.s.fine and passi < 20000:
