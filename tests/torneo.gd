@@ -5,6 +5,7 @@ func _init() -> void:
 	var liv := int(OS.get_environment("LIV")) if OS.get_environment("LIV") != "" else 2
 	var np := int(OS.get_environment("NP")) if OS.get_environment("NP") != "" else 2
 	var seme := int(OS.get_environment("SEME")) if OS.get_environment("SEME") != "" else 500
+	var gioco := OS.get_environment("GIOCO") if OS.get_environment("GIOCO") != "" else "dente"
 	if OS.get_environment("PESI") != "":
 		var d: Dictionary = JSON.parse_string(OS.get_environment("PESI"))
 		for k in d:
@@ -21,7 +22,7 @@ func _init() -> void:
 		var nuovo := k % np
 		for i in np:
 			gg.append({"col": cols[(i + k / np) % 4], "nome": "N" if i == nuovo else "V", "ia": true, "liv": liv})
-		m.nuova({"giocatori": gg, "seme": seme + k / np})
+		m.nuova({"giocatori": gg, "seme": seme + k / np, "gioco": gioco})
 		seed(seme * 7 + k)
 		var passi := 0
 		while not m.s.fine and passi < 20000:

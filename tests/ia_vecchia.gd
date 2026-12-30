@@ -4,7 +4,6 @@ extends RefCounted
 ## e si tiene quella che lascia il phylum in condizioni migliori (popolazione, organi utili, emozioni, rischi).
 ## livello 1: sceglie spesso d'istinto; 2: valuta ogni mossa; 3: guarda anche il turno degli altri.
 
-const PESO := {"mappa": 10.0, "pericolo": 0.8, "neo": 6.5, "fossile": 10.0, "emozione": 7.0, "ospite": 9.0}
 
 ## Restituisce l'indice dell'opzione scelta per la richiesta in corso.
 static func scegli(m: Motore, liv := 2) -> int:
@@ -169,28 +168,67 @@ static func _strumento(c: Motore, g: int, o: Array) -> int:
 	return bi
 
 ## Scelta di un'azione: prova ciascuna e valuta anche cosa può fare con le azioni rimaste e con la dispersione.
+## Con due azioni da fare (livello 2 e 3) prova anche le coppie: per esempio prendere una carta e promuoverla subito.
 static func _azione(m: Motore, g: int, liv: int) -> int:
 	var o: Array = m.s.rich.opz
 	if o[0].k == "resuscita":
 		return 0
-	var best := -1e9
-	var bi := o.size() - 1
+	var rumore := 8.0 if liv <= 1 else (1.0 if liv == 2 else 0.0)
+	var t0 := Time.get_ticks_msec()
+	var budget := 500 if liv == 2 else 900
+	var vals := []
+	var copie := []
 	for k in o.size():
 		var c := m.copia()
 		c.scegli(g, k)
-		# completa il turno con mosse rapide: azioni rimaste e dispersione dei nuovi nati
+		var c2 := c.copia() if liv >= 2 else null
 		_simula_resto(c, g, liv)
 		var v := valore(c, g)
-		if liv <= 1:
-			v += randf_range(-8.0, 8.0)
-		elif liv == 2:
-			v += randf_range(-1.5, 1.5)
 		if o[k].k == "passa":
 			v -= 3.0
+		vals.append(v)
+		copie.append(c2)
+	if liv >= 2 and int(m.s.azioni) >= 2:
+		# le K prime azioni più promettenti, più ogni carta che permette una speciazione
+		var idx := range(o.size())
+		idx.sort_custom(func(x, y): return vals[x] > vals[y])
+		var kk := 6 if liv == 2 else 10
+		var scelte := idx.slice(0, kk)
+		for k in o.size():
+			if o[k].k == "muta" and not scelte.has(k) and _carta_speciazione(m, g, int(o[k].c)):
+				scelte.append(k)
+		for k in scelte:
+			if Time.get_ticks_msec() - t0 > budget:
+				break
+			var c2: Motore = copie[k]
+			if c2 == null or c2.s.fine or c2.s.rich.is_empty() or int(c2.s.rich.g) != g or c2.s.rich.tipo != "azione":
+				continue
+			var o2: Array = c2.s.rich.opz
+			var best2 := -1e9
+			for k2 in o2.size():
+				var c3 := c2.copia()
+				c3.scegli(g, k2)
+				_simula_resto(c3, g, liv)
+				var v2 := valore(c3, g)
+				if o2[k2].k == "passa":
+					v2 -= 3.0
+				best2 = maxf(best2, v2)
+			vals[k] = maxf(vals[k], best2)
+	var best := -1e9
+	var bi := o.size() - 1
+	for k in o.size():
+		var v: float = vals[k] + randf_range(-rumore, rumore)
 		if v > best:
 			best = v
 			bi = k
 	return bi
+
+static func _carta_speciazione(m: Motore, g: int, id: int) -> bool:
+	for ori in ["A", "B"]:
+		var od: Dictionary = Motore.MUT[id][ori]
+		if od.forma != "" and int(od.max) >= 1 and m.specie(g, od.forma) == null:
+			return true
+	return false
 
 static func _simula_resto(c: Motore, g: int, liv: int) -> void:
 	var giri := 0
@@ -232,66 +270,126 @@ static func _azione_rapida(c: Motore, g: int) -> int:
 			bi = k
 	return bi
 
-## Quanto sta bene il giocatore g in questa situazione.
+## Pesi della valutazione (in decimi di punto). Regolati con i tornei IA contro IA (tests/torneo.gd).
+static var W := {
+	"mappa": 10.0, "mappa_fut": 3.0, "pericolo": 2.0, "neo": 7.0, "punto": 10.0,
+	"emozione": 10.0, "emozione_fut": 6.0, "linguaggio": 60.0, "potenziale": 5.0,
+	"rango": 7.0, "forza": 1.0, "carta": 1.5, "rischio": 8.0, "lazzaro": 25.0,
+	"avv": 0.6, "strumento": 4.0, "specie": 30.0, "spazio": 3.0,
+}
+
+## Quanto sta bene il giocatore g: la sua stima meno quella del rivale più forte.
 static func valore(c: Motore, g: int) -> float:
 	var s: Dictionary = c.s
+	if s.fine:
+		var cl: Array = s.get("classifica", [])
+		var mio := 0.0
+		var altro := -1e9
+		for d in cl:
+			if int(d.g) == g:
+				mio = float(d.totale)
+			else:
+				altro = maxf(altro, float(d.totale))
+		return (mio - altro) * 10.0 + (200.0 if mio > altro else 0.0)
+	var pop := []
+	for h in s.giocatori.size():
+		pop.append(c.popolazione(h))
+	var mia := stima(c, g, pop)
+	var altro2 := -1e9
+	for h in s.giocatori.size():
+		if h != g:
+			altro2 = maxf(altro2, stima(c, h, pop))
+	return mia - float(W.avv) * altro2
+
+## Stima del punteggio finale del giocatore g (in decimi di punto).
+static func stima(c: Motore, g: int, pop: Array) -> float:
+	var s: Dictionary = c.s
 	var p: Dictionary = s.giocatori[g]
+	var resto := clampf((11.0 - float(s.turno)) / 10.0, 0.0, 1.0)
 	var v := 0.0
-	var mia_mappa := 0
 	for e in s.esagoni:
 		for r in ["E", "C"]:
 			for x in e[r]:
 				if int(x.g) == g:
-					if x.p:
-						v += PESO.pericolo
-					else:
-						v += PESO.mappa
-						mia_mappa += 1
-				else:
-					v -= 2.2 if not x.p else 0.6
-	v += float(p.fossili + p.archivio.size()) * PESO.fossile
+					v += float(W.pericolo) if x.p else float(W.mappa) + float(W.mappa_fut) * resto
+	var pt := c.punti(g)
+	v += float(int(pt.fossili) + int(pt.archivio) + int(pt.ospiti) + int(pt.tableau)) * float(W.punto)
+	if int(s.linguaggio) == g:
+		v += float(W.linguaggio) * 3.0
 	if p.lazzaro:
-		v -= 25.0
-	var era := int(s.era)
-	var rischio_mutageno := 2.5 + era
+		v -= float(W.lazzaro)
+	# premi fossili di fine era I: quanti rivali ha sotto di sé in popolazione
+	if int(s.era) == 1:
+		var sotto := 0.0
+		for h in pop.size():
+			if h != g:
+				if pop[h] < pop[g]:
+					sotto += 1.0
+				elif pop[h] == pop[g]:
+					sotto += 0.4
+		var vicino := clampf(1.0 - float(s.et_mazzo.size()) / 5.0, 0.3, 1.0)
+		v += sotto * float(W.rango) * vicino
+	var rischio_mutageno := 2.5 + float(s.era)
 	for f in p.specie:
 		var sp: Dictionary = p.specie[f]
-		v += float(sp.neo) * PESO.neo
+		v += float(sp.neo) * float(W.neo)
 		var em := c.emozioni(sp)
-		v += em.size() * PESO.emozione
+		v += em.size() * (float(W.emozione) + float(W.emozione_fut) * resto)
 		if c.ha_linguaggio(sp):
-			v += 40.0
+			v += float(W.linguaggio)
 		var n := float(c.conta_mappa(g, f))
-		# organi che vincono le contese, pesati sul numero di creeple che ne beneficiano
-		var forza := 0.0
-		forza += c.organi(sp, "Y") * 1.3 + c.organi(sp, "R") * 1.2 + c.organi(sp, "G") * 1.5
+		var forza := c.organi(sp, "Y") * 1.3 + c.organi(sp, "R") * 1.2 + c.organi(sp, "G") * 1.5
 		forza += c.organi(sp, "B") * 2.2 + c.organi(sp, "W") * 2.0
-		v += forza * (0.6 + 0.25 * minf(n, 6.0))
-		# carte non promosse: potenziale (promozioni, emozioni)
+		v += forza * float(W.forza) * (0.6 + 0.25 * minf(n, 6.0)) * (0.4 + 0.6 * resto)
+		var np := 0
 		for mm in sp.mut:
 			if not mm.p:
-				v += 2.0
+				np += 1
+				v += float(W.carta) * resto
 				for ori in ["A", "B"]:
 					var od: Dictionary = Motore.MUT[int(mm.c)][ori]
 					if od.forma != "" and p.specie.get(od.forma) == null:
-						v += 1.2
-			for x in mm.get("osp", []):
-				v += PESO.ospite
-		# troppi organi: rischio di estinzione col mutageno
+						v += 1.2 * resto
+		if np > 0 and resto > 0.0:
+			v += float(_potenziale(c, sp, em.size())) * float(W.potenziale) * resto
 		var lim := rischio_mutageno + 2.0 * c.organi(sp, "W")
 		var bas: float = sp.bas.size()
 		if bas > lim - 0.5:
-			v -= (bas - lim + 1.0) * 9.0
+			v -= (bas - lim + 1.0) * float(W.rischio) * resto
 		var tot := float(c.organi_tot(sp))
 		if tot > lim + 1.0:
-			v -= (tot - lim - 1.0) * 1.5
-		v += float(sp.str.size()) * 8.0
-		v += 3.0  # la specie esiste (fossile in tableau)
-	if s.fine:
-		var cl: Array = s.get("classifica", [])
-		if not cl.is_empty() and int(cl[0].g) == g:
-			v += 100.0
+			v -= (tot - lim - 1.0) * 1.5 * resto
+		v += float(sp.str.size()) * float(W.strumento)
+		# una specie in più vuol dire altri creeple da far nascere
+		v += float(W.specie) * resto
+		v += float(c.non_nati(g, f)) * float(W.spazio) * resto
 	return v
+
+## Quante emozioni in più darebbe la migliore promozione possibile di una carta non promossa.
+static func _potenziale(c: Motore, sp: Dictionary, ora: int) -> int:
+	var prom := []
+	for m in sp.mut:
+		if m.p:
+			prom.append([c.orient(m).testa, c.orient(m).coda])
+	var best := 0
+	for m in sp.mut:
+		if m.p:
+			continue
+		for ori in ["A", "B"]:
+			var od: Dictionary = Motore.MUT[int(m.c)][ori]
+			if od.forma != "" or int(od.max) < 1:
+				continue
+			var h: String = od.testa
+			var t: String = od.coda
+			var g := 0
+			for x in prom:
+				if h != "" and x[1] == h:
+					g += 1
+				if t != "" and x[0] == t:
+					g += 1
+			best = maxi(best, mini(g, 2))
+	# solo stima: la catena reale può non usarle tutte
+	return best if best > 0 else 0
 
 ## Consiglio per un giocatore umano: indice dell'opzione e una frase che spiega.
 static func consiglio(m: Motore) -> Dictionary:
