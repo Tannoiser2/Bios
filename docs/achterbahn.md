@@ -1,31 +1,37 @@
-# Piano per il gioco completo «Achterbahn»
+# Gioco completo «Achterbahn»: stato
 
-La versione attuale implementa «Dente e Artiglio» (regola A8). Il gioco completo aggiunge il motore climatico. Questo è l'elenco di ciò che serve, con i riferimenti al regolamento (cartella dei testi delle regole estratta dal modulo TTS).
+**Fatto (dicembre 2026).** Achterbahn si sceglie nella preparazione della partita (pulsanti «Dente e Artiglio» / «Achterbahn») e ha un suo tutorial nel menu. Dente e Artiglio continua a funzionare come prima: tutte le regole nuove si attivano solo con `s.gioco == "achterbahn"`.
 
-## Componenti da preparare (tutti nel modulo TTS)
+## Componenti
 
-- 36 carte biosfera: Troppo caldo, Riccioli d'oro, Troppo freddo (12 per mazzo) — da trascrivere e tradurre sulla grafica originale.
-- Tabellone del serbatoio (Reservoir): tracce ossigeno, nuvole, atmosfera con cuori (limite organi) e ingranaggi (numero di azioni).
-- Strisce delle latitudini (una per atmosfera) con il colore di umidità e i venti per latitudine.
-- Dischi: 14 verdi (foreste), 6+3 bianchi (ghiaccio/nubi), 3 neri (montagne).
-- Dadi di taglia delle specie, segnalini mostro e veleno, carta Medea.
-- Riga dei cratoni con i dadi di latitudine (tutti e 4 i cratoni anche con meno giocatori, C1g).
+- 36 carte biosfera tradotte sulla grafica originale (`assets/img/carte/bio16.webp`-`bio51.webp`), dati in `assets/dati/carte.json` (`biosfera`: mazzo, cratone colpito, eventi). Le 15 carte ET sono state rifatte (prima si perdevano i puntini dei dadi del climax) e hanno i loro eventi Achterbahn (`eventi[].alto` e `eventi[].passi`).
+- Tabellone del serbatoio (`assets/img/serbatoio.webp`) e carta di Medea (`assets/img/medea.webp`) in italiano; valori delle tracce in `carte.json` (`serbatoio`).
+- Striscia delle latitudini disegnata accanto alla mappa (colori di umidità per clima, venti in latitudine 1, 3, 4, 6), dadi della latitudine sui cratoni, dischi verdi/neri/bianchi, scaffali al largo con le fioriture, dadi di taglia, veleno e mostri sulle schede.
+- Strumenti: `tools/controlla_glifi.py` controlla i glifi nei font del gioco.
 
-## Regole da aggiungere al motore
+## Regole nel motore (`scripts/motore.gd`)
 
-- Fase eventi: carta biosfera abbinata all'evento ET (A1b–A1e); deriva in latitudine (D1), cratere (D2), collisione o sorpasso (D3), rottura della Pangea (D4), climax (D5), diluvio (D6), serbatoio con frecce e «grilletto facile» (D10), vento (D11), vincolo dell'ombra pluviometrica (D12), superpoteri di Medea (D13–D14).
-- Mutageno con limite dai cuori delle tracce (D7b–D7f) invece che dai dadi; atrofia dei mostri (D7e).
-- Azioni: numero dagli ingranaggi (A2a/A2b), eccezione del Verde (E1d), taglia (E6), promozione limitata dalla taglia (E2b, E2e), mostri (E2d), Medea (E8).
-- Dispersione: punti = taglia + organi blu (F2a), biomi definiti dai dischi (F3), fioriture al largo (F3b), venti solo nelle latitudini 1, 3, 4, 6 nel verso della striscia (F5b).
-- Contese: nicchia di umidità dal colore della latitudine (G5), taglia (G6, H4, H5), veleno nelle prede (F4b).
-- Fine partita per effetto serra galoppante (D10h).
+- Fase eventi: carta biosfera abbinata (A1b-A1e), deriva (D1), cratere (D2), collisione o scavalcamento con orogenesi, scaffali schiacciati e perdita del dado (D3), rottura della Pangea (D4), climax (D5), diluvio (D6), spostamenti di dischi con condizioni di microbi, incendi, precipitazioni e cielo coperto (D10), grilletto facile e rimbalzo (D10a/b), vento (D11), ombra pluviometrica e gerarchia dei dischi di Damocle (D12), seme delle nuvole (D13), riserva vuota (D14), serra galoppante (D10h).
+- Mutageno con i cuori di ossigeno e nuvole (D7b-D7f), atrofia dei mostri (D7e).
+- Azioni dagli ingranaggi (A2a/A2b), Verde e pianta carnivora (E1d), taglia (E6) con kiwi (E6b, E3e), promozione limitata dalla taglia (E2b), mostri (E2d), Medea (E8).
+- Dispersione con taglia + organi blu (F2a), biomi dai dischi (F3), fioriture (F3b), zattera col vento della striscia (F5b) anche verso le fioriture.
+- Contese: umidità dalla latitudine (G5), taglia (G6, H4, H5), veleno (F4b); endotermi di taglia 6.
+- Medea umana sceglie grilletto, esagoni e nuvole/atmosfera; Medea IA sceglie gli esagoni che mettono in pericolo più creeple avversari.
 
-## Interfaccia
+## Verifiche
 
-- Tavolo del serbatoio e striscia delle latitudini accanto alla mappa, carta biosfera accanto all'evento ET.
-- Scelta «Dente e Artiglio» o «Achterbahn» nella preparazione; regolamento illustrato con le pagine nuove; tutorial esteso.
-- Telefono: azioni Taglia e Medea; scelte di Medea.
+- Partite IA contro IA fino alla fine in entrambi i giochi (2, 3 e 4 giocatori): `GIOCO=achterbahn PARTITE=10 godot --headless --path . -s tests/partite.gd`.
+- Prove mirate di collisioni, rottura, taglia e serra galoppante: `tests/prove_ach.gd`.
+- Torneo della nuova IA contro quella precedente in Achterbahn: 16,5 vittorie su 20 (pesi `taglia`, `azioni`, `medea`).
+- Screenshot a 1920x1080, 1180x820 e 1024x768 (`GIOCO=achterbahn` con `tests/foto.gd` e `tests/foto_tut.gd`).
+
+## Scelte di questa versione
+
+- I continenti si risistemano da soli da ovest a est lasciando sempre il mare fra una terra e l'altra; al largo si entra dalla costa della stessa fila.
+- Le scelte di Medea IA sono euristiche (pericolo per gli avversari contro pericolo per sé).
 
 ## Dopo
 
-- Solitario su Marte (K), varianti di Venere (L), Bios: Mesofauna (giochi separati, anch'essi nel modulo TTS).
+- Solitario su Marte (K): Medea è sempre l'animale, il Verde semi-automatico, cratoni Tharsis e Arabia.
+- Varianti di Venere (L): pianta contro animale e animali contro pianta.
+- Bios: Mesofauna: gioco separato.

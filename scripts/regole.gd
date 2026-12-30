@@ -171,7 +171,7 @@ func _ach_ill(cv: Control, tipo: String) -> void:
 			var rh2 := d.y / 6.0
 			var cw2 := (d.x - 150) / 5.0
 			for k in 5:
-				UI.disegna_creeple(cv, Vector2(150 + cw2 * (k + 0.5), rh2 * 0.5), rh2 * 0.5, Motore.FORME[k], "O")
+				UI.disegna_creeple(cv, Vector2(150 + cw2 * (k + 0.5), rh2 * 0.5), minf(rh2 * 0.5, cw2 * 0.42), Motore.FORME[k], "O")
 			for i in righe.size():
 				var b: String = righe[i][0]
 				var y := rh2 * (i + 1.2)

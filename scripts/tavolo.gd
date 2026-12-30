@@ -166,7 +166,7 @@ func _colonna_sinistra(r: Rect2) -> void:
 		else:
 			var pp := UI.pannello(Color(0.12, 0.11, 0.1, 0.85), Color.TRANSPARENT, 0, 10, false)
 			UI.metti(_pannello, pp, Rect2(bx2, y, mw, mh))
-			var lt := UI.testo("Biosfera stabile: nessuna carta biosfera in questo turno.", 18, UI.CARTA2, UI.font_cond)
+			var lt := UI.testo("Biosfera stabile" if mh < 110 else "Biosfera stabile: nessuna carta biosfera in questo turno.", 17 if mh < 110 else 19, UI.CARTA, UI.font_cond_b)
 			lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			lt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			UI.metti(_pannello, lt, Rect2(bx2 + 8, y + 4, mw - 16, mh - 8))

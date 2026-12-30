@@ -60,7 +60,18 @@ func _giro() -> void:
 	r.pag = 10
 	r._disegna()
 	await scatta("9_regole11")
+	if OS.get_environment("GIOCO") == "achterbahn":
+		for pg in [17, 18, 20, 22, 24]:
+			r.pag = pg
+			r._disegna()
+			await scatta("9_regole%d" % (pg + 1))
 	r.queue_free()
+	if OS.get_environment("GIOCO") == "achterbahn":
+		main.tav.lente_serbatoio()
+		await scatta("9b_serbatoio")
+		main.tav.lente_bio(30)
+		await scatta("9c_biosfera")
+		main.tav.chiudi()
 	fino("zzz", 99)
 	main._fine()
 	await scatta("10_fine")

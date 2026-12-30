@@ -150,8 +150,8 @@ func _menu() -> void:
 		B.append(["Riprendi la partita", "Continua da dove eri rimasto", func(): _riprendi(salvata)])
 	B.append(["Nuova partita", "Su questo schermo: contro l'IA o passandovi il dispositivo", func(): modo = "locale"; _prepara()])
 	B.append(["Sulla TV con i telefoni", "Lo schermo fa da tavolo, ognuno gioca dal suo telefono con il QR code", func(): modo = "tv"; _prepara()])
-	B.append(["Tutorial guidato", "Una partita intera con una guida che consiglia ogni mossa e spiega perché", func(): _tutorial()])
-	B.append(["Tutorial Achterbahn", "Il gioco completo con clima, deriva dei continenti, taglia e Medea, con la guida", func(): _tutorial("achterbahn")])
+	B.append(["Tutorial guidato", "Una partita intera con la guida che consiglia ogni mossa e spiega perché", func(): _tutorial()])
+	B.append(["Tutorial Achterbahn", "Il gioco completo, con clima e continenti alla deriva, sempre con la guida", func(): _tutorial("achterbahn")])
 	B.append(["Regolamento illustrato", "Dente e Artiglio e il gioco completo Achterbahn", func(): _regole()])
 	B.append(["Riprendi con un codice", "Partita salvata online: il tuo codice è %s" % codice_partita, func(): _chiedi_codice()])
 	var bh := minf((H * 0.82) / B.size() - 12, 104)
@@ -161,7 +161,10 @@ func _menu() -> void:
 		UI.metti(c, bt, Rect2(x, y, w, bh))
 		var t1 := UI.titolo(b[0].to_upper(), int(clampf(bh * 0.30, 20, 30)))
 		UI.metti(bt, t1, Rect2(24, bh * 0.14, w - 48, bh * 0.42))
-		var t2 := UI.testo(b[1], int(clampf(bh * 0.22, 16, 22)), UI.GRIGIO)
+		var fs3 := int(clampf(bh * 0.22, 14, 22))
+		while fs3 > 12 and UI.font_txt.get_multiline_string_size(b[1], HORIZONTAL_ALIGNMENT_LEFT, w - 48, fs3).y > bh * 0.44:
+			fs3 -= 1
+		var t2 := UI.testo(b[1], fs3, UI.GRIGIO)
 		UI.metti(bt, t2, Rect2(24, bh * 0.54, w - 48, bh * 0.44))
 		y += bh + 12
 	if errore != "":
@@ -190,16 +193,18 @@ func _prepara() -> void:
 	var tit := "Nuova partita su questo schermo" if modo == "locale" else "Partita sulla TV con i telefoni"
 	UI.metti(c, UI.titolo(tit.to_upper(), 34), Rect2(px + 30, py + 24, pw - 60, 44))
 	var ach: bool = scelte.get("gioco", "dente") == "achterbahn"
-	var sp := "Achterbahn: il gioco completo, con clima, deriva dei continenti, taglia, veleno, mostri e Medea." if ach else "Dente e Artiglio: il gioco base, senza clima. 2 ere, 11 turni."
+	var sp := "Il gioco completo: clima, deriva dei continenti, taglia, veleno, mostri e Medea." if ach else "Il gioco base, senza clima: 2 ere, 11 turni. Anche tutti IA: tu guardi."
 	if modo == "tv":
 		sp += " I posti «Telefono» si occupano col QR code."
-	else:
-		sp += " Anche tutti IA: tu guardi."
 	var gw := minf(230.0, pw * 0.16)
 	UI.metti(c, UI.bottone("Dente e Artiglio", func(): scelte.gioco = "dente"; _prepara(), 20, UI.CARTA if ach else UI.OCRA), Rect2(px + 30, py + 72, gw, 40))
 	UI.metti(c, UI.bottone("Achterbahn", func(): scelte.gioco = "achterbahn"; _prepara(), 20, UI.OCRA if ach else UI.CARTA), Rect2(px + 36 + gw, py + 72, gw, 40))
-	var lsp := UI.testo(sp, 19, UI.GRIGIO)
-	UI.metti(c, lsp, Rect2(px + 52 + gw * 2, py + 70, pw - 82 - gw * 2, 46))
+	var lw2 := pw - 82 - gw * 2
+	var fs2 := 19
+	while fs2 > 13 and UI.font_txt.get_multiline_string_size(sp, HORIZONTAL_ALIGNMENT_LEFT, lw2, fs2).y > 44:
+		fs2 -= 1
+	var lsp := UI.testo(sp, fs2, UI.GRIGIO)
+	UI.metti(c, lsp, Rect2(px + 52 + gw * 2, py + 70, lw2, 46))
 	# menu dei posti: per ognuno nome, chi lo gioca (o nessuno) e phylum
 	var y := py + 116
 	var colw := (pw - 60) / 4.0
