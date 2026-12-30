@@ -32,7 +32,7 @@ func _ready() -> void:
 func imposta(mm: Motore) -> void:
 	var prima := m == null
 	m = mm
-	if prima:
+	if prima or (_auto and m.ach()):
 		adatta()
 	queue_redraw()
 
@@ -40,9 +40,47 @@ func centro_esagono(i: int) -> Vector2:
 	var e: Dictionary = m.s.esagoni[i]
 	var q := float(e.q)
 	var r := float(e.r)
-	return Vector2(R * sqrt(3.0) * (q + r / 2.0), R * 1.5 * r)
+	var x := q + r / 2.0
+	if m.ach():
+		# globo cilindrico: si taglia nel tratto di oceano più largo, così ogni continente resta intero
+		x = fposmod(x - _cucitura(), float(Motore.CIRC))
+	return Vector2(R * sqrt(3.0) * x, R * 1.5 * r)
+
+var _cuc_chiave := ""
+var _cuc := 0.0
+func _cucitura() -> float:
+	var xs := []
+	var k := ""
+	for e in m.s.esagoni:
+		if not e.has("off"):
+			var x := fposmod(float(e.q) + float(e.r) / 2.0, float(Motore.CIRC))
+			xs.append(x)
+			k += "%d," % int(x * 2)
+	if k == _cuc_chiave:
+		return _cuc
+	_cuc_chiave = k
+	xs.sort()
+	var best := -1.0
+	for j in xs.size():
+		var a: float = xs[j]
+		var b: float = xs[(j + 1) % xs.size()] + (float(Motore.CIRC) if j == xs.size() - 1 else 0.0)
+		if b - a > best:
+			best = b - a
+			_cuc = a + (b - a) / 2.0 - 1.0
+	return _cuc
 
 func _limiti() -> Rect2:
+	if m.ach():
+		# le terre emerse con un po' di oceano intorno, e tutte le latitudini
+		var xa := 1e9
+		var xb := -1e9
+		for i in m.s.esagoni.size():
+			var c := centro_esagono(i)
+			xa = minf(xa, c.x)
+			xb = maxf(xb, c.x)
+		xa -= R * 2.6
+		xb += R * 2.6
+		return Rect2(xa, R * 1.5 * -0.75, xb - xa, R * 1.5 * 8.5)
 	var r := Rect2()
 	var primo := true
 	for i in m.s.esagoni.size():
@@ -61,7 +99,10 @@ func adatta() -> void:
 		return
 	var b := _limiti()
 	zoom = minf((size.x - 40) / b.size.x, (size.y - 40) / b.size.y)
-	zoom = clampf(zoom, 0.25, 2.0)
+	if m.ach():
+		# il globo è largo: almeno metà dell'altezza piena, il resto si vede trascinando
+		zoom = maxf(zoom, (size.y - 40) / b.size.y * 0.6)
+	zoom = clampf(zoom, 0.05, 2.0)
 	ang = 0.0
 	off = size / 2 - b.get_center() * zoom
 	_auto = true
@@ -84,7 +125,12 @@ func esagono_in(p: Vector2) -> Array:
 	var best := -1
 	var bd := 1e9
 	for i in m.s.esagoni.size():
+		var e: Dictionary = m.s.esagoni[i]
+		if e.get("cop", false):
+			continue
 		var d := w.distance_to(centro_esagono(i))
+		if e.has("off"):
+			d /= 0.6
 		if d < bd:
 			bd = d
 			best = i
@@ -97,12 +143,21 @@ func _draw() -> void:
 		return
 	draw_set_transform_matrix(_xf_vera())
 	var s: Dictionary = m.s
+	var ach := m.ach()
+	if ach:
+		_latitudini()
 	# ombra del continente
 	for i in s.esagoni.size():
+		if s.esagoni[i].has("off"):
+			continue
 		var c := centro_esagono(i)
 		draw_colored_polygon(_esa(c + Vector2(6, 10), R * 1.02), Color(0, 0, 0, 0.35))
+	if ach:
+		_piattaforme()
 	for i in s.esagoni.size():
 		var e: Dictionary = s.esagoni[i]
+		if e.has("off"):
+			continue
 		var c := centro_esagono(i)
 		var t := UI.img("mappa/%s_%d.webp" % [e.cr, int(e.k)])
 		if t:
@@ -111,8 +166,12 @@ func _draw() -> void:
 			draw_texture_rect(t, Rect2(c - Vector2(w, h) / 2, Vector2(w, h)), false)
 		else:
 			draw_colored_polygon(_esa(c, R), UI.BIOMA_COL[e.b])
+	if ach:
+		_dischi()
 	# bordi dei cratoni e degli esagoni
 	for i in s.esagoni.size():
+		if s.esagoni[i].has("off"):
+			continue
 		var c := centro_esagono(i)
 		var p := _esa(c, R)
 		p.append(p[0])
@@ -126,20 +185,24 @@ func _draw() -> void:
 	for i in evid:
 		var c := centro_esagono(int(i))
 		var col: Color = evid[i].col
-		draw_colored_polygon(_esa(c, R * 0.97), Color(col.r, col.g, col.b, 0.22))
-		var p3 := _esa(c, R * 0.94)
+		var rr := R * (0.55 if s.esagoni[int(i)].has("off") else 0.97)
+		draw_colored_polygon(_esa(c, rr), Color(col.r, col.g, col.b, 0.22))
+		var p3 := _esa(c, rr * 0.97)
 		p3.append(p3[0])
 		draw_polyline(p3, col, 7.0)
 	if sopra >= 0:
-		var p4 := _esa(centro_esagono(sopra), R * 0.97)
+		var p4 := _esa(centro_esagono(sopra), R * (0.55 if s.esagoni[sopra].has("off") else 0.97))
 		p4.append(p4[0])
 		draw_polyline(p4, Color.WHITE, 4.0)
 	# creeple
 	for i in s.esagoni.size():
 		var e: Dictionary = s.esagoni[i]
+		if e.get("cop", false):
+			continue
 		var c := centro_esagono(i)
-		_disegna_gruppo(e.C, c + Vector2(0, -R * 0.40), s)
-		_disegna_gruppo(e.E, c + Vector2(0, R * 0.36), s)
+		var sc := 0.55 if e.has("off") else 1.0
+		_disegna_gruppo(e.C, c + Vector2(0, -R * 0.40 * sc), s, sc)
+		_disegna_gruppo(e.E, c + Vector2(0, R * 0.36 * sc), s, sc)
 	# etichette delle evidenziazioni (sempre dritte)
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	for i in evid:
@@ -154,11 +217,11 @@ func _draw() -> void:
 		draw_style_box(UI.stile(Color(0.08, 0.07, 0.06, 0.82), evid[i].col, 2, 8), r)
 		draw_string(f, Vector2(r.position.x + 10, r.position.y + fs * 0.98), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 
-func _disegna_gruppo(lista: Array, c: Vector2, s: Dictionary) -> void:
+func _disegna_gruppo(lista: Array, c: Vector2, s: Dictionary, sc := 1.0) -> void:
 	var n := lista.size()
 	if n == 0:
 		return
-	var alt := R * 0.42
+	var alt := R * 0.42 * sc
 	var passo := alt * 1.25
 	var x0 := -passo * (n - 1) / 2.0
 	for k in n:
@@ -168,6 +231,71 @@ func _disegna_gruppo(lista: Array, c: Vector2, s: Dictionary) -> void:
 		if n > 2:
 			p = c + Vector2(x0 * 0.7 + passo * 0.7 * k, 0)
 		UI.disegna_creeple(self, p, alt * (0.8 if cr.p else 1.0), cr.f, col, cr.p, _xf_vera())
+
+## Fasce delle latitudini (gioco Achterbahn): colore dell'umidità, numero e venti ai due lati.
+func _latitudini() -> void:
+	var u: String = Motore.DATI.riserve.strisce[m.striscia()].u
+	var lim := _limiti()
+	var x0 := lim.position.x
+	var x1 := lim.end.x
+	for lat in 8:
+		var yc := R * 1.5 * lat
+		var rr := Rect2(x0, yc - R * 0.75, x1 - x0, R * 1.5)
+		var umido: bool = u[lat] == "G"
+		draw_rect(rr, Color(0.30, 0.55, 0.25, 0.22) if umido else Color(0.92, 0.95, 1.0, 0.20))
+		draw_line(Vector2(x0, rr.position.y), Vector2(x1, rr.position.y), Color(1, 1, 1, 0.18), 3.0)
+		if lat == 4:
+			draw_line(Vector2(x0, rr.position.y), Vector2(x1, rr.position.y), Color(1, 1, 1, 0.55), 6.0)
+		var f := UI.font_cond_b
+		for xl in [x0 + R * 0.25, x1 - R * 1.35]:
+			draw_rect(Rect2(xl, yc - R * 0.32, R * 0.64, R * 0.64), Color(0.55, 0.78, 0.35) if umido else Color(0.97, 0.97, 0.95))
+			draw_string(f, Vector2(xl + R * 0.15, yc + R * 0.18), str(lat), HORIZONTAL_ALIGNMENT_LEFT, -1, int(R * 0.5), UI.INCHIOSTRO)
+		var v = Motore.DATI.riserve.venti.get(str(lat))
+		var dirs := []
+		if m.s.get("vento", false):
+			dirs = [1, -1]
+		elif v != null:
+			dirs = [int(v)]
+		for d in dirs:
+			for xa in [x0 + R * 1.25, x1 - R * 2.0]:
+				_freccia(Vector2(xa + (R * 0.35 if d < 0 else 0.0), yc), d, R * 0.55)
+
+func _freccia(p: Vector2, d: int, l: float) -> void:
+	var col := Color(1, 1, 1, 0.85)
+	var a := p
+	var b := p + Vector2(l * d, 0)
+	draw_line(a, b - Vector2(l * 0.3 * d, 0), col, l * 0.16)
+	draw_colored_polygon(PackedVector2Array([b, b - Vector2(l * 0.38 * d, -l * 0.26), b - Vector2(l * 0.38 * d, l * 0.26)]), col)
+
+## Piattaforme al largo: mezzaluna a est del cratone, con il disco nero (carbonio) e verde (fioritura).
+func _piattaforme() -> void:
+	for e in m.s.esagoni:
+		if not e.has("off") or e.get("cop", false):
+			continue
+		var c := centro_esagono(int(e.id))
+		draw_circle(c, R * 0.52, Color(0.80, 0.90, 0.95, 0.55))
+		draw_arc(c, R * 0.52, 0, TAU, 32, Color(1, 1, 1, 0.8), 3.0)
+		var d: String = e.get("d", "")
+		if d.contains("N"):
+			_disco(c + Vector2(-R * 0.18, -R * 0.02), "N", 0.85)
+		if d.contains("V"):
+			_disco(c + Vector2(R * 0.16, -R * 0.12), "V", 0.85)
+
+func _dischi() -> void:
+	for e in m.s.esagoni:
+		if e.has("off"):
+			continue
+		var d: String = e.get("d", "")
+		if d != "":
+			_disco(centro_esagono(int(e.id)) + Vector2(-R * 0.58, -R * 0.05), d, 1.0)
+
+func _disco(c: Vector2, d: String, sc: float) -> void:
+	var col: Color = {"V": Color(0.30, 0.72, 0.30, 0.92), "N": Color(0.10, 0.10, 0.10), "B": Color(0.96, 0.96, 0.96)}[d]
+	var r := R * 0.24 * sc
+	draw_circle(c + Vector2(3, 5), r, Color(0, 0, 0, 0.35))
+	draw_circle(c, r, col)
+	draw_arc(c, r, 0, TAU, 28, Color(0, 0, 0, 0.7) if d != "N" else Color(0.6, 0.6, 0.6), 3.0)
+	draw_arc(c, r * 0.62, 0, TAU, 28, Color(1, 1, 1, 0.25), 2.0)
 
 func _esa(c: Vector2, r: float) -> PackedVector2Array:
 	var p := PackedVector2Array()
@@ -268,7 +396,7 @@ func _sposta_schermo(d: Vector2) -> void:
 
 func _zoom_a(p: Vector2, f: float) -> void:
 	var w := mondo_da_schermo(p)
-	zoom = clampf(zoom * f, 0.2, 3.0)
+	zoom = clampf(zoom * f, 0.05, 3.0)
 	# mantiene fermo il punto sotto il cursore
 	var dopo := _xf_vera() * w
 	_sposta_schermo(p - dopo)
@@ -282,7 +410,7 @@ func _gesto(a0: Vector2, b0: Vector2, a1: Vector2, b1: Vector2) -> void:
 	if d0.length() < 5 or d1.length() < 5:
 		return
 	var w := mondo_da_schermo(c0)
-	zoom = clampf(zoom * d1.length() / d0.length(), 0.2, 3.0)
+	zoom = clampf(zoom * d1.length() / d0.length(), 0.05, 3.0)
 	ang += d0.angle_to(d1)
 	var dopo := _xf_vera() * w
 	off += (c1 - dopo).rotated(-ang)

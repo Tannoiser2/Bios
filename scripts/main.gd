@@ -10,7 +10,7 @@ var strato: Control
 var m: Motore
 var modo := ""                  # locale, tv, tutorial
 var schermata := "splash"
-var scelte := {"posti": [], "audio": true, "nome": "Giocatore", "casuali": true}
+var scelte := {"posti": [], "audio": true, "nome": "Giocatore", "casuali": true, "gioco": "dente"}
 var posti_tv := []              # TV: {g, uid, nome}
 var url_stanza := ""
 var codice_partita := ""
@@ -150,8 +150,9 @@ func _menu() -> void:
 		B.append(["Riprendi la partita", "Continua da dove eri rimasto", func(): _riprendi(salvata)])
 	B.append(["Nuova partita", "Su questo schermo: contro l'IA o passandovi il dispositivo", func(): modo = "locale"; _prepara()])
 	B.append(["Sulla TV con i telefoni", "Lo schermo fa da tavolo, ognuno gioca dal suo telefono con il QR code", func(): modo = "tv"; _prepara()])
-	B.append(["Tutorial guidato", "Una partita intera con una guida che consiglia ogni mossa e spiega perché", func(): _tutorial()])
-	B.append(["Regolamento illustrato", "Tutte le regole del gioco Dente e Artiglio", func(): _regole()])
+	B.append(["Tutorial guidato", "Dente e Artiglio con una guida che consiglia ogni mossa", func(): _tutorial("dente")])
+	B.append(["Tutorial Achterbahn", "Il gioco completo con il clima, guidato mossa per mossa", func(): _tutorial("achterbahn")])
+	B.append(["Regolamento illustrato", "Le regole di Dente e Artiglio e del gioco completo Achterbahn", func(): _regole()])
 	B.append(["Riprendi con un codice", "Partita salvata online: il tuo codice è %s" % codice_partita, func(): _chiedi_codice()])
 	var bh := minf((H * 0.82) / B.size() - 12, 104)
 	var y := H * 0.08
@@ -187,10 +188,16 @@ func _prepara() -> void:
 	var py := (H - ph) / 2
 	UI.metti(c, p, Rect2(px, py, pw, ph))
 	var tit := "Nuova partita su questo schermo" if modo == "locale" else "Partita sulla TV con i telefoni"
-	UI.metti(c, UI.titolo(tit.to_upper(), 34), Rect2(px + 30, py + 24, pw - 60, 44))
+	var gw := minf(250, (pw - 60) * 0.2)
+	UI.metti(c, UI.titolo(tit.to_upper(), 34 if pw > 1300 else 26), Rect2(px + 30, py + 24, pw - 90 - 2 * gw, 44))
+	var ach: bool = scelte.get("gioco", "dente") == "achterbahn"
+	UI.metti(c, UI.bottone("Dente e Artiglio", func(): scelte.gioco = "dente"; _prepara(), 21, UI.CARTA if ach else UI.OCRA), Rect2(px + pw - 30 - 2 * gw - 8, py + 20, gw, 48))
+	UI.metti(c, UI.bottone("Achterbahn", func(): scelte.gioco = "achterbahn"; _prepara(), 21, UI.OCRA if ach else UI.CARTA), Rect2(px + pw - 30 - gw, py + 20, gw, 48))
 	var sp := "Gioco Dente e Artiglio: 2 ere, 11 turni, da 2 a 4 phylum. Anche tutti IA: tu guardi."
+	if ach:
+		sp = "Gioco completo Achterbahn: clima, deriva dei continenti, taglia, mostri, veleno e Medea. Da 2 a 4 phylum, anche tutti IA."
 	if modo == "tv":
-		sp = "I posti «Telefono» si occupano inquadrando il QR code nella schermata successiva. Gli altri li gioca l'IA."
+		sp = ("Achterbahn. " if ach else "Dente e Artiglio. ") + "I posti «Telefono» si occupano inquadrando il QR code nella schermata successiva. Gli altri li gioca l'IA."
 	UI.metti(c, UI.testo(sp, 22, UI.GRIGIO), Rect2(px + 30, py + 72, pw - 60, 34))
 	# menu dei posti: per ognuno nome, chi lo gioca (o nessuno) e phylum
 	var y := py + 116
@@ -301,7 +308,7 @@ func _cfg() -> Dictionary:
 				if int(pt.g) == j and pt.nome != "":
 					nome = pt.nome
 		gg.append({"col": pp.col, "nome": nome, "ia": ia, "liv": int(pp.tipo.right(1)) if ia else 2})
-	return {"giocatori": gg, "seme": randi()}
+	return {"giocatori": gg, "seme": randi(), "gioco": scelte.get("gioco", "dente")}
 
 func _nuova_partita() -> void:
 	m = Motore.new()
@@ -582,7 +589,7 @@ func _consiglio() -> void:
 func _scarica_log() -> void:
 	if m == null:
 		return
-	var d := {"gioco": "Bios: Megafauna 2a ed. - Dente e Artiglio", "data": Time.get_datetime_string_from_system(),
+	var d := {"gioco": "Bios: Megafauna 2a ed. - " + ("Achterbahn" if m.ach() else "Dente e Artiglio"), "data": Time.get_datetime_string_from_system(),
 		"giocatori": m.s.giocatori.map(func(p): return {"col": p.col, "nome": p.nome, "ia": p.ia, "liv": p.liv}),
 		"decisioni": registro, "classifica": m.s.get("classifica", []), "storia": m.s.storia, "finale": m.salva_stato()}
 	var dove := rete.scarica("bios_log_%s.json" % codice_partita, JSON.stringify(d, " "))
@@ -606,7 +613,7 @@ func _fine() -> void:
 	UI.metti(c, p, Rect2(px, py, pw, ph))
 	var vin: Dictionary = m.s.giocatori[int(cl[0].g)]
 	UI.metti(c, UI.titolo(("VINCE %s" % vin.nome).to_upper(), 40, UI.GIOCATORE[vin.col] if vin.col != "W" else UI.INCHIOSTRO), Rect2(px + 30, py + 24, pw - 60, 52))
-	var perche := "Un phylum ha acquisito il linguaggio." if m.s.perche == "linguaggio" else "Il Mesozoico è finito: conteggio finale."
+	var perche: String = {"linguaggio": "Un phylum ha acquisito il linguaggio.", "serra": "Effetto serra galoppante: l'atmosfera è piena, la partita finisce."}.get(m.s.perche, "Il Mesozoico è finito: conteggio finale.")
 	UI.metti(c, UI.testo(perche, 24, UI.GRIGIO), Rect2(px + 30, py + 80, pw - 60, 34))
 	var cols := ["", "Fossili", "Archivio", "In mappa", "Ospiti", "Emozioni", "Linguaggio", "Tableau", "Totale"]
 	var keys := ["", "fossili", "archivio", "mappa", "ospiti", "emozioni", "linguaggio", "tableau", "totale"]
@@ -671,21 +678,32 @@ func _avvia_replay() -> void:
 	UI.metti(c, et, Rect2(30, 14, W - 60, 40))
 	UI.metti(c, UI.bottone("Fine replay", func(): _fine(), 24), Rect2(W - 240, H - 72, 220, 56))
 	var st: Array = m.s.storia
-	for i in st.size():
-		if schermata != "replay":
-			return
-		var x: Dictionary = st[i]
-		for k in copia.s.esagoni.size():
-			copia.s.esagoni[k].E = []
-			copia.s.esagoni[k].C = []
-			for cr in x.mappa[k]:
-				copia.s.esagoni[k][cr[2]].append({"g": int(cr[0]), "f": cr[1], "p": false})
-		var pop := []
-		for g in m.s.giocatori.size():
-			pop.append("%s %d" % [m.s.giocatori[g].nome, int(x.pop[g])])
-		et.text = "TURNO %d   ·   %s" % [int(x.turno), "   ".join(pop)]
-		mp.queue_redraw()
-		await get_tree().create_timer(1.1).timeout
+	# replay continuo: ricomincia da capo finché non lo si chiude
+	while schermata == "replay":
+		for i in st.size():
+			if schermata != "replay":
+				return
+			var x: Dictionary = st[i]
+			for k in copia.s.esagoni.size():
+				copia.s.esagoni[k].E = []
+				copia.s.esagoni[k].C = []
+				for cr in x.mappa[k]:
+					copia.s.esagoni[k][cr[2]].append({"g": int(cr[0]), "f": cr[1], "p": false})
+				if x.has("geo"):
+					var gg: Array = x.geo[k]
+					copia.s.esagoni[k].q = int(gg[0])
+					copia.s.esagoni[k].r = int(gg[1])
+					copia.s.esagoni[k].d = str(gg[2])
+					copia.s.esagoni[k].cop = bool(gg[3])
+			if x.has("ris"):
+				copia.s.ris = x.ris.duplicate()
+			var pop := []
+			for g in m.s.giocatori.size():
+				pop.append("%s %d" % [m.s.giocatori[g].nome, int(x.pop[g])])
+			et.text = "TURNO %d   ·   %s" % [int(x.turno), "   ".join(pop)]
+			mp.queue_redraw()
+			await get_tree().create_timer(1.1).timeout
+		await get_tree().create_timer(1.2).timeout
 
 # ---------------------------------------------------------------- regolamento e tutorial
 func _regole() -> void:
@@ -694,10 +712,10 @@ func _regole() -> void:
 	r.z_index = 300
 	add_child(r)
 
-func _tutorial() -> void:
+func _tutorial(gioco := "dente") -> void:
 	modo = "tutorial"
 	m = Motore.new()
-	m.nuova({"giocatori": [{"col": "W", "nome": "Tu", "ia": false}, {"col": "B", "nome": "Blatta", "ia": true, "liv": 1}], "seme": 4242})
+	m.nuova({"giocatori": [{"col": "W", "nome": "Tu", "ia": false}, {"col": "B", "nome": "Blatta", "ia": true, "liv": 1}], "seme": 4242 if gioco == "dente" else 777, "gioco": gioco})
 	registro = []
 	guida = Guida.new()
 	_entra_gioco()

@@ -275,7 +275,7 @@ static var W := {
 	"mappa": 10.0, "mappa_fut": 3.0, "pericolo": 2.0, "neo": 7.0, "punto": 10.0,
 	"emozione": 10.0, "emozione_fut": 6.0, "linguaggio": 60.0, "potenziale": 5.0,
 	"rango": 7.0, "forza": 1.0, "carta": 1.5, "rischio": 8.0, "lazzaro": 25.0,
-	"avv": 0.6, "strumento": 4.0, "specie": 30.0, "spazio": 3.0,
+	"avv": 0.6, "strumento": 4.0, "specie": 30.0, "spazio": 3.0, "medea": 2.0, "taglia": 2.0,
 }
 
 ## Quanto sta bene il giocatore g: la sua stima meno quella del rivale più forte.
@@ -318,6 +318,10 @@ static func stima(c: Motore, g: int, pop: Array) -> float:
 		v += float(W.linguaggio) * 3.0
 	if p.lazzaro:
 		v -= float(W.lazzaro)
+	if c.ach() and int(s.get("medea", -1)) == g:
+		# la carta Medea vale un punto solo se la si tiene fino alla fine
+		v -= float(W.punto) * resto * 0.9
+		v += float(W.medea)
 	# premi fossili di fine era I: quanti rivali ha sotto di sé in popolazione
 	if int(s.era) == 1:
 		var sotto := 0.0
@@ -332,6 +336,9 @@ static func stima(c: Motore, g: int, pop: Array) -> float:
 	var rischio_mutageno := 2.5 + float(s.era)
 	for f in p.specie:
 		var sp: Dictionary = p.specie[f]
+		if c.ach():
+			rischio_mutageno = float(c.cuore_verde() if c.usa_cuore_verde(g, sp) else c.cuore_scuro()) - 0.5
+			v += float(c.taglia(sp) - 1) * float(W.taglia) * (0.5 + 0.5 * resto)
 		v += float(sp.neo) * float(W.neo)
 		var em := c.emozioni(sp)
 		v += em.size() * (float(W.emozione) + float(W.emozione_fut) * resto)

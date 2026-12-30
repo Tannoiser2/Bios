@@ -129,6 +129,7 @@ function turno(s, g) {
     const chi = s.giocatori[Number(r.g)];
     box.appendChild(el('h2', { testo: `Turno ${s.turno} · era ${s.era === 1 ? 'I' : 'II'}` }));
     box.appendChild(el('div', { testo: chi ? `Tocca a ${chi.nome}. Guarda la TV.` : 'Un momento...' }));
+    if (s.gioco === 'achterbahn') box.appendChild(clima(s));
     return box;
   }
   if (inviata === stato.v) { box.appendChild(el('div', { testo: 'Scelta inviata...' })); return box; }
@@ -155,11 +156,11 @@ function turno(s, g) {
       box.appendChild(el('h2', { testo: 'Promuovi' }));
       for (const [x, k] of prom) {
         const od = MUT[x.c][x.o];
-        box.appendChild(el('button', { classe: x.spec ? 'lime' : 'ocra', testo: (x.spec ? `Nuova specie di ${FORMA_PL[x.spec]}: ` : `Promuovi (${FORMA_PL[x.f]}): `) + `«${MUT[x.c].n}» → «${od.n}»`, tocca: () => manda(k) }));
+        box.appendChild(el('button', { classe: x.spec ? 'lime' : 'ocra', testo: (x.spec ? `Nuova specie di ${FORMA_PL[x.spec]}: ` : `Promuovi (${FORMA_PL[x.f]}): `) + `«${MUT[x.c].n}» diventa «${od.n}»`, tocca: () => manda(k) }));
       }
     }
     box.appendChild(el('h2', { testo: 'Altre azioni' }));
-    o.forEach((x, k) => { if (['popola', 'neotenia', 'resuscita', 'passa'].includes(x.k)) box.appendChild(el('button', { classe: x.k === 'passa' ? 'grigio' : '', testo: x.t, tocca: () => manda(k) })); });
+    o.forEach((x, k) => { if (['popola', 'taglia', 'neotenia', 'resuscita', 'medea', 'passa'].includes(x.k)) box.appendChild(el('button', { classe: x.k === 'passa' ? 'grigio' : (x.k === 'medea' ? 'medea' : ''), testo: x.t, tocca: () => manda(k) })); });
     return box;
   }
   if (r.tipo === 'disperdi') {
@@ -172,8 +173,22 @@ function turno(s, g) {
     return box;
   }
   box.appendChild(el('h1', { testo: r.testo || 'Scegli' }));
-  o.forEach((x, k) => box.appendChild(el('button', { testo: x.t, tocca: () => manda(k) })));
+  if (r.tipo === 'medea') box.appendChild(el('div', { classe: 'piccolo', testo: 'Sei Medea, il supercattivo: decidi tu dove vanno i dischi del clima. Gli esagoni possibili sono evidenziati anche sulla TV.' }));
+  o.forEach((x, k) => box.appendChild(el('button', { classe: r.tipo === 'medea' ? 'medea' : '', testo: x.t, tocca: () => manda(k) })));
+  if (s.gioco === 'achterbahn') box.appendChild(clima(s));
   return box;
+}
+
+// Achterbahn: riassunto del clima (ossigeno, nuvole, atmosfera, Medea)
+const LIVELLI = ['Ghiacciaia', 'Era glaciale', 'Fresco', 'Eden', 'Tiepido', 'Serra', 'Serra galoppante'];
+const ATM_LIV = [0, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 6];
+const OX_PCT = [34, 30, 26, 23, 21, 18, 16, 15, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3];
+const OX_COG = [4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 1, 1, 1];
+function clima(s) {
+  const R = s.ris || {};
+  const n = Number(R.atmK || 0) + Number(R.atmW || 0);
+  const med = s.giocatori[Number(s.medea)];
+  return el('div', { classe: 'piccolo clima', testo: `Clima ${LIVELLI[ATM_LIV[n]]} · ossigeno ${OX_PCT[R.ox]}% (${OX_COG[R.ox]} azioni) · nuvole ${R.nub} · atmosfera ${R.atmK} neri e ${R.atmW} bianchi · Medea: ${med ? med.nome : '-'}` });
 }
 
 function organi(sp) {
@@ -197,7 +212,7 @@ function phylum(s, g) {
   for (const f of FORME) {
     const sp = p.specie[f];
     if (!sp) continue;
-    box.appendChild(el('h2', { testo: `${FORMA_PL[f]} · in mappa ${conta(s, g, f)}${sp.neo ? ' · nuovi nati ' + sp.neo : ''}` }));
+    box.appendChild(el('h2', { testo: `${FORMA_PL[f]} · in mappa ${conta(s, g, f)}${sp.neo ? ' · nuovi nati ' + sp.neo : ''}${s.gioco === 'achterbahn' ? ' · taglia ' + (sp.taglia || 1) : ''}` }));
     box.appendChild(organi(sp));
     const cc = el('div', { classe: 'carte' });
     for (const m of sp.mut) {

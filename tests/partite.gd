@@ -13,7 +13,7 @@ func _init() -> void:
 		var gg := []
 		for i in np:
 			gg.append({"col": cols[i], "nome": cols[i], "ia": true, "liv": liv})
-		m.nuova({"giocatori": gg, "seme": 1000 + k})
+		m.nuova({"giocatori": gg, "seme": 1000 + k, "gioco": OS.get_environment("GIOCO") if OS.get_environment("GIOCO") != "" else "dente"})
 		var passi := 0
 		while not m.s.fine and passi < 20000:
 			passi += 1

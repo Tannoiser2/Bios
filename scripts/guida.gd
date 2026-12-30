@@ -51,6 +51,7 @@ const FASE := {
 	"azione": "Le tue azioni", "disperdi": "Disperdi i nuovi nati", "atrofia": "Perdi un organo",
 	"malattia": "Epidemia", "madre": "La nuova specie", "neotenia": "Neotenia",
 	"endotermo": "Endotermi", "strumento": "Uno strumento", "seppellisci": "Sepolture",
+	"medea": "Le scelte di Medea", "taglia": "La taglia",
 }
 
 func _promemoria(m: Motore, r: Dictionary) -> String:
@@ -86,6 +87,18 @@ func spiega(m: Motore, g: int, k: int) -> String:
 				righe.append("Gli organi extra della carta diventano basali: non li perderai più con le radiazioni.")
 		"neotenia":
 			righe.append("Togli organi basali per stare sotto il limite del mutageno, che altrimenti potrebbe farti estinguere.")
+		"taglia":
+			righe.append("Cambi la taglia delle tue specie: una specie più grande si disperde più lontano (taglia più organi blu) e vince le contese di taglia; attento alle carte con una taglia massima bassa.")
+		"cresce":
+			righe.append("Crescendo guadagni un punto di dispersione e vinci le contese di taglia fra erbivori.")
+		"cala":
+			righe.append("Rimpicciolendo salvi le carte con una taglia massima bassa e ti avvicini alla taglia delle prede dei tuoi carnivori.")
+		"medea":
+			righe.append("Con la carta Medea decidi tu dove vanno i dischi del clima e a fine partita vale 1 punto, ma costa tutte le azioni del turno.")
+		"pb":
+			righe.append("I bianchi nelle nuvole cambiano l'albedo e il cuore verde del Verde; nell'atmosfera scaldano il clima.")
+		"gun":
+			righe.append("Il grilletto facile sposta tutti i dischi di quel colore: un colpo forte sul clima.")
 		"passa":
 			righe.append("Non c'è un'azione utile: conviene risparmiare i non nati.")
 		"metti":
@@ -159,6 +172,20 @@ func _foto(m: Motore, g: int) -> Dictionary:
 
 func _argomento(m: Motore, r: Dictionary, o: Dictionary) -> String:
 	var t := int(m.s.turno)
+	if m.ach():
+		if not visti.has("ach_inizio") and r.tipo == "azione":
+			visti["inizio"] = true
+			return "ach_inizio"
+		if t >= 1 and not visti.has("serbatoio") and visti.has("ach_inizio") and r.tipo == "azione":
+			return "serbatoio"
+		if int(m.s.get("bio_carta", 0)) > 0 and not visti.has("biosfera"):
+			return "biosfera"
+		if r.tipo == "medea" and not visti.has("medea"):
+			return "medea"
+		if (r.tipo == "taglia" or o.get("k", "") == "taglia") and not visti.has("taglia"):
+			return "taglia"
+		if r.tipo == "disperdi" and not visti.has("dischi"):
+			return "dischi"
 	if r.tipo == "azione":
 		if not visti.has("inizio"):
 			return "inizio"
@@ -204,5 +231,11 @@ const TESTI := {
 	"madre": ["Il primo della nuova specie", "Scegli quale creeple della specie madre diventa il primo della nuova specie: meglio in un bioma dove la nuova forma può vivere."],
 	"neotenia": ["Neotenia", "Puoi togliere un organo basale da ogni specie: serve a stare sotto il limite del mutageno."],
 	"endotermo": ["Endotermi", "Le specie con un organo bianco possono salvare un creeple in pericolo spostandolo in un posto libero prima delle sepolture."],
+	"ach_inizio": ["Benvenuto nel gioco completo", "Questa è la partita Achterbahn, le montagne russe: oltre alle regole del gioco base ci sono il clima, i continenti che vanno alla deriva, la taglia e Medea. Tu guidi i Vertebrati (bianco). Le azioni di questo turno dipendono dall'ossigeno nel pannello del clima accanto alla mappa: tocca il pannello per vedere il serbatoio grande."],
+	"serbatoio": ["Il serbatoio del clima", "Tre riserve di dischi: l'ossigeno (verdi) dà le azioni ad Arancio, Nero e Bianco e il limite di organi al mutageno; le nuvole (bianchi) danno il limite del Verde; l'atmosfera (neri e bianchi) decide il clima e le azioni del Verde. Con 13 dischi nell'atmosfera la partita finisce per effetto serra."],
+	"biosfera": ["La carta biosfera", "Accanto all'evento c'è una carta biosfera, pescata dal mazzo del clima attuale. Le sue frecce spostano dischi fra il serbatoio, la terraferma e le piattaforme al largo; l'icona in alto a destra dell'evento (deriva o cratere) colpisce il cratone in alto a sinistra della carta. Tocca le carte per ingrandirle."],
+	"medea": ["Medea", "Hai la carta Medea: il supercattivo decide dove scendono e da dove salgono i dischi del clima. Metti foreste e ghiacci dove fanno male agli avversari e bene a te, e ricorda che il grilletto facile, con il Verde in gioco, ti costa la carta."],
+	"taglia": ["La taglia", "Ogni specie ha un dado della taglia da 1 a 6. Con l'azione Taglia ogni specie cresce o rimpicciolisce di 1: più grande si disperde più lontano e vince le contese di taglia; a taglia 6 è endoterma. Ma le carte con una taglia massima più bassa si perdono."],
+	"dischi": ["Foreste, montagne e ghiacci", "I dischi sulla mappa cambiano il bioma: verde foresta (ci vivono tutti tranne i nuotatori, corridore rosso), nero montagna e bianco ghiaccio (non ci vive nessuno). I nuotatori vivono anche nelle fioriture al largo. Le zattere partono solo nelle latitudini con il vento, nel suo verso."],
 	"strumento": ["Uno strumento", "Un'emozione di curiosità ti fa prendere uno strumento: vale 1 punto, il tuo carnivoro può cacciare una forma in più e il tuo erbivoro diventa immangiabile per quella forma."],
 }

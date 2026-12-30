@@ -69,6 +69,17 @@ func aggiorna(mm: Motore) -> void:
 			cardw = cardh / 1.527
 		disph = 2 * (cardh + 22) + 16
 	_ri = Rect2(cx, top + 4, cw, H - top - disph - 12)
+	if m.ach():
+		# pannello del clima: a destra della mappa se c'è spazio, altrimenti una fascia sopra
+		if cw >= 900:
+			var pw := clampf(cw * 0.21, 190, 250)
+			_clima(Rect2(_ri.end.x - pw, _ri.position.y, pw, _ri.size.y), true)
+			_ri.size.x -= pw + 8
+		else:
+			var ph := 92.0
+			_clima(Rect2(_ri.position.x, _ri.position.y, _ri.size.x, ph), false)
+			_ri.position.y += ph + 6
+			_ri.size.y -= ph + 6
 	mappa.position = _ri.position
 	mappa.size = _ri.size
 	mappa.imposta(m)
@@ -112,7 +123,7 @@ func _fase() -> String:
 	if r.is_empty():
 		return "seppellisci" if m.s.fine else ""
 	match r.tipo:
-		"azione", "neotenia", "madre", "ospite", "strumento", "resuscita":
+		"azione", "neotenia", "madre", "ospite", "strumento", "resuscita", "taglia":
 			return "azioni"
 		"disperdi":
 			return "disperdi"
@@ -127,7 +138,19 @@ func _colonna_sinistra(r: Rect2) -> void:
 	var y := r.position.y
 	var ew := r.size.x
 	var eh := ew * 524.0 / 800.0
-	if int(s.carta) > 0:
+	var bio := int(s.get("bio_carta", 0))
+	if int(s.carta) > 0 and bio > 0:
+		# gioco Achterbahn: la carta biosfera accanto all'evento extraterrestre
+		var w2 := (ew - 8) / 2.0
+		eh = w2 * 524.0 / 800.0
+		UI.metti(_pannello, UI.quadro(UI.img("carte/et%02d.webp" % int(s.carta)), Vector2(w2, eh)), Rect2(r.position.x, y, w2, eh))
+		UI.metti(_pannello, UI.quadro(UI.img("carte/bio%d.webp" % bio), Vector2(w2, eh)), Rect2(r.position.x + w2 + 8, y, w2, eh))
+		var bt2 := Button.new()
+		bt2.flat = true
+		bt2.focus_mode = FOCUS_NONE
+		bt2.pressed.connect(func(): lente_evento(int(s.carta)))
+		UI.metti(_pannello, bt2, Rect2(r.position.x, y, ew, eh))
+	elif int(s.carta) > 0:
 		var ct := UI.quadro(UI.img("carte/et%02d.webp" % int(s.carta)), Vector2(ew, eh))
 		UI.metti(_pannello, ct, Rect2(r.position.x, y, ew, eh))
 		var bt := Button.new()
@@ -209,8 +232,10 @@ func _decisione(r: Rect2) -> void:
 			for k in o.size():
 				var op: Dictionary = o[k]
 				match op.k:
-					"popola", "neotenia", "resuscita":
+					"popola", "neotenia", "resuscita", "taglia":
 						bott.append([op.t, k, UI.CARTA])
+					"medea":
+						bott.append([op.t, k, Color(0.86, 0.55, 0.52)])
 					"promuovi":
 						prom = true
 			if prom:
@@ -396,8 +421,13 @@ func _descr_orient(od: Dictionary) -> String:
 		t += ", recessione " + Motore.ORGANO_BREVE[od.recessione]
 	if int(od.scheletro) >= 0:
 		t += ", numero scheletrico %d" % int(od.scheletro)
-	if int(od.veleno) or od.mostro != "":
+	if (int(od.veleno) or od.mostro != "") and not m.ach():
 		t += " (veleno e mostri non contano nel gioco Dente e Artiglio)"
+	elif m.ach():
+		if int(od.veleno):
+			t += ", veleno"
+		if od.mostro != "":
+			t += ", mostro %s (vale tanti organi quanto la taglia)" % Motore.ORGANO_BREVE[od.mostro]
 	return t + "."
 
 # ---------------------------------------------------------------- giocatori
@@ -464,8 +494,14 @@ func _scheda(g: int, r: Rect2) -> void:
 	UI.metti(_pannello, band, Rect2(r.position.x, r.position.y, r.size.x, 40))
 	var nm := UI.testo("%s · %s" % [p.nome, Motore.PHYLUM[col]], 22, UI.TESTO_SU[col], UI.font_cond_b, false)
 	nm.clip_text = true
-	UI.metti(_pannello, nm, Rect2(r.position.x + 12, r.position.y + 5, r.size.x - 130, 32))
+	UI.metti(_pannello, nm, Rect2(r.position.x + 12, r.position.y + 5, r.size.x - (230 if m.ach() and int(s.get("medea", -1)) == g else 130), 32))
 	var pt := m.punti(g)
+	if m.ach() and int(s.get("medea", -1)) == g:
+		var md := UI.pannello(Color(0.55, 0.12, 0.14), Color.WHITE, 1, 8, false)
+		UI.metti(_pannello, md, Rect2(r.end.x - 214, r.position.y + 7, 86, 26))
+		var ml := UI.testo("MEDEA", 17, Color.WHITE, UI.font_cond_b, false)
+		ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		UI.metti(_pannello, ml, Rect2(r.end.x - 214, r.position.y + 8, 86, 24))
 	var sc := UI.testo("%d punti" % int(pt.totale), 22, UI.TESTO_SU[col], UI.font_cond_b, false)
 	sc.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	UI.metti(_pannello, sc, Rect2(r.end.x - 120, r.position.y + 5, 108, 32))
@@ -505,6 +541,17 @@ func _disegna_specie(c: Control, g: int, f: String, rh: float) -> void:
 	c.draw_string(UI.font_cond, Vector2(h * 1.15 + 26, h * 0.68), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 4, UI.GRIGIO)
 	# cubetti per colore: basali pieni, extra con il +
 	var x := h * 1.15 + 58
+	if m.ach():
+		# dado della taglia, veleno e mostro
+		var ld := clampf(h * 0.56, 14, 24)
+		var rd := Rect2(x, h * 0.5 - ld / 2, ld, ld)
+		c.draw_rect(rd, UI.GIOCATORE[col] if col != "W" else Color(0.97, 0.96, 0.92))
+		c.draw_rect(rd, UI.INCHIOSTRO, false, 1.5)
+		c.draw_string(fnt, Vector2(x + ld * 0.28, h * 0.5 + ld * 0.36), str(m.taglia(sp)), HORIZONTAL_ALIGNMENT_LEFT, -1, int(ld * 0.9), UI.TESTO_SU[col] if col != "W" else UI.INCHIOSTRO)
+		x += ld + 8
+		if m.velenosa(sp):
+			c.draw_string(fnt, Vector2(x, h * 0.66), "VEL", HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 4, UI.VIOLA)
+			x += 32
 	var lato := clampf(h * 0.42, 10, 20)
 	for cc in ["R", "Y", "G", "B", "W"]:
 		var nb := 0
@@ -572,7 +619,7 @@ func _evidenzia() -> void:
 					for c in e[rr]:
 						if int(c.g) == g and c.f == forma_disp:
 							mappa.segna[int(e.id)] = Color(1, 1, 1, 0.55)
-		"madre", "resuscita", "malattia", "endotermo":
+		"madre", "resuscita", "malattia", "endotermo", "medea":
 			for op in o:
 				if op.has("e"):
 					mappa.evid[int(op.e)] = {"col": UI.OCRA, "testo": ""}
@@ -630,16 +677,19 @@ func _scegli_fra(cand: Array, evidenziata := -1) -> void:
 
 func _info_esagono(i: int) -> void:
 	var e: Dictionary = m.s.esagoni[i]
-	var f := _finestra(Vector2(560, 360))
-	UI.metti(f, UI.titolo(m.nome_esagono(i).to_upper(), 26), Rect2(20, 16, 520, 36))
-	var t := "Bioma: %s. Corridore: %s.\n" % [Motore.BIOMA[e.b], "giallo (inseguimento)" if Motore.CORRIDORE[e.b] == "Y" else "rosso (agguato)"]
+	var f := _finestra(Vector2(600, 400))
+	UI.metti(f, UI.titolo(m.nome_esagono(i).to_upper(), 26), Rect2(20, 16, 560, 36))
+	var b := m.bio(i)
+	var t := "Bioma: %s. Corridore: %s.\n" % [Motore.NOME_BIOMA[b], "giallo (inseguimento)" if Motore.CORRIDORE[b] == "Y" else "rosso (agguato)"]
+	if m.ach():
+		t += "Latitudine %d, umidità %s.%s\n" % [m.lat_esagono(i), "verde (umida)" if m.umidita(i) == "G" else "bianca (arida)", (" Sotto il disco: %s." % Motore.BIOMA[e.b]) if e.get("d", "") != "" and not e.has("off") else ""]
 	for rr in ["C", "E"]:
 		for c in e[rr]:
 			t += "%s %s di %s%s\n" % ["Carnivoro" if rr == "C" else "Erbivoro", Motore.NOME_FORMA[c.f].to_lower(), m.nome(int(c.g)), " (in pericolo)" if c.p else ""]
 	if e.C.is_empty() and e.E.is_empty():
 		t += "Nessun creeple."
-	UI.metti(f, UI.testo(t, 22), Rect2(20, 60, 520, 220))
-	UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(380, 296, 160, 50))
+	UI.metti(f, UI.testo(t, 21), Rect2(20, 60, 560, 260))
+	UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(420, 336, 160, 50))
 
 # ---------------------------------------------------------------- finestre
 func _finestra(dim: Vector2) -> Control:
@@ -666,6 +716,18 @@ func lente_evento(id: int) -> void:
 	var r: Rect2 = f.get_meta("r")
 	UI.metti(f, UI.quadro(UI.img("carte/et%02d.webp" % id), Vector2(w - 40, (w - 40) * 524 / 800)), Rect2(20, 20, w - 40, (w - 40) * 524 / 800))
 	var ev: Dictionary = Motore.ET[id]
+	if m.ach():
+		UI.svuota(f)
+		var bio := int(m.s.get("bio_carta", 0))
+		var cw2 := (w - 60) / 2.0 if bio > 0 else w - 40
+		var ch2 := cw2 * 524 / 800
+		UI.metti(f, UI.quadro(UI.img("carte/et%02d.webp" % id), Vector2(cw2, ch2)), Rect2(20, 20, cw2, ch2))
+		if bio > 0:
+			UI.metti(f, UI.quadro(UI.img("carte/bio%d.webp" % bio), Vector2(cw2, ch2)), Rect2(40 + cw2, 20, cw2, ch2))
+		var tx := "Icone di sinistra: evento extraterrestre; di destra: carta biosfera, che dice anche quale cratone colpiscono la deriva o il cratere in alto. Si risolvono riga per riga, prima la carta extraterrestre."
+		UI.metti(f, UI.testo(tx, 20), Rect2(20, 30 + ch2, w - 240, r.size.y - ch2 - 40))
+		UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(w - 200, r.size.y - 70, 180, 52))
+		return
 	var eff := []
 	if int(ev.mutageno):
 		eff.append("mutageno")
@@ -723,6 +785,8 @@ func _colonna_specie(f: Control, g: int, ff: String, r: Rect2, promo: Dictionary
 	UI.metti(f, UI.titolo(Motore.NOME_FORMA_PL[ff].to_upper(), 24), Rect2(r.position.x + 70, y + 8, r.size.x - 80, 32))
 	y += 50
 	var info := "In mappa %d · non nati %d · nuovi nati %d · dispersione %d" % [m.conta_mappa(g, ff), m.non_nati(g, ff), int(sp.neo), m.punti_dispersione(sp)]
+	if m.ach():
+		info += " · taglia %d (max %d)%s%s" % [m.taglia(sp), m.max_genotipo(sp), " · velenosa" if m.velenosa(sp) else "", " · endoterma" if m.endotermo(sp) else ""]
 	UI.metti(f, UI.testo(info, 18, UI.GRIGIO, UI.font_cond), Rect2(r.position.x + 10, y, r.size.x - 20, 46))
 	y += 46
 	# genotipo
@@ -811,7 +875,10 @@ func _colonna_specie(f: Control, g: int, ff: String, r: Rect2, promo: Dictionary
 			var xx := 12.0
 			for o in mm.piu:
 				UI.disegna_cubo(c, Vector2(xx, 12), 18, UI.ORGANO[o], true)
-				xx += 22)
+				xx += 22
+			if mm.get("mostro", "") != "":
+				UI.disegna_cubo(c, Vector2(xx + 4, 12), 24, UI.ORGANO[mm.mostro], true)
+				c.draw_string(UI.font_cond_b, Vector2(xx + 20, 20), "MOSTRO x%d" % m.taglia(sp), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, UI.INCHIOSTRO))
 		UI.metti(f, piu, Rect2(cx, cy + chh - 26, cww, 26))
 		var bt := Button.new()
 		bt.flat = true
@@ -833,3 +900,141 @@ func _colonna_specie(f: Control, g: int, ff: String, r: Rect2, promo: Dictionary
 
 func lente_mutazione(id: int) -> void:
 	_tocca_carta(id, [])
+
+# ---------------------------------------------------------------- clima (gioco Achterbahn)
+const POS_OX := [[178, 1817], [250, 1729], [178, 1638], [250, 1547], [178, 1456], [250, 1365], [178, 1274], [105, 1182], [178, 1092], [105, 1001], [178, 910], [105, 820], [178, 728], [105, 637], [178, 546], [105, 452], [178, 362], [105, 270]]
+const POS_NUB := [1800, 1664, 1528, 1390, 1253, 1117, 980, 843, 707, 570, 433, 297]
+const POS_ATM := [1800, 1673, 1546, 1420, 1293, 1166, 1040, 913, 786, 659, 531, 404, 277]
+
+## Pannello del clima: le tre riserve, il livello dell'atmosfera, Medea e le latitudini.
+func _clima(r: Rect2, verticale: bool) -> void:
+	var p := UI.pannello(Color(0.07, 0.07, 0.06, 0.86), Color(1, 1, 1, 0.15), 1, 12, false)
+	UI.metti(_pannello, p, r)
+	var d := Disegno.new(_disegna_clima.bind(verticale))
+	UI.metti(_pannello, d, Rect2(r.position + Vector2(8, 6), r.size - Vector2(16, 12)))
+	var bt := Button.new()
+	bt.flat = true
+	bt.focus_mode = FOCUS_NONE
+	bt.pressed.connect(lente_clima)
+	UI.metti(_pannello, bt, r)
+
+func _pallini(c: Control, p: Vector2, n: int, mx: int, col: Color, w: float, col2 := Color.TRANSPARENT, n2 := 0) -> float:
+	# dischi della riserva: pieni quelli presenti, vuoti i posti liberi
+	var per := int(maxf(1, floor(w / 13.0)))
+	var rr := minf(5.5, w / per / 2.0 - 0.6)
+	var passo := w / per
+	for k in mx:
+		var q := p + Vector2(passo * (k % per) + passo / 2, (k / per) * (rr * 2 + 3) + rr)
+		if k < n:
+			c.draw_circle(q, rr, col)
+			c.draw_arc(q, rr, 0, TAU, 12, Color(0, 0, 0, 0.6), 1.0)
+		elif k < n + n2:
+			c.draw_circle(q, rr, col2)
+			c.draw_arc(q, rr, 0, TAU, 12, Color(0, 0, 0, 0.6), 1.0)
+		else:
+			c.draw_arc(q, rr, 0, TAU, 12, Color(1, 1, 1, 0.25), 1.0)
+	return ceilf(float(mx) / per) * (rr * 2 + 3)
+
+func _disegna_clima(c: Control, verticale: bool) -> void:
+	var s: Dictionary = m.s
+	var R: Dictionary = s.ris
+	var fb := UI.font_cond_b
+	var fc := UI.font_cond
+	var w := c.size.x
+	var verde := Color(0.45, 0.80, 0.35)
+	var med := int(s.get("medea", -1))
+	var nome_med: String = m.nome(med) if med >= 0 else "-"
+	var righe := [
+		["OSSIGENO %d%%" % m.ossigeno_pct(), "Azioni %d · cuore scuro %d" % [int(Motore.DATI.riserve.ox_cog[int(R.ox)]), m.cuore_scuro()], int(R.ox), 18, verde, Color.TRANSPARENT, 0],
+		["NUVOLE · albedo %s" % m.albedo(), "Cuore verde %d" % m.cuore_verde(), int(R.nub), 12, Color(0.95, 0.95, 0.95), Color.TRANSPARENT, 0],
+		["ATMOSFERA · %s" % m.nome_livello().to_upper(), "Azioni del Verde %d" % int(Motore.DATI.riserve.atm_cog[m.n_atm()]), int(R.atmK), 13, Color(0.12, 0.12, 0.12), Color(0.95, 0.95, 0.95), int(R.atmW)],
+	]
+	var cond := "%s · %s · %s" % ["microbi sì" if m._cond_ok("microbi") else "microbi no", "incendi sì" if m._cond_ok("fuoco") else "incendi no", "piogge sì" if m._cond_ok("prec") else "piogge no"]
+	if verticale:
+		var y := 4.0
+		c.draw_string(fb, Vector2(0, y + 20), "CLIMA: %s" % m.nome_livello().to_upper(), HORIZONTAL_ALIGNMENT_LEFT, w, 22, UI.LIME)
+		y += 30
+		for rg in righe:
+			c.draw_string(fb, Vector2(0, y + 16), rg[0], HORIZONTAL_ALIGNMENT_LEFT, w, 17, UI.CARTA)
+			y += 20
+			y += _pallini(c, Vector2(0, y), rg[2], rg[3], rg[4], w, rg[5], rg[6]) + 2
+			c.draw_string(fc, Vector2(0, y + 15), rg[1], HORIZONTAL_ALIGNMENT_LEFT, w, 16, UI.CARTA2)
+			y += 24
+		c.draw_string(fc, Vector2(0, y + 14), cond, HORIZONTAL_ALIGNMENT_LEFT, w, 14, UI.CARTA2)
+		y += 22
+		c.draw_rect(Rect2(0, y, w, 26), Color(0.55, 0.12, 0.14))
+		c.draw_string(fb, Vector2(6, y + 20), "MEDEA: %s" % nome_med, HORIZONTAL_ALIGNMENT_LEFT, w - 12, 18, Color.WHITE)
+		y += 34
+		# striscia delle latitudini
+		var u: String = Motore.DATI.riserve.strisce[m.striscia()].u
+		var resto := c.size.y - y
+		if resto >= 8 * 14:
+			var rh := minf(26, resto / 8.0)
+			for lat in 8:
+				var yy := y + lat * rh
+				c.draw_rect(Rect2(0, yy + 1, rh - 2, rh - 2), verde if u[lat] == "G" else Color(0.95, 0.95, 0.95))
+				c.draw_string(fb, Vector2(rh * 0.28, yy + rh * 0.78), str(lat), HORIZONTAL_ALIGNMENT_LEFT, -1, int(rh * 0.7), UI.INCHIOSTRO)
+				var v = Motore.DATI.riserve.venti.get(str(lat))
+				var tx := "umida" if u[lat] == "G" else "arida"
+				if v != null:
+					tx += ", vento " + ("a est" if int(v) > 0 else "a ovest")
+				c.draw_string(fc, Vector2(rh + 4, yy + rh * 0.74), tx, HORIZONTAL_ALIGNMENT_LEFT, w - rh - 4, int(clampf(rh * 0.62, 12, 16)), UI.CARTA2)
+	else:
+		var cw := w / 4.0
+		c.draw_string(fb, Vector2(0, 20), "CLIMA: %s" % m.nome_livello().to_upper(), HORIZONTAL_ALIGNMENT_LEFT, cw - 8, 18, UI.LIME)
+		c.draw_string(fc, Vector2(0, 42), cond, HORIZONTAL_ALIGNMENT_LEFT, cw - 8, 13, UI.CARTA2)
+		c.draw_rect(Rect2(0, 52, cw - 10, 24), Color(0.55, 0.12, 0.14))
+		c.draw_string(fb, Vector2(5, 70), "MEDEA: %s" % nome_med, HORIZONTAL_ALIGNMENT_LEFT, cw - 20, 16, Color.WHITE)
+		for i in 3:
+			var rg: Array = righe[i]
+			var x := cw * (i + 1)
+			c.draw_string(fb, Vector2(x, 16), rg[0], HORIZONTAL_ALIGNMENT_LEFT, cw - 8, 15, UI.CARTA)
+			var hh := _pallini(c, Vector2(x, 22), rg[2], rg[3], rg[4], cw - 10, rg[5], rg[6])
+			c.draw_string(fc, Vector2(x, 22 + hh + 14), rg[1], HORIZONTAL_ALIGNMENT_LEFT, cw - 8, 14, UI.CARTA2)
+
+## Il serbatoio grande con i dischi, la striscia delle latitudini e la carta Medea.
+func lente_clima() -> void:
+	var f := _finestra(Vector2(W - 40, H - 40))
+	var r: Rect2 = f.get_meta("r")
+	var s: Dictionary = m.s
+	var bh := r.size.y - 40
+	var bw := bh * 938.0 / 1945.0
+	var tav := Control.new()
+	UI.metti(f, tav, Rect2(20, 20, bw, bh))
+	UI.metti(tav, UI.quadro(UI.img("serbatoio.webp"), Vector2(bw, bh)), Rect2(Vector2.ZERO, Vector2(bw, bh)))
+	var sc := bw / 938.0
+	var dischi := Disegno.new(func(c: Control):
+		var R: Dictionary = s.ris
+		for k in int(R.ox):
+			_disco_lente(c, Vector2(POS_OX[k][0], POS_OX[k][1]) * sc, sc, Color(0.30, 0.72, 0.30))
+		for k in int(R.nub):
+			_disco_lente(c, Vector2(440, POS_NUB[k]) * sc, sc, Color(0.96, 0.96, 0.96))
+		for k in int(R.atmK) + int(R.atmW):
+			_disco_lente(c, Vector2(725, POS_ATM[k]) * sc, sc, Color(0.1, 0.1, 0.1) if k < int(R.atmK) else Color(0.96, 0.96, 0.96)))
+	UI.metti(tav, dischi, Rect2(Vector2.ZERO, Vector2(bw, bh)))
+	# striscia attuale
+	var sw := bh * 128.0 / 1167.0
+	UI.metti(f, UI.quadro(UI.img("striscia%d.webp" % m.striscia()), Vector2(sw, bh)), Rect2(40 + bw, 20, sw, bh))
+	var x := 60 + bw + sw
+	var w := r.size.x - x - 20
+	UI.metti(f, UI.bottone("Chiudi", chiudi, 22), Rect2(r.size.x - 186, 16, 166, 50))
+	UI.metti(f, UI.titolo("CLIMA: %s" % m.nome_livello().to_upper(), 30), Rect2(x, 20, w - 190, 40))
+	var mw := minf(w * 0.38, (r.size.y - 100) * 673.0 / 1028.0 * 0.6)
+	var mh := mw * 1028.0 / 673.0
+	var med := int(s.get("medea", -1))
+	var t := "Ossigeno %d%%: %d azioni per Arancio, Nero e Bianco; il cuore scuro (limite di organi al mutageno) è %d.\n" % [m.ossigeno_pct(), int(Motore.DATI.riserve.ox_cog[int(s.ris.ox)]), m.cuore_scuro()]
+	t += "Nuvole: albedo %s, cuore verde %d (limite di organi del Verde).\n" % [m.albedo(), m.cuore_verde()]
+	t += "Atmosfera: %d dischi neri e %d bianchi, clima %s; il Verde ha %d azioni. Con 13 dischi arriva l'effetto serra galoppante: ultimo turno.\n" % [int(s.ris.atmK), int(s.ris.atmW), m.nome_livello(), int(Motore.DATI.riserve.atm_cog[m.n_atm()])]
+	t += "Il prossimo evento della biosfera si pesca dal mazzo «%s».\n" % {"freddo": "troppo freddo", "ricc": "riccioli d'oro", "caldo": "troppo caldo"}[m.clima()]
+	t += "Medea: %s. Decide dove scendono e da dove salgono i dischi, dove vanno i bianchi e se sparare con il grilletto facile." % (m.nome(med) if med >= 0 else "nessuno")
+	var fs := 22
+	while fs > 14 and UI.font_txt.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, w - mw - 20, fs).y > r.size.y - 100:
+		fs -= 1
+	UI.metti(f, UI.testo(t, fs), Rect2(x, 72, w - mw - 20, r.size.y - 92))
+	UI.metti(f, UI.quadro(UI.img("medea.webp"), Vector2(mw, mh)), Rect2(r.size.x - mw - 20, 76, mw, mh))
+
+func _disco_lente(c: Control, p: Vector2, sc: float, col: Color) -> void:
+	var rr := 40.0 * sc
+	c.draw_circle(p + Vector2(2, 3), rr, Color(0, 0, 0, 0.4))
+	c.draw_circle(p, rr, col)
+	c.draw_arc(p, rr, 0, TAU, 24, Color(0, 0, 0, 0.7), 2.0)

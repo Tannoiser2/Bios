@@ -1,10 +1,13 @@
 class_name Regole
 extends Control
-## Regolamento illustrato del gioco «Dente e Artiglio» di Bios: Megafauna, a pagine (niente barre di scorrimento).
+## Regolamento illustrato di Bios: Megafauna, a pagine (niente barre di scorrimento): il gioco
+## «Dente e Artiglio» e, in una seconda sezione, le regole in più del gioco completo «Achterbahn».
 
 signal chiudi
 
 var pag := 0
+var sez := "dente"
+var _indice := false
 var _c: Control
 
 const PAGINE := [
@@ -12,7 +15,7 @@ const PAGINE := [
 	{"t": "Cosa c'è sul tavolo", "ill": "tavolo", "x": "Al centro il supercontinente: i cratoni dei giocatori uniti fra loro. Ogni esagono è un bioma: Mare (azzurro), Erbe (verde) o Palude (marrone). Il cubetto disegnato in cima all'esagono è il suo «corridore»: giallo (inseguimento) per Mare ed Erbe, rosso (agguato) per la Palude.\n\nOgni esagono ha due posti: in alto quello del carnivoro, in basso quello dell'erbivoro. Ognuno regge un solo creeple vivo; i creeple in pericolo si disegnano sdraiati.\n\nIn basso l'esposizione: due file di cinque mutazioni (Metabolismo: rosse e gialle; Darwin: verdi e blu). Costano 0, 2, 4, 6; la quinta, in cima al mazzo, costa 8. A sinistra la carta evento e le decisioni, a destra le schede dei phylum."},
 	{"t": "Preparazione", "ill": "cratoni", "x": "Ogni giocatore riceve un phylum, i suoi 35 creeple (7 per forma) e la carta archetipo. I cratoni di partenza (Laurentia per l'Arancio, Siberia per il Nero, Baltica per il Verde, Gondwana per il Bianco) si uniscono a caso in un unico supercontinente; ognuno mette un archetipo (la cupola) come erbivoro nell'esagono segnato con il suo colore.\n\nSi mescolano i due mazzi di mutazioni e si girano cinque carte per fila. Si mescolano i 15 eventi e se ne mettono 5 per l'era I.\n\nIl primo turno (l'Ordoviciano noioso) non ha eventi e si gioca dal numero scheletrico più alto: Bianco 4, Nero 3, Arancio 2, Verde 1."},
 	{"t": "Sequenza del turno", "ill": "fasi", "x": "Ogni turno ha quattro fasi.\n\n1. Eventi: si gira la carta evento; in alto c'è l'ordine di gioco del turno (i colori assenti giocano dopo, gli altri nell'ordine indicato) e poi si applicano i suoi effetti.\n2. Azioni: ogni giocatore, nell'ordine, fa le sue 2 azioni; alla fine l'esposizione scorre a sinistra e si riempie.\n3. Dispersione: ogni giocatore mette in mappa i suoi nuovi nati.\n4. Sepolture: gli endotermi in pericolo si spostano, poi i creeple in pericolo tornano fra i non nati; alla fine dell'era si danno i fossili.\n\nLa partita dura due ere (5 eventi ciascuna, 11 turni in tutto) e finisce prima se una specie acquisisce il linguaggio."},
-	{"t": "Gli eventi", "ill": "evento", "x": "Nel gioco Dente e Artiglio di ogni carta evento contano solo tre icone; le altre (clima, deriva dei continenti, crateri, serbatoi) appartengono al gioco completo «Montagne russe».\n\nMutageno: si scartano le 8 mutazioni esposte che non sono in cima ai mazzi e si rimpiazzano. Si tira un dado più un dado per era: il risultato più alto è il limite di organi. Ogni specie con più organi (basali più extra) perde gli organi in eccesso; ogni organo bianco alza il limite di 2. Perdere un organo basale estingue la specie.\n\nRadiazione metabolica (rosso/giallo) o darwiniana (verde/blu): ogni specie con un organo extra di quei colori ne perde uno.\n\nEpidemia: la specie con più creeple in mappa (anche in pericolo) perde metà dei creeple, per difetto; con un pareggio la subiscono tutte."},
+	{"t": "Gli eventi", "ill": "evento", "x": "Nel gioco Dente e Artiglio di ogni carta evento contano solo tre icone; le altre (clima, deriva dei continenti, crateri, serbatoio) appartengono al gioco completo «Achterbahn» (montagne russe), spiegato nella seconda sezione del regolamento.\n\nMutageno: si scartano le 8 mutazioni esposte che non sono in cima ai mazzi e si rimpiazzano. Si tira un dado più un dado per era: il risultato più alto è il limite di organi. Ogni specie con più organi (basali più extra) perde gli organi in eccesso; ogni organo bianco alza il limite di 2. Perdere un organo basale estingue la specie.\n\nRadiazione metabolica (rosso/giallo) o darwiniana (verde/blu): ogni specie con un organo extra di quei colori ne perde uno.\n\nEpidemia: la specie con più creeple in mappa (anche in pericolo) perde metà dei creeple, per difetto; con un pareggio la subiscono tutte."},
 	{"t": "Azione: mutare", "ill": "mutazione", "x": "Scegli una carta dall'esposizione e mettila nel tableau di una tua specie: non c'è mano, si gioca subito. Metti sulla carta i cubetti degli organi extra indicati in alto a destra (uno o due).\n\nCosto: la somma dei costi delle carte che una specie prende in un turno non può superare i suoi non nati all'inizio della fase. I creeple non si spendono: al turno dopo il limite torna.\n\nEmozioni: se la specie aveva un'emozione di quel colore all'inizio della fase, il costo è dimezzato; con due o più emozioni dello stesso colore ogni carta costa al massimo 1.\n\nIl Verde (piante e funghi) può prendere carte rosse o gialle solo se hanno l'icona della pianta carnivora accanto al titolo."},
 	{"t": "Azione: promuovere", "ill": "promozione", "x": "Giri una mutazione della specie sul lato promosso e scegli quale dei due orientamenti tenere dritto (l'anteprima è in cima alla carta non promossa). Gli organi extra della carta diventano organi basali sul genotipo; poi metti gli organi extra del nuovo orientamento.\n\nIl dado in alto è la taglia massima: nel gioco Dente e Artiglio la taglia è sempre 1, quindi va sempre bene.\n\nMutualismo: se l'orientamento ha l'icona del mutualismo, scegli una specie ospite che condivide un esagono con la tua e prendi uno dei suoi creeple non nati o appena nati: sulla tua carta vale 1 di popolazione per i fossili e 1 punto alla fine.\n\nDopo ogni promozione puoi ricomporre la personalità per formare emozioni (vedi più avanti)."},
 	{"t": "Nuove specie", "ill": "speciazione", "x": "Se l'orientamento mostra la sagoma di una forma, la promozione è una speciazione. Non si può fare se hai già creeple vivi di quella forma.\n\nGli organi extra diventano basali della madre; la carta lascia il tableau della madre e diventa il genotipo della figlia, che riceve una copia di tutti gli organi basali della madre. Se c'è l'icona della recessione, la figlia scarta un organo basale di quel colore.\n\nUno dei creeple della madre in mappa (anche in pericolo) viene sostituito da un creeple della nuova forma: se lì la figlia non può vivere, è subito in pericolo. Se era l'ultimo creeple della madre, la madre si estingue.\n\nOgni forma vive in biomi diversi e può essere mangiata solo da carnivori della sua forma: ecco perché le nuove specie conquistano nicchie vuote."},
@@ -24,8 +27,26 @@ const PAGINE := [
 	{"t": "Sepolture ed estinzioni", "ill": "sepoltura", "x": "Endotermi: una specie con almeno un organo bianco è endoterma. Prima delle sepolture i suoi creeple in pericolo possono spostarsi, con i loro punti di dispersione, in un posto libero e abitabile (da erbivoro o da carnivoro) e tornano in piedi.\n\nSepolture: un creeple in pericolo si rialza se nel suo posto non c'è più nessun rivale vivo e il posto è abitabile (fra più creeple in pericolo nello stesso posto si fa una contesa); un erbivoro in pericolo può anche passare a carnivoro se c'è una preda adatta e il posto del carnivoro è libero. Tutti gli altri in pericolo tornano fra i non nati.\n\nEstinzione: una specie si estingue se perde un organo basale o tutti i creeple in mappa. Le sue mutazioni si scartano; il genotipo con l'icona del fossile e gli strumenti vanno nel tuo archivio fossile (1 punto ciascuno). Senza più creeple diventi Lazzaro."},
 	{"t": "Emozioni, linguaggio, strumenti", "ill": "emozioni", "x": "Molte carte promosse hanno mezze faccine colorate: la testa sul bordo destro, la coda sul bordo sinistro (le «menti» le hanno entrambe). Una testa accanto alla coda dello stesso colore forma un'emozione: rabbia (rosso), paura (giallo), felicità (verde), gelosia (blu), curiosità (viola).\n\nLa personalità è una sola fila di carte collegate, con al massimo una testa e una coda alle estremità. Le carte non escono più dalla personalità e non si scartano nemmeno se perdono gli organi (gatto del Cheshire). In questa versione la personalità si ricompone da sola nel modo che dà più emozioni.\n\nOgni emozione vale 1 punto e dimezza i costi del suo colore. Tre emozioni di almeno due colori in una specie danno il linguaggio: 3 punti in più e la partita finisce alla fine del turno.\n\nOgni curiosità (viola) fa prendere uno strumento: Pietra (corazzati), Campana subacquea (nuotatori), Rete (volatori), Bastone (scavatori). Il carnivoro con lo strumento caccia quella forma; l'erbivoro diventa immangiabile per i carnivori di quella forma. La campana permette al carnivoro di vivere in mare se ci sono nuotatori da mangiare."},
 	{"t": "Fossili e punteggio", "ill": "punteggio", "x": "Fine dell'era: alla fine del turno in cui si è girato il quinto evento dell'era ogni giocatore conta la popolazione (creeple in mappa più ospiti sulle sue carte di mutualismo) e prende un fossile per ogni giocatore che ne ha meno di lui.\n\nAlla fine della seconda era (o quando arriva il linguaggio) si contano i punti:\n- 1 per ogni fossile e per ogni carta nell'archivio fossile;\n- 1 per ogni creeple in mappa;\n- 1 per ogni ospite sulle tue carte di mutualismo;\n- 1 per ogni emozione, più 3 se hai il linguaggio;\n- 1 per ogni carta del tableau con l'icona del fossile (l'archetipo, i genotipi delle specie nate da speciazione, gli strumenti).\n\nVince chi ha più punti; con un pareggio si divide la posizione."},
-	{"t": "Scelte di questa versione", "ill": "copertina", "x": "Dove il regolamento lascia una decisione al giocatore, il gioco digitale fa così:\n- la personalità si ricompone da sola, scegliendo la fila che dà più emozioni senza togliere carte già dentro;\n- lo scambio trofico si fa sempre quando è possibile, perché salva il creeple;\n- nelle contese fra due specie dello stesso colore resta la specie con più organi (a parità, chi c'era già);\n- i cubetti, i creeple e i dischi non hanno limiti di quantità (la «deriva genetica» del regolamento non serve);\n- veleno, mostri, Medea e taglia non si usano, come prevede il gioco Dente e Artiglio;\n- il gioco completo «Montagne russe», il solitario su Marte e la variante di Venere, come Bios: Mesofauna, non sono ancora inclusi.\n\nBios: Megafauna è di Phil Eklund, Jon Manker e Andrew Doull (Sierra Madre Games, Ion Game Design). Versione digitale amatoriale, non ufficiale, con le carte tradotte in italiano sulla grafica originale. Font: Montserrat e Barlow (licenza OFL)."},
+	{"t": "Scelte di questa versione", "ill": "copertina", "x": "Dove il regolamento lascia una decisione al giocatore, il gioco digitale fa così:\n- la personalità si ricompone da sola, scegliendo la fila che dà più emozioni senza togliere carte già dentro;\n- lo scambio trofico si fa sempre quando è possibile, perché salva il creeple;\n- nelle contese fra due specie dello stesso colore resta la specie con più organi (a parità, chi c'era già);\n- i cubetti, i creeple e i dischi non hanno limiti di quantità (la «deriva genetica» del regolamento non serve);\n- veleno, mostri, Medea e taglia non si usano, come prevede il gioco Dente e Artiglio (ci sono nel gioco completo «Achterbahn», seconda sezione);\n- il solitario su Marte e la variante di Venere, come Bios: Mesofauna, non sono ancora inclusi.\n\nBios: Megafauna è di Phil Eklund, Jon Manker e Andrew Doull (Sierra Madre Games, Ion Game Design). Versione digitale amatoriale, non ufficiale, con le carte tradotte in italiano sulla grafica originale. Font: Montserrat e Barlow (licenza OFL)."},
 ]
+
+const PAGINE_ACH := [
+	{"t": "Il gioco completo Achterbahn", "ill": "strisce", "x": "«Achterbahn» in tedesco vuol dire montagne russe: è il gioco completo, con tutte le regole. Oltre a tutto quello del gioco Dente e Artiglio ci sono:\n- il clima, con il serbatoio di ossigeno, nuvole e atmosfera e la striscia delle latitudini;\n- i quattro cratoni sempre in gioco, separati dall'oceano, che vanno alla deriva verso nord e sud, si scontrano, si uniscono in continenti e si spaccano;\n- i dischi sulla mappa: foreste, montagne, ghiacci e fioriture al largo;\n- le carte biosfera (troppo caldo, riccioli d'oro, troppo freddo) accanto all'evento extraterrestre;\n- la taglia delle specie, i mostri e il veleno;\n- Medea, il supercattivo, che decide come si muovono i dischi.\n\nSi gioca sempre in 2 ere e 11 turni; la partita finisce prima con il linguaggio o con l'effetto serra galoppante. Si sceglie il gioco nella preparazione della partita."},
+	{"t": "Preparazione di Achterbahn", "ill": "serbatoio", "x": "Tutti e quattro i cratoni si mettono in fila, in ordine casuale, separati dall'oceano, ognuno con il suo dado della latitudine a 4 (all'equatore). Su ogni cratone: un disco nero nella piattaforma al largo nord e uno in quella sud, con sopra quest'ultima un disco verde (una fioritura di plancton); al centro un disco bianco, tranne la Siberia che ha un disco nero.\n\nNel serbatoio: 14 dischi verdi nell'ossigeno (7%), 6 bianchi nelle nuvole (albedo 0,4), 3 neri e 3 bianchi nell'atmosfera (clima Eden). Si mescolano i tre mazzi della biosfera.\n\nOgni specie parte con taglia 1. Il phylum con il numero scheletrico più basso prende la carta Medea. Il primo turno resta senza eventi."},
+	{"t": "Il serbatoio", "ill": "serbatoio", "x": "I dischi si impilano dal basso; contano i valori del primo posto libero sopra l'ultimo disco.\n\nOssigeno (dischi verdi): più dischi, meno ossigeno. L'ingranaggio dà le azioni di Arancio, Nero e Bianco (da 1 a 4); il cuore scuro è il loro limite di organi al mutageno. Con 6 dischi o più ci sono i microbi, con 5 o meno gli incendi: alcune frecce degli eventi valgono solo con l'uno o con gli altri.\n\nNuvole (dischi bianchi): l'albedo. Il cuore verde è il limite di organi del Verde al mutageno: le piante soffrono sia con troppe nuvole sia con troppo poche. Da 3 dischi ci sono le precipitazioni, da 7 il cielo coperto.\n\nAtmosfera (neri e bianchi, in qualsiasi ordine): il clima. 0 dischi ghiacciaia, 1 era glaciale, 2-3 fresco, 4-6 Eden, 7-10 tiepido, 11-12 serra. L'ingranaggio dà le azioni del Verde. Con 13 dischi a fine eventi arriva l'effetto serra galoppante: è l'ultimo turno e il Verde ha 5 azioni."},
+	{"t": "Latitudini, umidità e venti", "ill": "strisce", "x": "La striscia delle latitudini va da 0 (polo nord) a 7 (polo sud) e cambia con il clima dell'atmosfera: ce ne sono sei, dalla ghiacciaia alla serra. Il dado della latitudine di un cratone dice dov'è la sua fila centrale (da 1 a 6): la fila nord è una latitudine sopra, la fila sud una sotto.\n\nColore del dado: verde vuol dire umida, bianco arida. Decide il climax (foreste o ghiacci) e la nicchia di umidità nelle contese fra erbivori: perde chi ha meno organi di quel colore (verdi nelle latitudini umide, bianchi in quelle aride).\n\nVenti: soffiano solo nelle latitudini 1 e 6 (verso est) e 3 e 4 (verso ovest). Le zattere partono solo da una costa in quelle latitudini e nel verso del vento, fino alla prima costa della stessa latitudine, anche facendo il giro del globo. L'evento «vento forte» fa soffiare il vento in tutte le latitudini e in entrambe le direzioni per un turno."},
+	{"t": "Dischi e biomi", "ill": "biomi", "x": "Un disco sull'esagono prende il posto del suo colore: verde = foresta, nero = montagna, bianco = ghiaccio (o deserto).\n\nForesta: ci vivono tutti tranne i nuotatori, corridore rosso; costa 1 (2 per i nuotatori). Montagna e ghiaccio: nessuno ci può vivere; costano 2 (1 per i volatori). Un mare con un disco verde è terraferma coperta di foresta.\n\nFioritura: una piattaforma al largo con un disco verde sopra il nero. È come un mare per i nuotatori (erbivori e carnivori, corridore giallo); ci si entra solo nuotando dall'esagono vicino, da una piattaforma vicina dello stesso cratone o con la zattera.\n\nDischi di Damocle: un disco nero o bianco che scende su un cratone libera il disco che c'era e mette in pericolo chi non può viverci. Gerarchia: il nero batte il bianco, entrambi battono il verde; non si mette un disco su uno dello stesso colore o più forte."},
+	{"t": "Eventi e carte biosfera", "ill": "biosfera", "x": "Si gira l'evento extraterrestre. Se in alto a destra non c'è il simbolo della biosfera stabile, si pesca una carta biosfera dal mazzo del clima attuale (troppo freddo con ghiacciaia ed era glaciale, riccioli d'oro con fresco ed Eden, troppo caldo con tiepido e serra) e si mette accanto. L'icona in alto a destra dell'evento (deriva o cratere) colpisce il cratone indicato in alto a sinistra della carta biosfera.\n\nSi risolvono le icone riga per riga, prima l'evento e poi la biosfera:\n- Deriva in latitudine: il continente con il dado si sposta di 1 o 2 latitudini (fra 1 e 6).\n- Cratere: si tira un dado e nasce una montagna nell'esagono con quel numero.\n- Collisione o sorpasso: il cratone indicato va verso est o ovest; se incontra un continente nelle stesse latitudini lo urta, se no lo sorpassa.\n- Spaccatura della Pangea: un continente di 3 o più cratoni si divide e ogni cratone riprende il suo dado.\n- Climax: nelle latitudini indicate le erbe senza disco diventano foreste (dado verde) o ghiacci (dado bianco).\n- Diluvio: col caldo e i riccioli d'oro il mare sale e libera i dischi dai mari; col freddo i mari diventano foreste o ghiacci.\n- Mutageno, radiazione, epidemia come nel gioco base (il mutageno usa i cuori del serbatoio)."},
+	{"t": "Collisioni e continenti", "ill": "collisione", "x": "Nella collisione il continente che si muove avanza finché uno dei suoi esagoni tocca una costa dell'altro nella stessa latitudine (può sorpassare i continenti che stanno in altre latitudini, anche facendo il giro del mondo).\n\nOrogenesi: nascono montagne (dischi neri presi dall'atmosfera) in tutti gli esagoni del continente urtato che toccano quello in movimento.\n\nLe piattaforme al largo schiacciate fra i due continenti scompaiono: i loro dischi tornano nel serbatoio e i nuotatori che ci vivevano vanno in pericolo.\n\nI due diventano un unico continente: il dado della latitudine resta solo a quello che si muoveva, l'urtato lo perde (e da allora non può più derivare né urtare da solo).\n\nNel sorpasso i due continenti si scambiano di posto verso est o verso ovest, senza toccarsi."},
+	{"t": "Le frecce del serbatoio", "ill": "frecce", "x": "Una freccia sposta un disco del suo colore (nero, bianco o verde) dal posto a sinistra a quello a destra: ossigeno, nuvole, atmosfera, terraferma (esagoni dei cratoni) o piattaforme al largo. Le parentesi con un simbolo accanto valgono solo con microbi, incendi, precipitazioni o cielo coperto.\n\nVerso la terraferma: Medea sceglie l'esagono (rispettando la gerarchia di Damocle). Con l'ombra pluviometrica il bianco va solo al centro di un cratone o sottovento a una montagna; se non c'è posto, niente.\n\nVerso le piattaforme: un nero su una piattaforma vuota, un verde solo sopra un nero.\n\nGrilletto facile (freccia tripla): Medea può spostare tutti i dischi di quel colore, invece di uno solo; se il Verde è in gioco, chi spara deve poi cedere la carta Medea a un altro giocatore.\n\nRiserva vuota: se manca il disco da prendere, Medea lo prende da un'altra riserva e poi da un esagono (non con il grilletto facile)."},
+	{"t": "Medea, il supercattivo", "ill": "medea", "x": "Chi ha la carta Medea fa tutte le scelte del clima:\n- Biosfera: quale esagono riceve o perde un disco.\n- Semina delle nuvole: un disco bianco liberato va nelle nuvole o nell'atmosfera (in questa versione Medea lo decide una volta per evento).\n- Grilletto facile e riserva vuota, come nella pagina precedente.\n\nAzione Medea: usando tutte le azioni del turno (deve essere la prima e unica scelta) prendi la carta da chi la ha. Si può fare anche da Lazzaro. La carta Medea non sta nel tableau di una specie e non si perde con le estinzioni; a fine partita vale 1 punto a chi la tiene.\n\nMedea rappresenta i microbi anaerobi che vorrebbero un pianeta senza ossigeno: il metano che libera può provocare le grandi estinzioni."},
+	{"t": "Taglia, kiwi e dispersione", "ill": "taglia", "x": "Ogni specie ha un dado della taglia, da 1 a 6, che la figlia eredita dalla madre.\n\nAzione Taglia: ogni tua specie può crescere o rimpicciolire di un punto. Se supera la taglia massima di una carta promossa, la carta si scarta con i suoi organi (se è nella personalità perde solo gli organi). Se supera la taglia massima del genotipo diventa un kiwi: torna archetipo con tutti i suoi organi e mutazioni, ma solo se l'archetipo è estinto; altrimenti si estingue.\n\nNon si può promuovere un orientamento con una taglia massima più bassa della taglia della specie; una speciazione verso una forma troppo piccola dà un kiwi (se l'archetipo è libero).\n\nPunti di dispersione: taglia più organi blu. Una specie di taglia 6 è endoterma anche senza organi bianchi.\n\nContese: fra erbivori, dopo il corridore e l'umidità, perde il più piccolo. Fra carnivori, dopo il corridore perde chi è più lontano di taglia dalla preda, poi il più piccolo."},
+	{"t": "Mostri e veleno", "ill": "mostri", "x": "Mostro: alcune carte promosse hanno un organo extra con il segnalino del mostro. Vale tanti organi di quel colore quanta è la taglia della specie, in tutto (contese, limiti, radiazioni). Se il mostro deve perdere un organo, la specie rimpicciolisce di 1; solo a taglia 1 si toglie il segnalino.\n\nVeleno: una specie con la vedova nera su una carta promossa è velenosa. Un erbivoro velenoso può essere mangiato solo da un carnivoro velenoso o più grande.\n\nMutageno: il limite di organi non si tira con i dadi ma si legge nel serbatoio: il cuore scuro dell'ossigeno per Arancio, Nero e Bianco, il cuore verde delle nuvole per il Verde, più 2 per ogni organo bianco. Una specie con l'austorio di numero 5 usa il cuore scuro, con lo 0 quello verde.\n\nAzioni: Arancio, Nero e Bianco ne hanno quante l'ingranaggio dell'ossigeno; il Verde quante quello dell'atmosfera. Il Verde può prendere carte rosse o gialle solo con l'icona della pianta carnivora."},
+	{"t": "Scelte di questa versione (Achterbahn)", "ill": "strisce", "x": "Dove il regolamento lascia margine, il gioco digitale fa così:\n- la deriva o il cratere dell'icona in alto si risolve dopo le icone dell'evento extraterrestre e prima di quelle della carta biosfera;\n- Medea sceglie una volta per evento dove vanno (o da dove vengono) i dischi bianchi;\n- l'ombra pluviometrica considera i tre esagoni sottovento a una montagna, nelle latitudini con il vento;\n- dopo una spaccatura della Pangea i cratoni si separano di uno spazio d'oceano, mantenendo l'ordine;\n- le collisioni e le derive non fanno mai sovrapporre due cratoni: chi si muove si ferma accanto;\n- il globo ha una circonferenza di 24 esagoni; la mappa lo taglia nel tratto d'oceano più largo;\n- l'azione Medea si può scegliere solo come prima azione del turno."},
+]
+
+func _pagine() -> Array:
+	return PAGINE if sez == "dente" else PAGINE_ACH
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -47,13 +68,17 @@ func _disegna() -> void:
 	var py := (H - ph) / 2
 	var p := UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true)
 	UI.metti(self, p, Rect2(px, py, pw, ph))
-	var pg: Dictionary = PAGINE[pag]
+	var P := _pagine()
+	pag = clampi(pag, 0, P.size() - 1)
+	var pg: Dictionary = P[pag]
 	var band := UI.pannello(Color(0.18, 0.16, 0.13), Color.TRANSPARENT, 0, 14, false)
 	UI.metti(self, band, Rect2(px, py, pw, 64))
-	UI.metti(self, UI.titolo(pg.t.to_upper(), 30, UI.CARTA), Rect2(px + 26, py + 14, pw - 360, 40))
-	var nr := UI.testo("Pagina %d di %d" % [pag + 1, PAGINE.size()], 22, UI.CARTA2, UI.font_cond, false)
-	nr.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	UI.metti(self, nr, Rect2(px + pw - 300, py + 18, 270, 30))
+	# due sezioni: gioco Dente e Artiglio e gioco completo Achterbahn
+	var sw := clampf(pw * 0.16, 150, 230)
+	UI.metti(self, UI.bottone("Dente e Artiglio", func(): sez = "dente"; pag = 0; _indice = false; _disegna(), 19, UI.OCRA if sez == "dente" else UI.CARTA2), Rect2(px + pw - 2 * sw - 26, py + 10, sw, 44))
+	UI.metti(self, UI.bottone("Achterbahn", func(): sez = "ach"; pag = 0; _indice = false; _disegna(), 19, UI.OCRA if sez == "ach" else UI.CARTA2), Rect2(px + pw - sw - 16, py + 10, sw, 44))
+	var tsz := 30 if pw > 1300 else 24
+	UI.metti(self, UI.titolo(pg.t.to_upper(), tsz, UI.CARTA), Rect2(px + 26, py + 14, pw - 2 * sw - 70, 40))
 	# illustrazione a sinistra, testo a destra
 	var iw := pw * 0.40
 	var ih := ph - 64 - 110
@@ -71,18 +96,41 @@ func _disegna() -> void:
 	var by := py + ph - 82
 	var ind := UI.bottone("Indietro", func(): pag = maxi(0, pag - 1); _disegna(), 24)
 	ind.disabled = pag == 0
-	UI.metti(self, ind, Rect2(px + 20, by, 200, 60))
-	var av := UI.bottone("Avanti", func(): pag = mini(PAGINE.size() - 1, pag + 1); _disegna(), 24, UI.OCRA)
-	av.disabled = pag == PAGINE.size() - 1
-	UI.metti(self, av, Rect2(px + 230, by, 200, 60))
-	# indice compatto
-	var ix := px + 450
-	var iw2 := (pw - 450 - 230) / PAGINE.size()
-	for i in PAGINE.size():
+	UI.metti(self, ind, Rect2(px + 20, by, 180, 60))
+	var av := UI.bottone("Avanti", func(): pag = mini(P.size() - 1, pag + 1); _disegna(), 24, UI.OCRA)
+	av.disabled = pag == P.size() - 1
+	UI.metti(self, av, Rect2(px + 210, by, 180, 60))
+	# indice: numeri di pagina se c'è spazio, altrimenti un pulsante che apre l'elenco dei titoli
+	var ix := px + 410
+	var iw2 := (pw - 410 - 220) / P.size()
+	if iw2 >= 40:
+		for i in P.size():
+			var ii: int = i
+			var b := UI.bottone(str(i + 1), func(): pag = ii; _disegna(), 18, UI.OCRA if i == pag else UI.CARTA2)
+			UI.metti(self, b, Rect2(ix + i * iw2, by + 6, iw2 - 4, 48))
+	else:
+		var nr := UI.testo("Pagina %d di %d" % [pag + 1, P.size()], 22, UI.GRIGIO, UI.font_cond_b, false)
+		nr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		UI.metti(self, nr, Rect2(ix, by + 14, 150, 34))
+		UI.metti(self, UI.bottone("Indice", func(): _indice = true; _disegna(), 22, UI.CARTA2), Rect2(ix + 160, by, 160, 60))
+	UI.metti(self, UI.bottone("Chiudi", func(): chiudi.emit(), 24, UI.LIME), Rect2(px + pw - 200, by, 180, 60))
+	if _indice:
+		_mostra_indice(Rect2(px, py, pw, ph))
+
+## Elenco dei titoli delle pagine della sezione: si tocca il titolo per andarci.
+func _mostra_indice(r: Rect2) -> void:
+	var P := _pagine()
+	var p := UI.pannello(UI.CARTA, UI.INCHIOSTRO, 2, 16, true)
+	UI.metti(self, p, r.grow(-20))
+	var col := 2
+	var righe := ceili(float(P.size()) / col)
+	var bw := (r.size.x - 80 - 12) / col
+	var bh := minf(56, (r.size.y - 120) / righe - 6)
+	for i in P.size():
 		var ii: int = i
-		var b := UI.bottone(str(i + 1), func(): pag = ii; _disegna(), 18, UI.OCRA if i == pag else UI.CARTA2)
-		UI.metti(self, b, Rect2(ix + i * iw2, by + 6, iw2 - 4, 48))
-	UI.metti(self, UI.bottone("Chiudi", func(): chiudi.emit(), 24, UI.LIME), Rect2(px + pw - 210, by, 190, 60))
+		var b := UI.bottone("%d. %s" % [i + 1, P[i].t], func(): pag = ii; _indice = false; _disegna(), 19 if bh >= 44 else 16, UI.OCRA if i == pag else UI.CARTA)
+		UI.metti(self, b, Rect2(r.position.x + 40 + (i / righe) * (bw + 12), r.position.y + 40 + (i % righe) * (bh + 6), bw, bh))
+	UI.metti(self, UI.bottone("Torna alla pagina", func(): _indice = false; _disegna(), 22, UI.LIME), Rect2(r.end.x - 300, r.end.y - 90, 260, 56))
 
 func _illustra(c: Control, tipo: String, d: Vector2) -> void:
 	match tipo:
@@ -113,6 +161,30 @@ func _illustra(c: Control, tipo: String, d: Vector2) -> void:
 			UI.metti(c, Disegno.new(_contesa_ill.bind(tipo)), Rect2(Vector2.ZERO, d))
 		"emozioni":
 			_due_carte(c, d, 42, true, 47, true)
+		"strisce":
+			var sw := minf(d.x / 6.0 - 6, d.y * 128.0 / 1167.0)
+			var sh := sw * 1167.0 / 128.0
+			for i in 6:
+				UI.metti(c, UI.quadro(UI.img("striscia%d.webp" % i), Vector2(sw, sh)), Rect2(i * (sw + 6), 0, sw, sh))
+		"serbatoio":
+			var bh := minf(d.y, d.x * 1945.0 / 938.0)
+			var bw := bh * 938.0 / 1945.0
+			UI.metti(c, UI.quadro(UI.img("serbatoio.webp"), Vector2(bw, bh)), Rect2((d.x - bw) / 2, 0, bw, bh))
+		"medea":
+			var mh := minf(d.y, d.x * 1028.0 / 673.0)
+			var mw := mh * 673.0 / 1028.0
+			UI.metti(c, UI.quadro(UI.img("medea.webp"), Vector2(mw, mh)), Rect2((d.x - mw) / 2, 0, mw, mh))
+		"biosfera", "frecce", "collisione":
+			var ids2 := ["carte/et10.webp", "carte/bio46.webp"] if tipo == "biosfera" else (["carte/bio17.webp", "carte/bio30.webp"] if tipo == "frecce" else ["carte/et03.webp", "carte/et14.webp"])
+			var h2 := minf(d.y / 2 - 10, d.x * 524 / 800)
+			for i in 2:
+				UI.metti(c, UI.quadro(UI.img(ids2[i]), Vector2(h2 * 800 / 524, h2)), Rect2(0, i * (h2 + 10), h2 * 800 / 524, h2))
+		"taglia":
+			_due_carte(c, d, 13, true, 60, false)
+		"mostri":
+			_due_carte(c, d, 26, false, 44, false)
+		"biomi":
+			UI.metti(c, Disegno.new(_biomi_ill), Rect2(Vector2.ZERO, d))
 		"punteggio":
 			UI.metti(c, UI.quadro(UI.img("str_Pietra.webp"), Vector2(d.x / 2 - 10, d.y * 0.6)), Rect2(0, 0, d.x / 2 - 10, d.y * 0.6))
 			UI.metti(c, UI.quadro(UI.img("str_Rete.webp"), Vector2(d.x / 2 - 10, d.y * 0.6)), Rect2(d.x / 2 + 10, 0, d.x / 2 - 10, d.y * 0.6))
@@ -166,6 +238,39 @@ func _esagoni_ill(cv: Control, tipo: String) -> void:
 			var tx := "%s, %d" % ["vive" if ab else "passa", int(Motore.COSTO[b][f])]
 			cv.draw_string(UI.font_cond, Vector2(cw * k, y + rh * 0.6), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UI.INCHIOSTRO if ab else UI.GRIGIO)
 			k += 1
+
+## Biomi del gioco Achterbahn: esagoni con i dischi e la tabella dei costi.
+func _biomi_ill(cv: Control) -> void:
+	var d := cv.size
+	var R := minf(d.x / 9.0, d.y / 7.0)
+	var voci := [["Baltica", 1, "V", "Foresta"], ["Baltica", 2, "N", "Montagna"], ["Baltica", 5, "B", "Ghiaccio"]]
+	for i in 3:
+		var cc := Vector2(R * 1.3 + i * R * 2.6, R * 1.3)
+		var t := UI.img("mappa/%s_%d.webp" % [voci[i][0], voci[i][1]])
+		var tw := R * sqrt(3.0)
+		cv.draw_texture_rect(t, Rect2(cc - Vector2(tw, tw * 1.155) / 2, Vector2(tw, tw * 1.155)), false)
+		var col: Color = {"V": Color(0.30, 0.72, 0.30), "N": Color(0.1, 0.1, 0.1), "B": Color(0.96, 0.96, 0.96)}[voci[i][2]]
+		cv.draw_circle(cc, R * 0.36, col)
+		cv.draw_arc(cc, R * 0.36, 0, TAU, 28, Color(0, 0, 0, 0.7), 3.0)
+		cv.draw_string(UI.font_cond_b, cc + Vector2(-R * 0.7, R * 1.35), voci[i][3], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UI.INCHIOSTRO)
+	var y0 := R * 3.1
+	var forme := Motore.FORME
+	var biomi := ["foresta", "monte", "ghiaccio", "fioritura"]
+	var nomi := ["Foresta", "Montagna", "Ghiaccio", "Fioritura"]
+	var rh := (d.y - y0) / 6.0
+	var cw := d.x / 5.0
+	for k in 4:
+		cv.draw_string(UI.font_cond_b, Vector2(cw * (k + 1), y0 + rh * 0.6), nomi[k], HORIZONTAL_ALIGNMENT_LEFT, cw - 4, 19, UI.INCHIOSTRO)
+	for i in forme.size():
+		var f: String = forme[i]
+		var y := y0 + rh * (i + 1)
+		UI.disegna_creeple(cv, Vector2(cw * 0.45, y + rh * 0.4), rh * 0.6, f, "O")
+		for k in 4:
+			var b: String = biomi[k]
+			var ab: bool = Motore.ABITA[b].has(f)
+			var c: int = int(Motore.COSTO[b][f])
+			var tx := ("vive, %d" % c) if ab else ("passa, %d" % c if c < 50 else "no")
+			cv.draw_string(UI.font_cond, Vector2(cw * (k + 1), y + rh * 0.6), tx, HORIZONTAL_ALIGNMENT_LEFT, cw - 4, 19, UI.INCHIOSTRO if ab else UI.GRIGIO)
 
 func _contesa_ill(cv: Control, tipo: String) -> void:
 	var d := cv.size

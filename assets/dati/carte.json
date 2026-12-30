@@ -3598,7 +3598,26 @@
 "mutageno": 0,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "cratere",
+"ev": [
+{
+"t": "clima",
+"lat": [
+1,
+6
+]
+},
+{
+"t": "ris",
+"da": "atm",
+"a": "nub",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
 },
 {
 "id": 2,
@@ -3608,7 +3627,42 @@
 "mutageno": 1,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "nord1",
+"ev": [
+{
+"t": "clima",
+"lat": [
+0,
+3,
+7
+]
+},
+{
+"t": "diluvio"
+},
+{
+"t": "ris",
+"da": "atm",
+"a": "nub",
+"col": "W",
+"gun": 1,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "semi",
+"col": "W",
+"gun": 1,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "mutageno"
+}
+]
 },
 {
 "id": 3,
@@ -3618,7 +3672,31 @@
 "mutageno": 0,
 "rad": "BG",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "stabile",
+"ev": [
+{
+"t": "collisione",
+"cr": "Siberia",
+"dir": 1
+},
+{
+"t": "radiazione",
+"col": "BG"
+},
+{
+"t": "diluvio"
+},
+{
+"t": "ris",
+"da": "costa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
 },
 {
 "id": 4,
@@ -3628,7 +3706,35 @@
 "mutageno": 0,
 "rad": "BGRY",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "stabile",
+"ev": [
+{
+"t": "collisione",
+"cr": "Siberia",
+"dir": -1
+},
+{
+"t": "radiazione",
+"col": "BG"
+},
+{
+"t": "radiazione",
+"col": "RY"
+},
+{
+"t": "diluvio"
+},
+{
+"t": "ris",
+"da": "atm",
+"a": "nub",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
 },
 {
 "id": 5,
@@ -3638,7 +3744,24 @@
 "mutageno": 1,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 1
+"chicxulub": 1,
+"angolo": "cratere",
+"ev": [
+{
+"t": "clima",
+"lat": [
+0,
+4,
+7
+]
+},
+{
+"t": "diluvio"
+},
+{
+"t": "mutageno"
+}
+]
 },
 {
 "id": 6,
@@ -3648,7 +3771,27 @@
 "mutageno": 0,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "stabile",
+"ev": [
+{
+"t": "collisione",
+"cr": "Gondwana",
+"dir": 1
+},
+{
+"t": "diluvio"
+},
+{
+"t": "ris",
+"da": "nub",
+"a": "atm",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
 },
 {
 "id": 7,
@@ -3658,7 +3801,31 @@
 "mutageno": 0,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "cratere",
+"ev": [
+{
+"t": "collisione",
+"cr": "Gondwana",
+"dir": -1
+},
+{
+"t": "clima",
+"lat": [
+2,
+5
+]
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
 },
 {
 "id": 8,
@@ -3668,7 +3835,38 @@
 "mutageno": 1,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "nord2",
+"ev": [
+{
+"t": "clima",
+"lat": [
+1,
+6
+]
+},
+{
+"t": "ris",
+"da": "nub",
+"a": "atm",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "atm",
+"a": "mappa",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 1
+},
+{
+"t": "mutageno"
+}
+]
 },
 {
 "id": 9,
@@ -3678,7 +3876,29 @@
 "mutageno": 0,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "nord1",
+"ev": [
+{
+"t": "clima",
+"lat": [
+1,
+6
+]
+},
+{
+"t": "rift"
+},
+{
+"t": "ris",
+"da": "nub",
+"a": "atm",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
 },
 {
 "id": 10,
@@ -3688,7 +3908,34 @@
 "mutageno": 1,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "sud1",
+"ev": [
+{
+"t": "collisione",
+"cr": "Laurentia",
+"dir": 1
+},
+{
+"t": "clima",
+"lat": [
+2,
+5
+]
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "mutageno"
+}
+]
 },
 {
 "id": 11,
@@ -3698,7 +3945,30 @@
 "mutageno": 0,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "nord2",
+"ev": [
+{
+"t": "clima",
+"lat": [
+0,
+4,
+7
+]
+},
+{
+"t": "rift"
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
 },
 {
 "id": 12,
@@ -3708,7 +3978,25 @@
 "mutageno": 0,
 "rad": "",
 "epidemia": 1,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "sud1",
+"ev": [
+{
+"t": "collisione",
+"cr": "Laurentia",
+"dir": -1
+},
+{
+"t": "clima",
+"lat": [
+2,
+5
+]
+},
+{
+"t": "epidemia"
+}
+]
 },
 {
 "id": 13,
@@ -3718,7 +4006,25 @@
 "mutageno": 0,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "sud1",
+"ev": [
+{
+"t": "clima",
+"lat": [
+4
+]
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
 },
 {
 "id": 14,
@@ -3728,7 +4034,53 @@
 "mutageno": 0,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "sud2",
+"ev": [
+{
+"t": "collisione",
+"cr": "Baltica",
+"dir": 1
+},
+{
+"t": "clima",
+"lat": [
+0,
+3,
+7
+]
+},
+{
+"t": "ris",
+"da": "atm",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "nub",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "ox",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "diluvio"
+}
+]
 },
 {
 "id": 15,
@@ -3738,7 +4090,32 @@
 "mutageno": 0,
 "rad": "",
 "epidemia": 0,
-"chicxulub": 0
+"chicxulub": 0,
+"angolo": "cratere",
+"ev": [
+{
+"t": "collisione",
+"cr": "Baltica",
+"dir": -1
+},
+{
+"t": "clima",
+"lat": [
+0,
+3,
+7
+]
+},
+{
+"t": "ris",
+"da": "atm",
+"a": "nub",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
 }
 ],
 "cratoni": {
@@ -3849,5 +4226,1197 @@
 "Bastone",
 "Rete"
 ]
+],
+"biosfera": [
+{
+"id": 16,
+"mazzo": "caldo",
+"cr": "Laurentia",
+"n": "Megamonsone",
+"en": "Megamonsoon",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "prec",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "nub",
+"col": "W",
+"gun": 0,
+"cond": "prec",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "prec",
+"ombra": 0
+},
+{
+"t": "vento"
+}
 ]
+},
+{
+"id": 17,
+"mazzo": "caldo",
+"cr": "Gondwana",
+"n": "Desertificazione",
+"en": "Desertification",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "ox",
+"col": "G",
+"gun": 1,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "nub",
+"a": "mappa",
+"col": "W",
+"gun": 1,
+"cond": "",
+"ombra": 1
+}
+]
+},
+{
+"id": 18,
+"mazzo": "caldo",
+"cr": "Laurentia",
+"n": "Tempeste invernali",
+"en": "Winter Storms",
+"ev": [
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "semi",
+"col": "W",
+"gun": 0,
+"cond": "microbi",
+"ombra": 0
+}
+]
+},
+{
+"id": 19,
+"mazzo": "caldo",
+"cr": "Siberia",
+"n": "Fiumi",
+"en": "Rivers",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "prec",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "prec",
+"ombra": 0
+}
+]
+},
+{
+"id": 20,
+"mazzo": "caldo",
+"cr": "Baltica",
+"n": "Mari di calcite",
+"en": "Calcite Seas",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "prec",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "ox",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 21,
+"mazzo": "caldo",
+"cr": "Siberia",
+"n": "Rivoluzione del substrato",
+"en": "Substrate Revolution",
+"ev": [
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 1,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 22,
+"mazzo": "caldo",
+"cr": "Siberia",
+"n": "Crisi della lignina",
+"en": "Lignin Crisis",
+"ev": [
+{
+"t": "ris",
+"da": "atm",
+"a": "costa",
+"col": "K",
+"gun": 1,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 23,
+"mazzo": "caldo",
+"cr": "Laurentia",
+"n": "Evaporazione oceanica",
+"en": "Ocean Evaporation",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "semi",
+"col": "W",
+"gun": 1,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "costa",
+"a": "ox",
+"col": "G",
+"gun": 0,
+"cond": "nuvole",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "ox",
+"col": "G",
+"gun": 1,
+"cond": "nuvole",
+"ombra": 0
+}
+]
+},
+{
+"id": 24,
+"mazzo": "caldo",
+"cr": "Baltica",
+"n": "Fioritura di batteri denitrificanti",
+"en": "Denitrifying Bacteria Bloom",
+"ev": [
+{
+"t": "ris",
+"da": "atm",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "microbi",
+"ombra": 0
+},
+{
+"t": "mutageno",
+"cond": "microbi"
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "ox",
+"col": "G",
+"gun": 1,
+"cond": "nuvole",
+"ombra": 0
+}
+]
+},
+{
+"id": 25,
+"mazzo": "caldo",
+"cr": "Gondwana",
+"n": "Torba e giacimenti di carbone",
+"en": "Peat and Coal Seams",
+"ev": [
+{
+"t": "ris",
+"da": "atm",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "microbi",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "microbi",
+"ombra": 0
+}
+]
+},
+{
+"id": 26,
+"mazzo": "caldo",
+"cr": "Gondwana",
+"n": "Ruggine",
+"en": "Rust",
+"ev": [
+{
+"t": "ris",
+"da": "costa",
+"a": "ox",
+"col": "G",
+"gun": 0,
+"cond": "fuoco",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "atm",
+"a": "nub",
+"col": "W",
+"gun": 0,
+"cond": "fuoco",
+"ombra": 0
+}
+]
+},
+{
+"id": 27,
+"mazzo": "caldo",
+"cr": "Siberia",
+"n": "Ipertermico Elmo",
+"en": "Elmo Hyperthermal",
+"ev": [
+{
+"t": "ris",
+"da": "costa",
+"a": "atm",
+"col": "K",
+"gun": 1,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "semi",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 28,
+"mazzo": "ricc",
+"cr": "Laurentia",
+"n": "Oceano Stranamore",
+"en": "Strangelove Ocean",
+"ev": [
+{
+"t": "ris",
+"da": "costa",
+"a": "ox",
+"col": "G",
+"gun": 1,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "costa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "mutageno"
+}
+]
+},
+{
+"id": 29,
+"mazzo": "ricc",
+"cr": "Gondwana",
+"n": "Cambio della circolazione oceanica",
+"en": "Ocean Circulation Change",
+"ev": [
+{
+"t": "ris",
+"da": "atm",
+"a": "mappa",
+"col": "W",
+"gun": 1,
+"cond": "",
+"ombra": 1
+}
+]
+},
+{
+"id": 30,
+"mazzo": "ricc",
+"cr": "Laurentia",
+"n": "Evento Azolla",
+"en": "Azolla Event",
+"ev": [
+{
+"t": "ris",
+"da": "atm",
+"a": "mappa",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 1
+},
+{
+"t": "ris",
+"da": "atm",
+"a": "costa",
+"col": "K",
+"gun": 1,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 1,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 31,
+"mazzo": "ricc",
+"cr": "Siberia",
+"n": "Incendi globali delle torbiere",
+"en": "Global Mires Fires",
+"ev": [
+{
+"t": "ris",
+"da": "atm",
+"a": "nub",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "ox",
+"col": "G",
+"gun": 1,
+"cond": "fuoco",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "costa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "fuoco",
+"ombra": 0
+},
+{
+"t": "radiazione",
+"col": "RY",
+"cond": "fuoco"
+}
+]
+},
+{
+"id": 32,
+"mazzo": "ricc",
+"cr": "Baltica",
+"n": "Ipercapnia",
+"en": "Hypercapnia",
+"ev": [
+{
+"t": "ris",
+"da": "costa",
+"a": "atm",
+"col": "K",
+"gun": 1,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "radiazione",
+"col": "RY"
+}
+]
+},
+{
+"id": 33,
+"mazzo": "ricc",
+"cr": "Siberia",
+"n": "Alterazione dei silicati",
+"en": "Silicate Weathering",
+"ev": [
+{
+"t": "ris",
+"da": "atm",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "microbi",
+"ombra": 0
+}
+]
+},
+{
+"id": 34,
+"mazzo": "ricc",
+"cr": "Siberia",
+"n": "Eutrofizzazione delle zone umide",
+"en": "Wetlands Eutrophication",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "semi",
+"col": "W",
+"gun": 0,
+"cond": "microbi",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 35,
+"mazzo": "ricc",
+"cr": "Laurentia",
+"n": "Erosione da deforestazione",
+"en": "Deforestation Erosion",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "ox",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "prec",
+"ombra": 0
+}
+]
+},
+{
+"id": 36,
+"mazzo": "ricc",
+"cr": "Gondwana",
+"n": "Fioritura di metanogeni",
+"en": "Methanogen Bloom",
+"ev": [
+{
+"t": "ris",
+"da": "costa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "microbi",
+"ombra": 0
+},
+{
+"t": "radiazione",
+"col": "BG"
+}
+]
+},
+{
+"id": 37,
+"mazzo": "ricc",
+"cr": "Baltica",
+"n": "Cella di Hadley unica",
+"en": "Single Hadley Cell",
+"ev": [
+{
+"t": "vento"
+},
+{
+"t": "ris",
+"da": "nub",
+"a": "mappa",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 1
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "ox",
+"col": "G",
+"gun": 0,
+"cond": "nuvole",
+"ombra": 0
+}
+]
+},
+{
+"id": 38,
+"mazzo": "ricc",
+"cr": "Gondwana",
+"n": "Deforestazione da piogge acide",
+"en": "Acid Rain Deforestation",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "ox",
+"col": "G",
+"gun": 1,
+"cond": "prec",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "atm",
+"a": "mappa",
+"col": "W",
+"gun": 0,
+"cond": "prec",
+"ombra": 1
+}
+]
+},
+{
+"id": 39,
+"mazzo": "ricc",
+"cr": "Baltica",
+"n": "Erosione da dilavamento",
+"en": "Runoff Erosion",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "prec",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "atm",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "prec",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "prec",
+"ombra": 0
+}
+]
+},
+{
+"id": 40,
+"mazzo": "freddo",
+"cr": "Laurentia",
+"n": "Corrente circumpolare",
+"en": "Circumpolar Current",
+"ev": [
+{
+"t": "vento"
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "nub",
+"a": "mappa",
+"col": "W",
+"gun": 1,
+"cond": "",
+"ombra": 1
+}
+]
+},
+{
+"id": 41,
+"mazzo": "freddo",
+"cr": "Gondwana",
+"n": "Fucile a clatrati glaciale",
+"en": "Glacially-Induced Clathrate Gun",
+"ev": [
+{
+"t": "ris",
+"da": "costa",
+"a": "atm",
+"col": "K",
+"gun": 1,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "radiazione",
+"col": "BG"
+}
+]
+},
+{
+"id": 42,
+"mazzo": "freddo",
+"cr": "Laurentia",
+"n": "Erosione glaciale",
+"en": "Glacial Erosion",
+"ev": [
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 43,
+"mazzo": "freddo",
+"cr": "Siberia",
+"n": "Incendi globali delle foreste",
+"en": "Global Forest Fires",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "ox",
+"col": "G",
+"gun": 1,
+"cond": "fuoco",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "costa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "fuoco",
+"ombra": 0
+},
+{
+"t": "radiazione",
+"col": "RY",
+"cond": "fuoco"
+}
+]
+},
+{
+"id": 44,
+"mazzo": "freddo",
+"cr": "Baltica",
+"n": "Esplosione dei ruminanti",
+"en": "Ruminant Explosion",
+"ev": [
+{
+"t": "ris",
+"da": "costa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "fuoco",
+"ombra": 0
+}
+]
+},
+{
+"id": 45,
+"mazzo": "freddo",
+"cr": "Siberia",
+"n": "Tempeste di polvere",
+"en": "Dust Storms",
+"ev": [
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "nub",
+"a": "mappa",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 1
+}
+]
+},
+{
+"id": 46,
+"mazzo": "freddo",
+"cr": "Siberia",
+"n": "Deserti di CO2",
+"en": "CO2 Deserts",
+"ev": [
+{
+"t": "ris",
+"da": "nub",
+"a": "mappa",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 1
+},
+{
+"t": "ris",
+"da": "costa",
+"a": "ox",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 47,
+"mazzo": "freddo",
+"cr": "Laurentia",
+"n": "Evento dei fiori",
+"en": "Flower Event",
+"ev": [
+{
+"t": "ris",
+"da": "nub",
+"a": "mappa",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 1
+},
+{
+"t": "mutageno"
+},
+{
+"t": "ris",
+"da": "mappa",
+"a": "costa",
+"col": "G",
+"gun": 1,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 48,
+"mazzo": "freddo",
+"cr": "Baltica",
+"n": "Effetto bruco",
+"en": "Caterpillar Effect",
+"ev": [
+{
+"t": "ris",
+"da": "nub",
+"a": "mappa",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 1
+}
+]
+},
+{
+"id": 49,
+"mazzo": "freddo",
+"cr": "Gondwana",
+"n": "Scogliere di aragonite",
+"en": "Aragonite Reef-Building",
+"ev": [
+{
+"t": "ris",
+"da": "atm",
+"a": "costa",
+"col": "K",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 1,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 50,
+"mazzo": "freddo",
+"cr": "Baltica",
+"n": "Tempeste di polvere di ferro",
+"en": "Iron Dust Storms",
+"ev": [
+{
+"t": "ris",
+"da": "mappa",
+"a": "semi",
+"col": "W",
+"gun": 0,
+"cond": "",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 0,
+"cond": "",
+"ombra": 0
+}
+]
+},
+{
+"id": 51,
+"mazzo": "freddo",
+"cr": "Gondwana",
+"n": "Fissazione dell'azoto dai fulmini",
+"en": "Lightning Nitrogen Fixation",
+"ev": [
+{
+"t": "ris",
+"da": "costa",
+"a": "atm",
+"col": "K",
+"gun": 0,
+"cond": "fuoco",
+"ombra": 0
+},
+{
+"t": "ris",
+"da": "ox",
+"a": "costa",
+"col": "G",
+"gun": 1,
+"cond": "prec",
+"ombra": 0
+}
+]
+}
+],
+"riserve": {
+"ox_cog": [
+4,
+4,
+4,
+4,
+3,
+3,
+3,
+3,
+3,
+3,
+2,
+2,
+2,
+2,
+2,
+2,
+1,
+1,
+1
+],
+"ox_cuore": [
+7,
+7,
+7,
+6,
+6,
+6,
+5,
+5,
+5,
+4,
+4,
+4,
+3,
+3,
+3,
+2,
+2,
+2,
+1
+],
+"ox_pct": [
+34,
+30,
+26,
+23,
+21,
+18,
+16,
+15,
+13,
+12,
+11,
+10,
+9,
+8,
+7,
+6,
+5,
+4,
+3
+],
+"nub_alb": [
+"0,1",
+"0,15",
+"0,2",
+"0,25",
+"0,3",
+"0,35",
+"0,4",
+"0,5",
+"0,6",
+"0,6",
+"0,7",
+"0,8",
+"-"
+],
+"nub_cuore": [
+1,
+2,
+3,
+4,
+6,
+8,
+8,
+6,
+4,
+3,
+2,
+1,
+0
+],
+"atm_cog": [
+1,
+1,
+2,
+2,
+2,
+3,
+3,
+3,
+4,
+4,
+4,
+5,
+5,
+5
+],
+"atm_liv": [
+0,
+1,
+2,
+2,
+3,
+3,
+3,
+4,
+4,
+4,
+4,
+5,
+5,
+6
+],
+"livelli": [
+"Ghiacciaia",
+"Era glaciale",
+"Fresco",
+"Eden",
+"Tiepido",
+"Serra",
+"Serra galoppante"
+],
+"strisce": [
+{
+"n": "Troppo freddo: ghiacciaia",
+"u": "WWWWWWWW"
+},
+{
+"n": "Troppo freddo: era glaciale",
+"u": "WWWGGWWW"
+},
+{
+"n": "Riccioli d'oro: fresco",
+"u": "WGWGGWGW"
+},
+{
+"n": "Riccioli d'oro: Eden",
+"u": "WGGGGGGW"
+},
+{
+"n": "Troppo caldo: tiepido",
+"u": "WGGGGGGW"
+},
+{
+"n": "Troppo caldo: serra",
+"u": "GGGGGGGG"
+}
+],
+"venti": {
+"1": 1,
+"3": -1,
+"4": -1,
+"6": 1
+}
+}
 }
