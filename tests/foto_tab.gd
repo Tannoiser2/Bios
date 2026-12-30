@@ -29,4 +29,10 @@ func _giro() -> void:
 			break
 	await create_timer(2.5).timeout
 	await scatta("tab_prec")
+	for b in main.strato.find_children("*", "Button", true, false):
+		if b.text == "" and b.flat:
+			b.pressed.emit()
+			break
+	await create_timer(1.0).timeout
+	await scatta("tab_carte")
 	quit()

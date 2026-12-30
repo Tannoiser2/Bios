@@ -6,6 +6,7 @@ const VERSIONE_SALVA := 1
 
 var rete: Rete
 var tav: Tavolo
+var _strato_tav: Control      # finestre del tavolo (prestate al tabellone di fine partita)
 var strato: Control
 var m: Motore
 var modo := ""                  # locale, tv, tutorial
@@ -78,6 +79,8 @@ func _ridisegna() -> void:
 				tav.aggiorna(m)
 
 func _pagina(sfondo := "sfondo_menu.webp") -> Control:
+	if _strato_tav and tav and tav.strato != _strato_tav:
+		tav.strato = _strato_tav
 	UI.svuota(strato)
 	tav.visible = false
 	var c := Control.new()
@@ -869,13 +872,68 @@ func _applica_storia(copia, x: Dictionary) -> void:
 	if x.has("ris"):
 		copia.s.ris = x.ris.duplicate()
 
+func _animali_finali(c: Control, r: Rect2) -> void:
+	tav.m = m
+	tav.W = _dim().x
+	tav.H = _dim().y
+	var tit := UI.testo("ANIMALI A FINE PARTITA · tocca un giocatore per le sue carte", 17, UI.CARTA, UI.font_cond_b, false)
+	tit.clip_text = true
+	UI.metti(c, tit, Rect2(r.position.x, r.position.y - 4, r.size.x, 24))
+	var ordine := []
+	for d in m.s.classifica:
+		ordine.append(int(d.g))
+	var n := ordine.size()
+	var y0 := r.position.y + 24
+	var h := (r.end.y - y0 - (n - 1) * 8) / n
+	for g in ordine:
+		var p: Dictionary = m.s.giocatori[g]
+		var col: String = p.col
+		var rr := Rect2(r.position.x, y0, r.size.x, h)
+		UI.metti(c, UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 12, true), rr)
+		UI.metti(c, UI.pannello(UI.GIOCATORE[col], Color.TRANSPARENT, 0, 10, false), Rect2(rr.position, Vector2(rr.size.x, 36)))
+		var nm := UI.testo("%s · %s" % [p.nome, Motore.PHYLUM[col]], 20, UI.TESTO_SU[col], UI.font_cond_b, false)
+		nm.clip_text = true
+		UI.metti(c, nm, Rect2(rr.position.x + 10, rr.position.y + 4, rr.size.x - 120, 30))
+		var pt := UI.testo("%d punti" % int(m.punti(g).totale), 20, UI.TESTO_SU[col], UI.font_cond_b, false)
+		pt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		UI.metti(c, pt, Rect2(rr.end.x - 110, rr.position.y + 4, 100, 30))
+		var y := rr.position.y + 40
+		var righe: int = maxi(1, p.specie.size())
+		var rh := minf(62, (rr.end.y - y - 6) / righe)
+		if p.specie.is_empty():
+			UI.metti(c, UI.testo("Nessuna specie in vita", 17, UI.GRIGIO, UI.font_cond, false), Rect2(rr.position.x + 12, y, rr.size.x - 24, 24))
+		for f in Motore.FORME:
+			if p.specie.get(f) == null:
+				continue
+			UI.metti(c, Disegno.new(tav._disegna_specie.bind(g, f, rh)), Rect2(rr.position.x + 8, y, rr.size.x - 16, rh))
+			y += rh
+		var bt := Button.new()
+		bt.flat = true
+		bt.focus_mode = FOCUS_NONE
+		var gg: int = g
+		bt.pressed.connect(func(): tav.tableau(gg))
+		UI.metti(c, bt, rr)
+		y0 += h + 8
+	# le finestre del tableau si aprono sopra questa pagina
+	if not _strato_tav:
+		_strato_tav = tav.strato
+	var ov := Control.new()
+	ov.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ov.z_index = 50
+	c.add_child(ov)
+	tav.strato = ov
+
 func _rivedi_tabellone() -> void:
 	schermata = "tabellone"
 	var c := _pagina("oceano.webp")
 	var W := _dim().x
 	var H := _dim().y
+	# colonna destra: gli animali di ogni giocatore come sono a fine partita
+	var colw := clampf(W * 0.3, 300, 520)
 	var mp := Mappa.new()
-	UI.metti(c, mp, Rect2(0, 60, W, H - 140))
+	UI.metti(c, mp, Rect2(0, 60, W - colw - 10, H - 140))
+	_animali_finali(c, Rect2(W - colw - 10, 60, colw, H - 140))
 	var finale = m.copia()
 	var copia = m.copia()
 	mp.azzera_animazioni()
