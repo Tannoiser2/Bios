@@ -130,6 +130,8 @@ func _splash() -> void:
 		_carica_codice(str(q.riprendi))
 
 # ---------------------------------------------------------------- menu
+var _sotto_menu := ""
+
 func _menu() -> void:
 	schermata = "menu"
 	m = null
@@ -137,6 +139,33 @@ func _menu() -> void:
 	var c := _pagina()
 	var W := _dim().x
 	var H := _dim().y
+	if _sotto_menu == "":
+		_lato_trilogia(c, W, H)
+	else:
+		_lato_megafauna(c, W, H)
+	_bottoni_menu(c, W, H)
+
+func _lato_trilogia(c: Control, W: float, H: float) -> void:
+	var lw := W * 0.48
+	UI.metti(c, UI.titolo("BIOS · LA TRILOGIA", int(clampf(W * 0.03, 30, 60)), UI.CARTA), Rect2(W * 0.05, H * 0.08, lw, 70))
+	UI.metti(c, UI.testo("Tre giochi di Phil Eklund sull'evoluzione: l'origine della vita, gli animali e le piante, la coscienza umana. Si giocano da soli o in campagna, portando i risultati da un gioco all'altro.", int(clampf(W * 0.0125, 17, 25)), UI.CARTA2), Rect2(W * 0.05, H * 0.08 + 80, lw, 120))
+	var y := H * 0.33
+	var hh := minf(H * 0.5, (H - y - 43) / 1.535)
+	var gw := hh
+	var ow := hh * 465.0 / 520.0
+	var tot := gw + ow + 24
+	if tot > lw:
+		var k := lw / tot
+		hh *= k
+		gw *= k
+		ow *= k
+	UI.metti(c, UI.quadro(UI.img("genesis/copertina.webp"), Vector2(gw, hh)), Rect2(W * 0.05, y, gw, hh))
+	UI.metti(c, UI.quadro(UI.img("origins/copertina.webp"), Vector2(ow, hh)), Rect2(W * 0.05 + gw + 24, y, ow, hh))
+	var mw := gw + ow + 24
+	var mh := mw * 418.0 / 1480.0
+	UI.metti(c, UI.quadro(UI.img("copertina.webp"), Vector2(mw, mh)), Rect2(W * 0.05, minf(y + hh + 16, H - mh - 20), mw, mh))
+
+func _lato_megafauna(c: Control, W: float, H: float) -> void:
 	var lw := minf(W * 0.5, 820)
 	var lh := lw * 123.0 / 1340.0
 	UI.metti(c, UI.quadro(UI.img("logo.webp"), Vector2(lw, lh)), Rect2(W * 0.05, H * 0.07, lw, lh))
@@ -147,22 +176,32 @@ func _menu() -> void:
 	var cw := minf(W * 0.45, 760)
 	var ch := cw * 418.0 / 1480.0
 	UI.metti(c, UI.quadro(UI.img("copertina.webp"), Vector2(cw, ch)), Rect2(W * 0.05, H - ch - H * 0.06, cw, ch))
+
+func _bottoni_menu(c: Control, W: float, H: float) -> void:
 	var x := W * 0.58
 	var w := W - x - W * 0.05
 	var B := []
-	if salvata != "":
-		B.append(["Riprendi la partita", "Continua da dove eri rimasto", func(): _riprendi(salvata)])
-	var sg := rete.carica("bios_genesis")
-	if sg != "":
-		B.append(["Riprendi Bios: Genesis", "Continua la partita di Genesis in corso", func(): _genesis(false, sg)])
-	B.append(["Nuova partita", "Su questo schermo: contro l'IA o passandovi il dispositivo", func(): modo = "locale"; _prepara()])
-	B.append(["Bios: Genesis", "Il primo gioco della trilogia: l'origine della vita", func(): _genesis(false)])
-	B.append(["Campagna della trilogia", "Genesis, poi Megafauna: i risultati passano da un gioco all'altro", func(): _genesis(true)])
-	B.append(["Sulla TV con i telefoni", "Lo schermo fa da tavolo, ognuno gioca dal suo telefono con il QR code", func(): modo = "tv"; _prepara()])
-	B.append(["Tutorial guidato", "Dente e Artiglio con una guida che consiglia ogni mossa", func(): _tutorial("dente")])
-	B.append(["Tutorial Achterbahn", "Il gioco completo con il clima, guidato mossa per mossa", func(): _tutorial("achterbahn")])
-	B.append(["Regolamento illustrato", "Le regole di Dente e Artiglio e del gioco completo Achterbahn", func(): _regole()])
-	B.append(["Riprendi con un codice", "Partita salvata online: il tuo codice è %s" % codice_partita, func(): _chiedi_codice()])
+	if _sotto_menu == "":
+		if salvata != "":
+			B.append(["Riprendi Bios: Megafauna", "Continua la partita di Megafauna da dove eri rimasto", func(): _riprendi(salvata)])
+		var sg := rete.carica("bios_genesis")
+		if sg != "":
+			B.append(["Riprendi Bios: Genesis", "Continua la partita di Genesis in corso", func(): _genesis(false, sg)])
+		var so := rete.carica("bios_origins")
+		if so != "":
+			B.append(["Riprendi Bios: Origins", "Continua la partita di Origins in corso", func(): _origins(false, {}, so)])
+		B.append(["Bios: Genesis", "1. L'origine della vita, da 4 miliardi di anni fa", func(): _genesis(false)])
+		B.append(["Bios: Megafauna", "2. Specie ed emozioni: partita, TV con i telefoni, tutorial", func(): _sotto_menu = "mega"; _menu()])
+		B.append(["Bios: Origins", "3. L'evoluzione della coscienza, dall'uscita dall'Africa a oggi", func(): _origins(false)])
+		B.append(["Campagna della trilogia", "Genesis, Megafauna e Origins: i risultati passano da un gioco all'altro", func(): _genesis(true)])
+	else:
+		B.append(["Nuova partita", "Su questo schermo: contro l'IA o passandovi il dispositivo", func(): modo = "locale"; _prepara()])
+		B.append(["Sulla TV con i telefoni", "Lo schermo fa da tavolo, ognuno gioca dal suo telefono con il QR code", func(): modo = "tv"; _prepara()])
+		B.append(["Tutorial guidato", "Dente e Artiglio con una guida che consiglia ogni mossa", func(): _tutorial("dente")])
+		B.append(["Tutorial Achterbahn", "Il gioco completo con il clima, guidato mossa per mossa", func(): _tutorial("achterbahn")])
+		B.append(["Regolamento illustrato", "Le regole di Dente e Artiglio e del gioco completo Achterbahn", func(): _regole()])
+		B.append(["Riprendi con un codice", "Partita salvata online: il tuo codice è %s" % codice_partita, func(): _chiedi_codice()])
+		B.append(["Indietro", "Torna alla scelta del gioco della trilogia", func(): _sotto_menu = ""; _menu()])
 	var bh := minf((H * 0.82) / B.size() - 12, 104)
 	var y := H * 0.08
 	for b in B:
@@ -191,10 +230,76 @@ func _genesis(camp: bool, ripresa := "") -> void:
 	gen.in_campagna = camp
 	add_child(gen)
 	move_child(gen, strato.get_index())
-	gen.esci.connect(func(): gen.queue_free(); gen = null; _menu())
+	gen.esci.connect(func(): gen.queue_free(); gen = null; _sotto_menu = ""; _menu())
 	gen.campagna.connect(_da_genesis)
 	if ripresa == "" or not gen.riprendi(ripresa):
 		gen.prepara()
+
+# ---------------------------------------------------------------- Bios: Origins
+var ori: OriMain
+
+func _origins(camp: bool, dati := {}, ripresa := "") -> void:
+	schermata = "origins"
+	UI.svuota(strato)
+	tav.visible = false
+	if ori:
+		ori.queue_free()
+	ori = OriMain.new()
+	ori.rete = rete
+	ori.in_campagna = camp
+	ori.campagna_dati = dati
+	add_child(ori)
+	move_child(ori, strato.get_index())
+	ori.esci.connect(func(): ori.queue_free(); ori = null; _sotto_menu = ""; _menu())
+	if ripresa == "" or not ori.riprendi(ripresa):
+		if camp:
+			# i posti seguono i colori dei phylum di Megafauna (stesse lettere)
+			var posti := []
+			for c in ["B", "W", "O", "G"]:
+				if dati.has(c):
+					posti.append({"col": c, "tipo": str(dati[c].get("tipo", "ia2")), "nome": str(dati[c].get("nome", ""))})
+				else:
+					posti.append({"col": c, "tipo": "nessuno", "nome": ""})
+			ori.scelte.posti = posti
+		ori.prepara()
+
+## Fine di Megafauna in campagna: forma del creeple, emozioni e punti ultimi passano a Origins (C6).
+func _verso_origins() -> void:
+	var ris := _risultato_campagna()
+	var dati := {}
+	var punti := []
+	for x in ris:
+		punti.append(int(x.punti))
+	for g in ris.size():
+		var x: Dictionary = ris[g]
+		var p: Dictionary = m.s.giocatori[g]
+		var forma := ""
+		var nome_f := ""
+		var emo := -1
+		var con_ling := false
+		for f in Motore.FORME:
+			var sp = p.specie.get(f)
+			if sp == null:
+				continue
+			var ne: int = m.emozioni(sp).size()
+			var ling: bool = m.ha_linguaggio(sp)
+			if (ling and not con_ling) or (ling == con_ling and ne > emo):
+				forma = f
+				nome_f = Motore.NOME_FORMA_PL[f]
+				emo = ne
+				con_ling = ling
+		var ult := 0
+		for q in m.s.giocatori:
+			if int(q.get("genesi_punti", 0)) < int(p.get("genesi_punti", 0)):
+				ult += 1
+		for y in punti:
+			if int(y) < int(x.punti):
+				ult += 1
+		dati[str(p.col)] = {"forma": forma, "forma_nome": nome_f if nome_f != "" else "nessuna specie", "emozioni": maxi(0, emo), "ult": ult,
+			"nome": p.nome, "tipo": ("umano" if not p.ia else "ia%d" % int(p.get("liv", 2)))}
+	rete.salva("bios_partita", "")
+	salvata = ""
+	_origins(true, dati)
 
 ## Fine di Genesis in campagna: i macroorganismi decidono i phylum di Megafauna, il resto diventa la dote iniziale.
 func _da_genesis(ris: Array) -> void:
@@ -916,10 +1021,16 @@ func _fine() -> void:
 	var by := py + ph - 86
 	var bw := (pw - 60 - 3 * 16) / 4.0
 	var fs := 22 if bw >= 260 else 18
+	var trilogia: bool = bool(scelte.get("trilogia", false)) and m.s.get("campagna", false)
+	if trilogia:
+		bw = (pw - 60 - 4 * 16) / 5.0
+		fs = 20 if bw >= 240 else 16
 	UI.metti(c, UI.bottone("Menu", func(): rete.chiudi(); _menu(), fs), Rect2(px + 30, by, bw, 60))
 	UI.metti(c, UI.bottone("Rivedi il tabellone", _rivedi_tabellone, fs, UI.OCRA), Rect2(px + 30 + (bw + 16), by, bw, 60))
 	UI.metti(c, UI.bottone("Replay della partita", _avvia_replay, fs, UI.OCRA), Rect2(px + 30 + 2 * (bw + 16), by, bw, 60))
 	UI.metti(c, UI.bottone("Scarica il risultato" if m.s.get("campagna", false) else "Scarica il LOG per l'IA", _scarica_log, fs, UI.LIME), Rect2(px + 30 + 3 * (bw + 16), by, bw, 60))
+	if trilogia:
+		UI.metti(c, UI.bottone("Continua in Bios: Origins", _verso_origins, fs, UI.LIME), Rect2(px + 30 + 4 * (bw + 16), by, bw, 60))
 
 # il tabellone a fine partita: si parte dallo stato finale e si può sfogliare turno per turno
 func _applica_storia(copia, x: Dictionary) -> void:
