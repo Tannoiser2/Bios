@@ -1,5 +1,5 @@
 extends Control
-## Menu, preparazione, partita (sullo schermo, sulla TV con i telefoni, tutorial), IA, rete e salvataggi.
+## Menu, preparazione, partita (sullo schermo, tutorial), IA, rete e salvataggi.
 
 const NOMI_IA := {"G": "Gaia", "O": "Ostrea", "B": "Blatta", "W": "Wallace"}
 const VERSIONE_SALVA := 1
@@ -139,7 +139,7 @@ func _menu() -> void:
 	var c := _pagina()
 	var W := _dim().x
 	var H := _dim().y
-	if _sotto_menu == "":
+	if _sotto_menu in ["", "gen", "ori"]:
 		_lato_trilogia(c, W, H)
 	else:
 		_lato_megafauna(c, W, H)
@@ -190,13 +190,22 @@ func _bottoni_menu(c: Control, W: float, H: float) -> void:
 		var so := rete.carica("bios_origins")
 		if so != "":
 			B.append(["Riprendi Bios: Origins", "Continua la partita di Origins in corso", func(): _origins(false, {}, so)])
-		B.append(["Bios: Genesis", "1. L'origine della vita, da 4 miliardi di anni fa", func(): _genesis(false)])
-		B.append(["Bios: Megafauna", "2. Specie ed emozioni: partita, TV con i telefoni, tutorial", func(): _sotto_menu = "mega"; _menu()])
-		B.append(["Bios: Origins", "3. L'evoluzione della coscienza, dall'uscita dall'Africa a oggi", func(): _origins(false)])
+		B.append(["Bios: Genesis", "1. L'origine della vita: partita, tutorial, regole", func(): _sotto_menu = "gen"; _menu()])
+		B.append(["Bios: Megafauna", "2. Specie ed emozioni: partita, tutorial, regole", func(): _sotto_menu = "mega"; _menu()])
+		B.append(["Bios: Origins", "3. L'evoluzione della coscienza: partita, tutorial, regole", func(): _sotto_menu = "ori"; _menu()])
 		B.append(["Campagna della trilogia", "Genesis, Megafauna e Origins: i risultati passano da un gioco all'altro", func(): _genesis(true)])
+	elif _sotto_menu == "gen":
+		B.append(["Nuova partita di Genesis", "Da 4 miliardi di anni fa: contro l'IA, tra amici o tutti IA", func(): _genesis(false)])
+		B.append(["Tutorial guidato", "Partita intera: la guida spiega ogni fase e consiglia le mosse", func(): _genesis(false, "", "tutorial")])
+		B.append(["Regolamento illustrato", "Le regole di Bios: Genesis a pagine", func(): _genesis(false, "", "regole")])
+		B.append(["Indietro", "Torna alla scelta del gioco della trilogia", func(): _sotto_menu = ""; _menu()])
+	elif _sotto_menu == "ori":
+		B.append(["Nuova partita di Origins", "Da 100.000 anni fa: contro l'IA, tra amici o tutti IA", func(): _origins(false)])
+		B.append(["Tutorial guidato", "Partita intera: la guida spiega ogni fase e consiglia le mosse", func(): _origins(false, {}, "", "tutorial")])
+		B.append(["Regolamento illustrato", "Le regole di Bios: Origins a pagine", func(): _origins(false, {}, "", "regole")])
+		B.append(["Indietro", "Torna alla scelta del gioco della trilogia", func(): _sotto_menu = ""; _menu()])
 	else:
 		B.append(["Nuova partita", "Su questo schermo: contro l'IA o passandovi il dispositivo", func(): modo = "locale"; _prepara()])
-		B.append(["Sulla TV con i telefoni", "Lo schermo fa da tavolo, ognuno gioca dal suo telefono con il QR code", func(): modo = "tv"; _prepara()])
 		B.append(["Tutorial guidato", "Dente e Artiglio con una guida che consiglia ogni mossa", func(): _tutorial("dente")])
 		B.append(["Tutorial Achterbahn", "Il gioco completo con il clima, guidato mossa per mossa", func(): _tutorial("achterbahn")])
 		B.append(["Regolamento illustrato", "Le regole di Dente e Artiglio e del gioco completo Achterbahn", func(): _regole()])
@@ -219,7 +228,7 @@ func _bottoni_menu(c: Control, W: float, H: float) -> void:
 # ---------------------------------------------------------------- Bios: Genesis e campagna della trilogia
 var gen: GenMain
 
-func _genesis(camp: bool, ripresa := "") -> void:
+func _genesis(camp: bool, ripresa := "", come := "") -> void:
 	schermata = "genesis"
 	UI.svuota(strato)
 	tav.visible = false
@@ -230,15 +239,20 @@ func _genesis(camp: bool, ripresa := "") -> void:
 	gen.in_campagna = camp
 	add_child(gen)
 	move_child(gen, strato.get_index())
-	gen.esci.connect(func(): gen.queue_free(); gen = null; _sotto_menu = ""; _menu())
+	gen.esci.connect(func(): gen.queue_free(); gen = null; _sotto_menu = "" if camp else "gen"; _menu())
 	gen.campagna.connect(_da_genesis)
-	if ripresa == "" or not gen.riprendi(ripresa):
+	if come == "tutorial":
+		gen.tutorial_intro()
+	elif come == "regole":
+		gen.solo_regole = true
+		gen.regole()
+	elif ripresa == "" or not gen.riprendi(ripresa):
 		gen.prepara()
 
 # ---------------------------------------------------------------- Bios: Origins
 var ori: OriMain
 
-func _origins(camp: bool, dati := {}, ripresa := "") -> void:
+func _origins(camp: bool, dati := {}, ripresa := "", come := "") -> void:
 	schermata = "origins"
 	UI.svuota(strato)
 	tav.visible = false
@@ -250,7 +264,14 @@ func _origins(camp: bool, dati := {}, ripresa := "") -> void:
 	ori.campagna_dati = dati
 	add_child(ori)
 	move_child(ori, strato.get_index())
-	ori.esci.connect(func(): ori.queue_free(); ori = null; _sotto_menu = ""; _menu())
+	ori.esci.connect(func(): ori.queue_free(); ori = null; _sotto_menu = "" if camp else "ori"; _menu())
+	if come == "tutorial":
+		ori.tutorial_intro()
+		return
+	if come == "regole":
+		ori.solo_regole = true
+		ori.regole()
+		return
 	if ripresa == "" or not ori.riprendi(ripresa):
 		if camp:
 			# i posti seguono i colori dei phylum di Megafauna (stesse lettere)

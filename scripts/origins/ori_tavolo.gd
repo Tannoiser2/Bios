@@ -23,6 +23,12 @@ var _bers_mappa := {}
 var _bers_mercato := {}     # "C0" -> [k]
 var _pagina := 0
 var _ultimo_tipo := ""
+# tutorial: guida
+var guida := false
+var consiglio := -1
+var _chiave_cons := ""
+var fasi_viste := {}
+var _cons_mercato := ""
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -60,6 +66,7 @@ func aggiorna(mm: OriMotore) -> void:
 		_pagina = 0
 		_ultimo_tipo = tipo
 	_calcola_bersagli()
+	_calcola_consiglio()
 	var top := clampf(H * 0.06, 46, 66)
 	_barra(Rect2(0, 0, W, top))
 	var dx := clampf(W * 0.31, 400, 620)
@@ -68,6 +75,15 @@ func aggiorna(mm: OriMotore) -> void:
 	mappa.position = Vector2(8, top + 6)
 	mappa.size = Vector2(bw, H - top - dec_h - 20)
 	mappa.bersagli = _bers_mappa
+	mappa.consiglio = ""
+	_cons_mercato = ""
+	if consiglio >= 0:
+		for ch in _bers_mappa:
+			if (_bers_mappa[ch] as Array).has(consiglio):
+				mappa.consiglio = ch
+		for ch in _bers_mercato:
+			if (_bers_mercato[ch] as Array).has(consiglio):
+				_cons_mercato = ch
 	mappa.imposta(m)
 	var cornice := UI.pannello(Color.TRANSPARENT, Color(0.1, 0.08, 0.06), 3, 6, false)
 	cornice.mouse_filter = MOUSE_FILTER_IGNORE
@@ -83,6 +99,76 @@ func aggiorna(mm: OriMotore) -> void:
 	_mercato(Rect2(x0, y, dx, merc_h))
 	y += merc_h + 6
 	_giocatori(Rect2(x0, y, dx, H - y - 8))
+	if guida and mio_turno() and not m.s.rich.is_empty() and not fasi_viste.has(str(m.s.rich.tipo)):
+		fasi_viste[str(m.s.rich.tipo)] = true
+		mostra_fase(str(m.s.rich.tipo))
+
+func _calcola_consiglio() -> void:
+	if not guida or m.s.rich.is_empty() or not mio_turno():
+		consiglio = -1
+		_chiave_cons = ""
+		return
+	var r: Dictionary = m.s.rich
+	var ch := "%d|%d|%s|%s|%d" % [int(m.s.giro), int(m.s.turno), r.tipo, r.testo, (r.opz as Array).size()]
+	if ch == _chiave_cons:
+		return
+	_chiave_cons = ch
+	consiglio = OriIA.scegli(m.copia(), 3) if (r.opz as Array).size() > 1 else 0
+
+func mostra_fase(tipo: String) -> void:
+	var f: Array = OriGuida.fase(tipo)
+	var dim := Vector2(minf(W * 0.62, 900), minf(H * 0.62, 520))
+	var p := _finestra(dim)
+	var r: Rect2 = p.get_meta("r")
+	UI.metti(p, UI.titolo(("La guida · %s" % f[0]).to_upper(), 26 if r.size.x > 700 else 20), Rect2(24, 18, r.size.x - 48, 40))
+	var fs := 21 if r.size.x > 700 else 17
+	while fs > 13 and UI.font_txt.get_multiline_string_size(f[1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 48, fs).y > r.size.y - 160:
+		fs -= 1
+	UI.metti(p, UI.testo(f[1], fs), Rect2(24, 70, r.size.x - 48, r.size.y - 150))
+	UI.metti(p, UI.bottone("Ho capito", chiudi, 24, UI.LIME), Rect2(r.size.x - 244, r.size.y - 74, 220, 56))
+
+func _pannello_guida(r: Rect2) -> void:
+	UI.metti(_pannello, UI.pannello(Color(0.12, 0.17, 0.14), Color(0.85, 0.7, 0.2), 2, 10, false), r)
+	var x := r.position.x + 12
+	var w := r.size.x - 24
+	var y := r.position.y + 8
+	var fs := int(clampf(r.size.y * 0.068, 13, 18))
+	var rich: Dictionary = m.s.rich
+	if m.s.fine or rich.is_empty() or not mio_turno():
+		UI.metti(_pannello, UI.testo("LA GUIDA", fs + 2, Color(0.95, 0.8, 0.3), UI.font_cond_b, false), Rect2(x, y, w, fs + 8))
+		y += fs + 10
+		var chi := "" if rich.is_empty() else "È il turno di %s: guarda cosa fa, qui sotto il diario della partita." % m.nome(int(rich.g))
+		var max_r := int((r.end.y - y - fs * 2.6) / (fs + 3))
+		var t := chi + "\n" + "\n".join(m.s.diario.slice(-maxi(1, max_r)))
+		var l := UI.testo(t, fs - 1, Color(0.88, 0.88, 0.80), UI.font_cond, true)
+		l.clip_text = true
+		l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		UI.metti(_pannello, l, Rect2(x, y, w, r.end.y - y - 8))
+		return
+	var f: Array = OriGuida.fase(str(rich.tipo))
+	UI.metti(_pannello, UI.testo(("La guida · " + f[0]).to_upper(), fs + 1, Color(0.95, 0.8, 0.3), UI.font_cond_b, false), Rect2(x, y, w, fs + 8))
+	y += fs + 10
+	var bh := clampf(r.size.y * 0.17, 34, 46)
+	var cons := ""
+	if consiglio >= 0 and consiglio < (rich.opz as Array).size():
+		cons = "Ti consiglio: %s.\n%s" % [str(rich.opz[consiglio].t), OriGuida.perche(m, consiglio)]
+		if mappa.consiglio != "":
+			cons += "\nÈ il punto cerchiato di verde sulla mappa."
+		elif _cons_mercato != "":
+			cons += "\nÈ l'idea bordata di verde nel mercato."
+	var hh := r.end.y - y - bh - 14
+	var fs2 := fs
+	while fs2 > 11 and UI.font_txt.get_multiline_string_size(cons, HORIZONTAL_ALIGNMENT_LEFT, w, fs2).y > hh:
+		fs2 -= 1
+	var l2 := UI.testo(cons, fs2, Color(0.95, 0.94, 0.88), UI.font_txt, true)
+	l2.clip_text = true
+	UI.metti(_pannello, l2, Rect2(x, y, w, hh))
+	var by := r.end.y - bh - 8
+	var t2 := str(rich.tipo)
+	UI.metti(_pannello, UI.bottone("Spiegami la fase", func(): mostra_fase(t2), int(bh * 0.4), UI.CARTA2), Rect2(x, by, w * 0.45, bh))
+	if consiglio >= 0:
+		var kk := consiglio
+		UI.metti(_pannello, UI.bottone("Fai la mossa consigliata", func(): chiudi(); scelta.emit(kk), int(bh * 0.4), UI.OCRA), Rect2(x + w * 0.47, by, w * 0.53, bh))
 
 func _barra(r: Rect2) -> void:
 	var b := UI.pannello(Color(0.10, 0.07, 0.05, 0.94), Color.TRANSPARENT, 0, 0, false)
@@ -232,12 +318,13 @@ func _mercato(r: Rect2) -> void:
 			var cc: Dictionary = c
 			var chiave := "%s%d" % [d, row]
 			var evid := _bers_mercato.has(chiave)
-			UI.metti(_pannello, Disegno.new(func(dc: Control): _disegna_idea(dc, cc, evid)), rr)
+			var cons := chiave == _cons_mercato and _cons_mercato != ""
+			UI.metti(_pannello, Disegno.new(func(dc: Control): _disegna_idea(dc, cc, evid, cons)), rr)
 			var dd := d
 			var rw := row
 			UI.metti(_pannello, _bottone_invisibile(func(): _tocca_idea(dd, rw)), rr)
 
-func _disegna_idea(ci: Control, c: Dictionary, evid: bool) -> void:
+func _disegna_idea(ci: Control, c: Dictionary, evid: bool, cons := false) -> void:
 	var w := ci.size.x
 	var h := ci.size.y
 	var d: String = c.d
@@ -259,6 +346,8 @@ func _disegna_idea(ci: Control, c: Dictionary, evid: bool) -> void:
 			ci.draw_arc(p, rr, 0, TAU, 16, Color(0.95, 0.9, 0.7) if m.col(g) == "B" else Color(0.1, 0.1, 0.1), 1.5)
 			x += rr * 2 + 3
 	ci.draw_rect(Rect2(0, 0, w, h), Color(1, 0.8, 0.1) if evid else Color(0.1, 0.1, 0.1), false, 4 if evid else 1)
+	if cons:
+		ci.draw_rect(Rect2(3, 3, w - 6, h - 6), Color(0.2, 0.85, 0.35), false, 6)
 
 func _tocca_idea(d: String, row: int) -> void:
 	var ch := "%s%d" % [d, row]
@@ -330,14 +419,17 @@ func _decisione(r: Rect2) -> void:
 	UI.metti(_pannello, UI.pannello(Color(0.96, 0.94, 0.89, 0.97), Color.TRANSPARENT, 0, 12, true), r)
 	var s: Dictionary = m.s
 	var rich: Dictionary = s.rich
-	var dw := r.size.x * 0.33
-	UI.metti(_pannello, UI.pannello(Color(0.14, 0.12, 0.10), Color.TRANSPARENT, 0, 10, false), Rect2(r.end.x - dw - 8, r.position.y + 8, dw, r.size.y - 16))
-	var fs_d := int(clampf(r.size.y * 0.065, 12, 16))
-	var max_r := int((r.size.y - 24) / (fs_d + 4))
-	var dl := UI.testo("\n".join(s.diario.slice(-max_r)), fs_d, Color(0.88, 0.85, 0.78), UI.font_cond, true)
-	dl.clip_text = true
-	dl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	UI.metti(_pannello, dl, Rect2(r.end.x - dw, r.position.y + 12, dw - 16, r.size.y - 24))
+	var dw := r.size.x * (0.42 if guida else 0.33)
+	if guida:
+		_pannello_guida(Rect2(r.end.x - dw - 8, r.position.y + 8, dw, r.size.y - 16))
+	else:
+		UI.metti(_pannello, UI.pannello(Color(0.14, 0.12, 0.10), Color.TRANSPARENT, 0, 10, false), Rect2(r.end.x - dw - 8, r.position.y + 8, dw, r.size.y - 16))
+		var fs_d := int(clampf(r.size.y * 0.065, 12, 16))
+		var max_r := int((r.size.y - 24) / (fs_d + 4))
+		var dl := UI.testo("\n".join(s.diario.slice(-max_r)), fs_d, Color(0.88, 0.85, 0.78), UI.font_cond, true)
+		dl.clip_text = true
+		dl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		UI.metti(_pannello, dl, Rect2(r.end.x - dw, r.position.y + 12, dw - 16, r.size.y - 24))
 	var lw := r.size.x - dw - 32
 	var x0 := r.position.x + 14
 	if s.fine:
@@ -418,6 +510,8 @@ func _decisione(r: Rect2) -> void:
 		var colb := UI.CARTA2 if x.k in ["passa", "salta", "basta"] else UI.CARTA
 		if x.k in ["sfida", "cometa", "offri"]:
 			colb = UI.LIME
+		if guida:
+			colb = UI.OCRA if k == consiglio else UI.CARTA
 		var kk: int = k
 		var b := UI.bottone(x.t, func(): chiudi(); scelta.emit(kk), fsb, colb)
 		b.clip_text = true

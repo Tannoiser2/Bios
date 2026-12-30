@@ -21,6 +21,12 @@ var W := 1920.0
 var H := 1080.0
 var _bersagli := {}       # chiave (rid o id) -> [indici delle opzioni]
 var _ultimo := ""
+# tutorial: guida
+var guida := false
+var consiglio := -1
+var cons_chiave := ""
+var _chiave_cons := ""
+var fasi_viste := {}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -49,6 +55,7 @@ func aggiorna(mm: GenMotore) -> void:
 	H = size.y
 	UI.svuota(_pannello)
 	_calcola_bersagli()
+	_calcola_consiglio()
 	var top := clampf(H * 0.075, 52, 80)
 	_barra(Rect2(0, 0, W, top))
 	var dx := clampf(W * 0.36, 330, 700)
@@ -57,6 +64,78 @@ func aggiorna(mm: GenMotore) -> void:
 	_tabellone(Rect2(8, top + 6, bw, H - top - dec_h - 20))
 	_decisione(Rect2(8, H - dec_h - 8, bw, dec_h))
 	_giocatori(Rect2(W - dx - 8, top + 6, dx, H - top - 14))
+	if guida and mio_turno() and not m.s.rich.is_empty() and not fasi_viste.has(str(m.s.rich.tipo)):
+		fasi_viste[str(m.s.rich.tipo)] = true
+		mostra_fase(str(m.s.rich.tipo))
+
+func _calcola_consiglio() -> void:
+	if not guida or m.s.rich.is_empty() or not mio_turno():
+		consiglio = -1
+		cons_chiave = ""
+		_chiave_cons = ""
+		return
+	var r: Dictionary = m.s.rich
+	var ch := "%d|%s|%s|%d|%d" % [int(m.s.get("turno", 0)), r.tipo, r.testo, (r.opz as Array).size(), m.s.diario.size()]
+	if ch != _chiave_cons:
+		_chiave_cons = ch
+		consiglio = GenIA.scegli(m.copia(), 3) if (r.opz as Array).size() > 1 else 0
+	cons_chiave = ""
+	for c in _bersagli:
+		if (_bersagli[c] as Array).has(consiglio):
+			cons_chiave = c
+
+func mostra_fase(tipo: String) -> void:
+	var f: Array = GenGuida.fase(tipo)
+	var dim := Vector2(minf(W * 0.62, 900), minf(H * 0.66, 560))
+	var p := _finestra(dim)
+	var r: Rect2 = p.get_meta("r")
+	UI.metti(p, UI.titolo(("La guida · %s" % f[0]).to_upper(), 26 if r.size.x > 700 else 20), Rect2(24, 18, r.size.x - 48, 40))
+	var fs := 21 if r.size.x > 700 else 17
+	while fs > 13 and UI.font_txt.get_multiline_string_size(f[1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 48, fs).y > r.size.y - 160:
+		fs -= 1
+	UI.metti(p, UI.testo(f[1], fs), Rect2(24, 70, r.size.x - 48, r.size.y - 150))
+	UI.metti(p, UI.bottone("Ho capito", chiudi, 24, UI.LIME), Rect2(r.size.x - 244, r.size.y - 74, 220, 56))
+
+func _pannello_guida(r: Rect2) -> void:
+	UI.metti(_pannello, UI.pannello(Color(0.10, 0.15, 0.17), Color(0.85, 0.7, 0.2), 2, 10, false), r)
+	var x := r.position.x + 12
+	var w := r.size.x - 24
+	var y := r.position.y + 8
+	var fs := int(clampf(r.size.y * 0.075, 13, 18))
+	var rich: Dictionary = m.s.rich
+	if m.s.fine or rich.is_empty() or not mio_turno():
+		UI.metti(_pannello, UI.testo("LA GUIDA", fs + 2, Color(0.95, 0.8, 0.3), UI.font_cond_b, false), Rect2(x, y, w, fs + 8))
+		y += fs + 10
+		var chi := "" if rich.is_empty() else "È il turno di %s: guarda cosa fa, qui sotto il diario della partita." % m.nome(int(rich.g))
+		var max_r := int((r.end.y - y - fs * 2.6) / (fs + 3))
+		var t := chi + "\n" + "\n".join(m.s.diario.slice(-maxi(1, max_r)))
+		var l := UI.testo(t, fs - 1, Color(0.88, 0.88, 0.80), UI.font_cond, true)
+		l.clip_text = true
+		l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		UI.metti(_pannello, l, Rect2(x, y, w, r.end.y - y - 8))
+		return
+	var f: Array = GenGuida.fase(str(rich.tipo))
+	UI.metti(_pannello, UI.testo(("La guida · " + f[0]).to_upper(), fs + 1, Color(0.95, 0.8, 0.3), UI.font_cond_b, false), Rect2(x, y, w, fs + 8))
+	y += fs + 10
+	var bh := clampf(r.size.y * 0.19, 34, 46)
+	var cons := ""
+	if consiglio >= 0 and consiglio < (rich.opz as Array).size():
+		cons = "Ti consiglio: %s.\n%s" % [str(rich.opz[consiglio].t), GenGuida.perche(m, consiglio)]
+		if cons_chiave != "":
+			cons += "\nTocca %s bordato di verde sul tabellone." % ("il rifugio" if cons_chiave.begins_with("r") else "l'organismo")
+	var hh := r.end.y - y - bh - 14
+	var fs2 := fs
+	while fs2 > 11 and UI.font_txt.get_multiline_string_size(cons, HORIZONTAL_ALIGNMENT_LEFT, w, fs2).y > hh:
+		fs2 -= 1
+	var l2 := UI.testo(cons, fs2, Color(0.95, 0.94, 0.88), UI.font_txt, true)
+	l2.clip_text = true
+	UI.metti(_pannello, l2, Rect2(x, y, w, hh))
+	var by := r.end.y - bh - 8
+	var t2 := str(rich.tipo)
+	UI.metti(_pannello, UI.bottone("Spiegami la fase", func(): mostra_fase(t2), int(bh * 0.4), UI.CARTA2), Rect2(x, by, w * 0.45, bh))
+	if consiglio >= 0:
+		var kk := consiglio
+		UI.metti(_pannello, UI.bottone("Fai la mossa consigliata", func(): chiudi(); scelta.emit(kk), int(bh * 0.4), UI.OCRA), Rect2(x + w * 0.47, by, w * 0.53, bh))
 
 func _barra(r: Rect2) -> void:
 	var b := UI.pannello(Color(0.04, 0.07, 0.12, 0.92), Color.TRANSPARENT, 0, 0, false)
@@ -231,6 +310,10 @@ func _rifugio(rid: String, r: Rect2) -> void:
 		var ev := UI.pannello(Color(1, 1, 1, 0), UI.OCRA, maxi(3, int(5 * sc * 2)), 6, false)
 		ev.mouse_filter = MOUSE_FILTER_IGNORE
 		UI.metti(_pannello, ev, r.grow(2))
+	if cons_chiave == rid and rid != "":
+		var ev2 := UI.pannello(Color(1, 1, 1, 0), Color(0.25, 0.9, 0.4), 7, 8, false)
+		ev2.mouse_filter = MOUSE_FILTER_IGNORE
+		UI.metti(_pannello, ev2, r.grow(7))
 	var bt := Button.new()
 	bt.flat = true
 	bt.focus_mode = FOCUS_NONE
@@ -261,16 +344,19 @@ func _decisione(r: Rect2) -> void:
 	UI.metti(_pannello, p, r)
 	var s: Dictionary = m.s
 	var rich: Dictionary = s.rich
-	var dw := r.size.x * 0.34
-	# diario a destra
-	var di := UI.pannello(Color(0.12, 0.13, 0.15), Color.TRANSPARENT, 0, 10, false)
-	UI.metti(_pannello, di, Rect2(r.end.x - dw - 8, r.position.y + 8, dw, r.size.y - 16))
-	var righe: Array = s.diario.slice(-7)
-	var fs_d := int(clampf(r.size.y * 0.075, 12, 17))
-	var dl := UI.testo("\n".join(righe), fs_d, Color(0.86, 0.84, 0.78), UI.font_cond, true)
-	dl.clip_text = true
-	dl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	UI.metti(_pannello, dl, Rect2(r.end.x - dw, r.position.y + 12, dw - 16, r.size.y - 24))
+	var dw := r.size.x * (0.44 if guida else 0.34)
+	if guida:
+		_pannello_guida(Rect2(r.end.x - dw - 8, r.position.y + 8, dw, r.size.y - 16))
+	else:
+		# diario a destra
+		var di := UI.pannello(Color(0.12, 0.13, 0.15), Color.TRANSPARENT, 0, 10, false)
+		UI.metti(_pannello, di, Rect2(r.end.x - dw - 8, r.position.y + 8, dw, r.size.y - 16))
+		var righe: Array = s.diario.slice(-7)
+		var fs_d := int(clampf(r.size.y * 0.075, 12, 17))
+		var dl := UI.testo("\n".join(righe), fs_d, Color(0.86, 0.84, 0.78), UI.font_cond, true)
+		dl.clip_text = true
+		dl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		UI.metti(_pannello, dl, Rect2(r.end.x - dw, r.position.y + 12, dw - 16, r.size.y - 24))
 	var lw := r.size.x - dw - 32
 	var x0 := r.position.x + 14
 	if s.fine:
@@ -324,6 +410,8 @@ func _decisione(r: Rect2) -> void:
 		var colb := UI.LIME if x.k in ["si", "gaia"] else (UI.CARTA2 if x.k in ["passa", "no"] else UI.CARTA)
 		if x.k == "medea":
 			colb = Color(0.85, 0.5, 0.45)
+		if guida:
+			colb = UI.OCRA if k == consiglio else UI.CARTA
 		var kk := k
 		var b := UI.bottone(x.t, func(): chiudi(); scelta.emit(kk), fsb, colb)
 		b.clip_text = true
@@ -364,7 +452,10 @@ func _tocca_bersaglio(ch: String) -> void:
 	for k in opz:
 		var x: Dictionary = m.s.rich.opz[k]
 		var kk: int = k
-		var b := UI.bottone(x.t, func(): chiudi(); scelta.emit(kk), int(clampf(bh * 0.4, 14, 21)), UI.LIME if x.k in ["bionte", "macro", "parassita", "mut", "promuovi", "organo"] else UI.CARTA)
+		var cb := UI.LIME if x.k in ["bionte", "macro", "parassita", "mut", "promuovi", "organo"] else UI.CARTA
+		if guida:
+			cb = UI.OCRA if k == consiglio else UI.CARTA
+		var b := UI.bottone(x.t, func(): chiudi(); scelta.emit(kk), int(clampf(bh * 0.4, 14, 21)), cb)
 		UI.metti(f, b, Rect2(20, y, r.size.x - 40, bh))
 		y += bh + 6
 	UI.metti(f, UI.bottone("Guarda da vicino", func(): (lente_rifugio(ch) if ch.begins_with("r") else lente_organismo(ch)), 19, UI.CARTA2), Rect2(20, r.size.y - 66, (r.size.x - 50) / 2, 50))
@@ -482,6 +573,10 @@ func _mini_org(id: String, r: Rect2) -> void:
 		var ev := UI.pannello(Color(1, 1, 1, 0), UI.OCRA, 4, 6, false)
 		ev.mouse_filter = MOUSE_FILTER_IGNORE
 		UI.metti(_pannello, ev, r.grow(2))
+	if cons_chiave == id and id != "":
+		var ev2 := UI.pannello(Color(1, 1, 1, 0), Color(0.25, 0.9, 0.4), 6, 8, false)
+		ev2.mouse_filter = MOUSE_FILTER_IGNORE
+		UI.metti(_pannello, ev2, r.grow(6))
 	var bt := Button.new()
 	bt.flat = true
 	bt.focus_mode = FOCUS_NONE

@@ -10,6 +10,7 @@ const R := 110.5
 const CLIMA_COL := {"W": Color(0.95, 0.97, 1.0), "B": Color(0.25, 0.55, 0.85), "O": Color(0.93, 0.58, 0.18), "G": Color(0.30, 0.66, 0.30)}
 
 var m: OriMotore
+var consiglio := ""         # bersaglio consigliato dalla guida del tutorial
 var bersagli := {}          # "s123" / "h45" -> [indici opzioni]
 var evid_spot := -1          # ultimo spot toccato (per l'evidenziazione)
 var off := Vector2.ZERO
@@ -114,6 +115,23 @@ func _draw() -> void:
 			var c5 := Vector2(sp2.x, sp2.y)
 			draw_circle(c5, 20, Color(1, 0.85, 0.1, 0.35 + 0.3 * puls))
 			draw_arc(c5, 30, 0, TAU, 32, Color(1, 0.85, 0.1, 0.7 + 0.3 * puls), 7)
+	# consiglio della guida
+	if consiglio != "":
+		var cc2 := Vector2.ZERO
+		var ok := false
+		if consiglio.begins_with("s"):
+			var sp3: Dictionary = spot.get(int(consiglio.substr(1)), {})
+			if not sp3.is_empty():
+				cc2 = Vector2(sp3.x, sp3.y)
+				ok = true
+		elif es.has(int(consiglio.substr(1))):
+			var e4: Dictionary = es[int(consiglio.substr(1))]
+			cc2 = Vector2(e4.cx, e4.cy)
+			ok = true
+		if ok:
+			var rr2 := (R * 0.95 if consiglio.begins_with("h") else 44.0) + 6 * puls
+			draw_arc(cc2, rr2, 0, TAU, 48, Color(0.1, 0.1, 0.1, 0.7), 16)
+			draw_arc(cc2, rr2, 0, TAU, 48, Color(0.25, 0.95, 0.4), 10)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _omino(c0: Vector2, col: Color, scuro: bool, mosso: bool) -> void:

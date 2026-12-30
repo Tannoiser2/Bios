@@ -1,38 +1,104 @@
 extends SceneTree
-## Tutorial: fotografa varie decisioni lungo la partita (usa sempre la mossa consigliata).
-var dim := Vector2i(1920, 1080)
+## Schermate dei tutorial di Origins e Genesis e del menu della trilogia; gioca il tutorial seguendo i consigli.
+var main
+var cartella := "/tmp/ftut"
 func _init() -> void:
-	var a := OS.get_cmdline_user_args()
-	if a.size() > 0:
-		var p := a[0].split("x")
-		dim = Vector2i(int(p[0]), int(p[1]))
-	root.size = dim
 	_giro.call_deferred()
 func scatta(n: String) -> void:
-	for i in 8:
+	for i in 3:
 		await process_frame
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_jpg("/tmp/foto/tut_%dx%d_%s.jpg" % [dim.x, dim.y, n], .85)
+	root.get_texture().get_image().save_jpg("%s/%s.jpg" % [cartella, n], .85)
 func _giro() -> void:
-	var main = load("res://scenes/main.tscn").instantiate()
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		cartella = args[0]
+	DirAccess.make_dir_recursive_absolute(cartella)
+	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
-	await process_frame
-	main._tutorial()
+	await create_timer(0.8).timeout
+	main._sotto_menu = ""
+	main._menu()
+	await scatta("menu")
+	main._sotto_menu = "ori"
+	main._menu()
+	await scatta("menu_ori")
+	# ---------------- Origins
+	main._origins(false, {}, "", "tutorial")
+	await scatta("ori_intro1")
+	var om: OriMain = main.ori
+	om.tutorial_intro(2)
+	await scatta("ori_intro3")
+	om._avvia_tutorial()
+	om.set_process(false)
+	await scatta("ori_fase")
+	om.tav.chiudi()
+	await scatta("ori_tavolo1")
+	var m: OriMotore = om.m
 	var foto := 0
-	var mosse := 0
-	while not main.m.s.fine and mosse < 400:
-		var r: Dictionary = main.m.s.rich
-		if r.is_empty():
-			await process_frame
-			continue
-		if main.m.s.giocatori[int(r.g)].ia:
-			var k := IA.scegli(main.m, 1)
-			main._applica(int(r.g), k)
-		else:
-			if foto < 8 and (mosse % 3 == 0 or r.tipo != "azione"):
-				await scatta("%02d_%s" % [foto, r.tipo])
+	var passi := 0
+	var tipi := {}
+	var t0 := Time.get_ticks_msec()
+	while not m.s.fine and passi < 30000:
+		passi += 1
+		var g := m.chi_sceglie()
+		if g == 0:
+			om.tav.aggiorna(m)
+			var k: int = om.tav.consiglio
+			if k < 0:
+				k = 0
+			var tp := str(m.s.rich.tipo)
+			if not tipi.has(tp) and foto < 10:
+				tipi[tp] = true
+				om.tav.chiudi()
+				om.tav.aggiorna(m)
+				om.tav.chiudi()
+				await scatta("ori_%02d_%s" % [foto, tp])
 				foto += 1
-			main._scelta_locale(main.guida.consigliata)
-		mosse += 1
-	print("fine tutorial: turno ", main.m.s.turno, " mosse ", mosse, " fine ", main.m.s.fine)
+			m.scegli(k)
+		else:
+			m.scegli(OriIA.scegli(m, int(m.s.giocatori[g].liv)))
+	print("ORIGINS tutorial: fine=", m.s.fine, " passi=", passi, " ms=", Time.get_ticks_msec() - t0, " classifica=", m.s.classifica)
+	om.tav.aggiorna(m)
+	om._fine()
+	await scatta("ori_fine")
+	om.esci.emit()
+	await create_timer(0.3).timeout
+	# ---------------- Genesis
+	main._genesis(false, "", "tutorial")
+	await scatta("gen_intro1")
+	var gm: GenMain = main.gen
+	gm._avvia_tutorial()
+	gm.set_process(false)
+	await scatta("gen_fase")
+	gm.tav.chiudi()
+	var n: GenMotore = gm.m
+	foto = 0
+	passi = 0
+	tipi = {}
+	t0 = Time.get_ticks_msec()
+	while not n.s.fine and passi < 30000:
+		passi += 1
+		var g2 := n.chi_sceglie()
+		if g2 < 0:
+			break
+		if g2 == 0:
+			gm.tav.aggiorna(n)
+			var k2: int = gm.tav.consiglio
+			if k2 < 0:
+				k2 = 0
+			var tp2 := str(n.s.rich.tipo)
+			if not tipi.has(tp2) and foto < 8:
+				tipi[tp2] = true
+				gm.tav.chiudi()
+				gm.tav.aggiorna(n)
+				gm.tav.chiudi()
+				await scatta("gen_%02d_%s" % [foto, tp2])
+				foto += 1
+			n.scegli(k2)
+		else:
+			n.scegli(GenIA.scegli(n, int(n.s.giocatori[g2].liv)))
+	print("GENESIS tutorial: fine=", n.s.fine, " passi=", passi, " ms=", Time.get_ticks_msec() - t0)
+	gm.tav.aggiorna(n)
+	await scatta("gen_ultimo")
 	quit()

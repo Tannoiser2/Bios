@@ -20,6 +20,9 @@ var registro := []
 var _attesa := 0.0
 var _pagina_regole := 0
 var _rivedi_i := -1
+var tutorial := false
+var solo_regole := false
+var _pagina_intro := 0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -51,6 +54,7 @@ func _ridisegna() -> void:
 		"prepara": prepara()
 		"fine": _fine()
 		"regole": regole(_pagina_regole)
+		"intro": tutorial_intro(_pagina_intro)
 
 func _pagina() -> Control:
 	UI.svuota(strato)
@@ -129,6 +133,48 @@ func prepara() -> void:
 	if n_att < 2:
 		UI.metti(c, UI.testo("Servono almeno 2 posti occupati.", 20, UI.ROSSO, UI.font_cond_b, false), Rect2(px + pw - 324, by - 34, 300, 30))
 
+# ================================================================ tutorial
+func tutorial_intro(pag := 0) -> void:
+	schermata = "intro"
+	_pagina_intro = clampi(pag, 0, OriGuida.INTRO.size() - 1)
+	var c := _pagina()
+	var W := _dim().x
+	var H := _dim().y
+	var pw := minf(W - 40, 1200)
+	var ph := minf(H - 40, 820)
+	var px := (W - pw) / 2
+	var py := (H - ph) / 2
+	UI.metti(c, UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true), Rect2(px, py, pw, ph))
+	var cw := minf(ph * 0.3, pw * 0.2)
+	UI.metti(c, UI.quadro(UI.img("origins/copertina.webp"), Vector2(cw, cw)), Rect2(px + 24, py + 24, cw, cw))
+	var p: Array = OriGuida.INTRO[_pagina_intro]
+	var tx := px + 48 + cw
+	UI.metti(c, UI.titolo(("Tutorial · %s" % p[0]).to_upper(), 30 if pw > 1000 else 22), Rect2(tx, py + 30, pw - cw - 80, 44))
+	var fs := 23 if pw > 1000 and ph > 700 else 18
+	while fs > 13 and UI.font_txt.get_multiline_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, pw - cw - 80, fs).y > ph - 200:
+		fs -= 1
+	UI.metti(c, UI.testo(p[1], fs), Rect2(tx, py + 90, pw - cw - 80, ph - 190))
+	var by := py + ph - 82
+	UI.metti(c, UI.bottone("Menu", func(): esci.emit(), 22, UI.CARTA2), Rect2(px + 24, by, 180, 58))
+	UI.metti(c, UI.testo("Pagina %d di %d" % [_pagina_intro + 1, OriGuida.INTRO.size()], 20, UI.GRIGIO, UI.font_cond_b, false), Rect2(px + pw / 2 - 80, by + 16, 200, 30))
+	if _pagina_intro > 0:
+		UI.metti(c, UI.bottone("Indietro", func(): tutorial_intro(_pagina_intro - 1), 22), Rect2(px + pw - 450, by, 200, 58))
+	if _pagina_intro < OriGuida.INTRO.size() - 1:
+		UI.metti(c, UI.bottone("Avanti", func(): tutorial_intro(_pagina_intro + 1), 22, UI.LIME), Rect2(px + pw - 230, by, 200, 58))
+	else:
+		UI.metti(c, UI.bottone("Inizia", _avvia_tutorial, 24, UI.LIME), Rect2(px + pw - 230, by, 200, 58))
+
+func _avvia_tutorial() -> void:
+	tutorial = true
+	in_campagna = false
+	var gg := [{"col": "B", "nome": "Tu", "ia": false, "liv": 2}, {"col": "W", "nome": NOMI_IA["W"], "ia": true, "liv": 1}, {"col": "O", "nome": NOMI_IA["O"], "ia": true, "liv": 1}]
+	m = OriMotore.new()
+	m.nuova({"giocatori": gg, "seme": 2026, "campagna": false})
+	registro = []
+	tav.guida = true
+	tav.fasi_viste = {}
+	_entra()
+
 func _attivi() -> Array:
 	var a := []
 	for i in 4:
@@ -182,7 +228,7 @@ func riprendi(j: String) -> bool:
 	return true
 
 func _salva() -> void:
-	if rete == null or m == null:
+	if rete == null or m == null or tutorial:
 		return
 	rete.salva("bios_origins", JSON.stringify({"s": m.salva_stato(), "campagna": in_campagna, "registro": registro}))
 
@@ -215,7 +261,8 @@ func _process(d: float) -> void:
 		return
 	if m.s.giocatori[g].ia:
 		_attesa += d
-		if _attesa >= (0.55 if m.s.rich.tipo in ["bersaglio", "piazza"] else 0.35):
+		var att := (0.55 if m.s.rich.tipo in ["bersaglio", "piazza"] else 0.35) * (2.6 if tutorial else 1.0)
+		if _attesa >= att and not (tutorial and tav.strato.get_child_count() > 0):
 			_attesa = 0.0
 			_applica(g, OriIA.scegli(m, int(m.s.giocatori[g].liv)))
 
@@ -243,7 +290,7 @@ func _scarica_log() -> void:
 # ================================================================ fine partita
 func _fine() -> void:
 	schermata = "fine"
-	if rete:
+	if rete and not tutorial:
 		rete.salva("bios_origins", "")
 	var c := _pagina()
 	var W := _dim().x
@@ -404,6 +451,9 @@ func regole(pag := 0) -> void:
 	UI.metti(c, succ, Rect2(px + pw - 230, by, 200, 58))
 
 func _chiudi_regole() -> void:
+	if solo_regole:
+		esci.emit()
+		return
 	match _origine_regole:
 		"gioco":
 			if m != null and not m.s.fine:
