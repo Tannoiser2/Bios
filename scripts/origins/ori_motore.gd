@@ -117,7 +117,9 @@ func nuova(cfg: Dictionary) -> void:
 	if s.campagna:
 		_campagna()
 	# mazzo delle sfide
-	var ns: Array = D.N_SFIDE[clampi(n, 2, 4)]
+	var ns: Array = (D.N_SFIDE[clampi(n, 2, 4)] as Array).duplicate()
+	if av():
+		ns[0] = 2 * clampi(n, 2, 4)   # gioco avanzato: 2 sfide per giocatore nell'epoca I (C2g)
 	for e in 4:
 		var idx := range(D.SFIDE[e].size())
 		_mescola(idx)

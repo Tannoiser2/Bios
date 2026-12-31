@@ -1,0 +1,494 @@
+# Introduzione
+## Di che cosa parla il gioco
+[img origins/copertina.webp | Bios: Origins, seconda edizione]
+Bios: Origins racconta l'evoluzione della coscienza umana. Comincia 100.000 anni fa, quando gli umani moderni escono dall'Africa per la seconda volta, e finisce ai giorni nostri. Ogni giocatore guida una sottospecie umana: Sapiens (nero), Neanderthal (bianco), Denisoviani (arancio) o Hobbit (verde, l'Homo floresiensis).
+
+Ogni civiltà ha una classe dirigente in una delle tre discipline: cultura, politica o industria. Le carte sfida che vinci diventano le fondazioni della tua società e ti danno le azioni che puoi fare ogni turno. Le idee del mercato, inventate dai tuoi anziani, ti danno progressi immediati (l'Eureka) e, nel gioco avanzato, nuove carte azione.
+
+Sulla mappa del mondo i tuoi migranti, cacciatori-raccoglitori, si diffondono e fondano città sulle risorse. Il clima cambia, le catastrofi colpiscono, il caos crea dissidenti che possono rovesciare la classe dirigente con una rivoluzione.
+
+Alla fine ogni giocatore ha tre punteggi, culturale, politico e industriale, e tiene il migliore. Vince chi ha il punteggio più alto.
+## Le regole d'oro
+- Se una carta contraddice il regolamento, vale la carta.
+- Si giocano sempre tutte le epoche: non c'è fine anticipata e nessun giocatore viene eliminato.
+- La partita finisce subito quando qualcuno reclama la quarta e ultima cometa, in fondo al mazzo delle sfide; poi si calcola il punteggio finale.
+- Il gioco base ignora le regole del gioco avanzato (nel regolamento originale scritte in blu e le icone con il bordo spesso). Il gioco avanzato aggiunge invenzioni, emissari, cull, tradizione, negoziazioni e cicli di Milankovitch; il capitolo dedicato le spiega tutte.
+> Nella versione digitale si sceglie «Gioco base» o «Gioco avanzato» nella preparazione della partita. I calcoli, i controlli e gli spostamenti dei pezzi li fa il programma: a te restano solo le decisioni.
+
+# Sequenza del gioco
+## Il turno di un giocatore
+Si gioca a turno, in senso orario, cominciando dal giocatore con la corona numero 1. Nel suo turno un giocatore fa tre fasi, in quest'ordine:
+- 1. Sfida: sfida gli dei per la carta in cima al mazzo, oppure reclama la cometa, oppure usa la globalizzazione, oppure salta questa fase.
+- 2. Attività: usa al massimo un'azione o un avanzamento per ogni carta della colonna della sua classe dirigente, dalla carta più in basso a quella più in alto.
+- 3. Impronta e mercato: controlla l'impronta dei suoi segnalini sulla mappa e riempie i buchi del mercato delle idee.
+Poi il turno passa al giocatore successivo, finché qualcuno reclama l'ultima cometa.
+## Fase 1: la sfida
+All'inizio del turno puoi saltare questa fase oppure scegliere una di queste tre opzioni:
+- Sfidare gli dei: se in cima al mazzo non c'è una cometa, giri la carta sfida in cima e applichi a tutti i giocatori i suoi due eventi, da sinistra a destra. Poi la carta va all'asta come fondazione. Per partecipare all'asta serve almeno un anziano. Chi vince l'asta riceve l'Eureka (un vantaggio immediato) e, se ha i requisiti tecnologici, mette la carta tra le fondazioni del suo tableau.
+- Reclamare la cometa: se in cima al mazzo si vede una cometa, chi sfida la reclama senza asta, ne esegue i passi (fine dell'epoca e punteggio della cometa) e passa direttamente alle attività.
+- Globalizzazione: scarti un presagio (una cometa che avevi reclamato) e sposti la filosofia di uno o due passi.
+## Fase 2: le attività
+Scegli ed esegui al massimo un'azione o un avanzamento visibile su ogni carta della colonna della tua classe dirigente: la placca della specie, le fondazioni e, nel gioco avanzato, le idee inventate.
+
+Puoi saltare delle carte, ma devi scegliere procedendo dalla carta più in basso della colonna fino a quella più in alto: non si torna indietro.
+- La placca della specie non può essere spenta e ha due righe: puoi fare un'azione in ciascuna riga.
+- Una fondazione è spenta, e le sue azioni non si possono usare, se il suo arcobaleno è coperto da un dissidente.
+## Fase 3: impronta e mercato
+Per finire il turno controlli tutti i tuoi segnalini sulla mappa (migranti e città). Se in un esagono hai più segnalini della tua impronta, scegli quali distruggere fino a rientrare nel limite. I migranti e le città distrutti così creano caos.
+
+Poi, se nel mercato delle idee ci sono dei buchi, si riempiono. Si controlla anche che la diversità di ogni giocatore corrisponda al numero di arcobaleni scoperti nel suo tableau.
+
+# I componenti
+## La placca del cervello
+[img regole/ori_cervello.webp | Il cervello: emozioni, vocabolario, Libero Arbitrio e mistica]
+Ogni giocatore ha 7 pedine del suo colore, che rappresentano la capacità cognitiva della sua civiltà. Sulla placca del cervello stanno in tre domini:
+- Emozioni: il pensiero istintivo, senza parole.
+- Vocabolario: le parole, che permettono la riflessione.
+- Libero Arbitrio: le pedine che possono essere specializzate in anziani.
+Nel gioco standard si comincia con 4 pedine nelle emozioni, 2 nel vocabolario e 1 nel Libero Arbitrio.
+
+Le azioni encefalizzare, astrazione, artigiano, specializzare, arte e preghiera spostano le pedine da un dominio all'altro, verso la riserva della mistica sulla mappa o verso il mercato:
+- Encefalizzare: una pedina passa dalle emozioni al vocabolario.
+- Astrazione: una pedina passa dal vocabolario al Libero Arbitrio.
+- Arte: una pedina passa dalla riserva della mistica al Libero Arbitrio.
+- Preghiera: una pedina di un dominio qualsiasi va nella riserva della mistica.
+- Specializzare: le pedine del Libero Arbitrio vanno sulle idee del mercato e diventano anziani.
+## Pedine: anziani ed emissari
+A seconda di dove si trova, una pedina è:
+- una pedina di dominio, se è sulla placca del cervello;
+- un anziano, se è su un'idea del mercato;
+- un emissario (solo nel gioco avanzato), se è su un'idea del tableau di un avversario: una regina straniera o un diplomatico.
+Gli anziani servono per offrire nelle aste delle sfide e per inventare le idee. Quando un anziano si perde o si spende torna nel Libero Arbitrio, a meno che la regola dica altrimenti.
+## La placca della specie e la corona
+[img origins/placca_B.webp | La placca della specie con le tre colonne]
+La placca della specie organizza le tre colonne del tuo tableau: cultura, politica e industria. È permanente e le sue azioni non possono essere spente.
+
+La corona sulla placca indica la colonna della tua classe dirigente. Ha uno spazio di dissenso che può ospitare un dissidente. Si comincia con la corona assegnata a caso: il numero sulla corona decide l'ordine di gioco del primo turno (la corona 1 comincia) e il colore la disciplina della classe dirigente iniziale.
+
+Chi riceve la corona numero 4, che comincia con la classe dirigente nell'industria, fa subito un'azione gratuita di encefalizzare: è la tradizione di due milioni di anni della scheggiatura della pietra.
+## Le carte sfida (fondazioni)
+[img origins/ch1_03.webp | Una carta sfida dell'epoca I]
+Le carte sfida compaiono nella fase della sfida e, se le vinci all'asta, diventano fondazioni del tuo tableau. Ogni carta ha:
+- in alto a destra l'epoca (I, II, III o IV) e, se c'è, l'icona religiosa: in quell'asta conta anche la mistica;
+- due eventi, che si applicano quando la carta viene sfidata;
+- l'Eureka, il vantaggio che riceve chi vince l'asta;
+- un eventuale requisito dopo «REQ.», che bisogna avere per mettere la carta nel tableau;
+- due bande, una in alto e una in basso, ciascuna del colore di una disciplina, con le azioni e gli avanzamenti. Quando metti la carta nel tableau scegli il verso: la banda in alto decide in quale colonna va la carta;
+- un arcobaleno (lo spazio del dissenso): se è coperto da un dissidente la carta è spenta.
+## Le carte idea
+[img origins/idC1_01.webp | Un'idea dell'epoca I]
+Le idee entrano in gioco dal mercato. Se inventi un'idea, o la copi perché avevi un anziano sopra, ricevi la sua Eureka.
+
+Nel gioco avanzato un'idea inventata può restare nel tuo tableau come invenzione e darti nuove azioni. Al contrario delle fondazioni, che sono abbastanza stabili, le invenzioni spesso diventano obsolete e vengono scartate.
+
+Ogni idea mostra le due bande con le azioni (una per verso), l'Eureka, l'eventuale cull e i requisiti per diventare invenzione.
+## Le comete
+Le quattro comete stanno nel mazzo delle sfide, una alla fine di ogni epoca, girate di traverso così che si veda quanto manca. Quando viene reclamata, una cometa fa avanzare l'epoca e fa assegnare i gettoni vittoria. Dopo l'uso va al giocatore che l'ha reclamata, come presagio.
+## La mappa del mondo
+[img origins/mappa.webp | La mappa del mondo, con i colori dei giocatori]
+La mappa è fatta di esagoni. Ogni esagono può contenere una città oppure un chip del clima.
+
+Gli angoli degli esagoni sono gli spot: ognuno può ospitare un migrante. Ci sono spot di terra (marroni) e spot d'acqua (azzurri ondulati). I migranti di terra possono attraversare gli spot d'acqua con la tecnologia marittima, ma non possono fermarsi lì. Quattro spot colorati indicano dove parte il primo migrante di ogni giocatore: Zimbabwe per Sapiens, Spagna per Neanderthal, Cina per i Denisoviani, Indonesia per gli Hobbit.
+- Catastrofi: alcuni esagoni hanno una stella gialla a 20 punte con un numero romano: indica in quale epoca la catastrofe può colpire.
+- Anelli del clima: un esagono con un anello bianco, blu, arancio o verde può ospitare un chip di ghiaccio, mare, deserto o giungla. Se sull'anello ci sono delle stelle, all'inizio può già avere il chip.
+- Risorse: ogni esagono abitabile ha una o due icone di risorsa. Bianca: orticoltura o biocarburante, si sfrutta con coltivare. Marrone: un animale, si sfrutta con addomesticare; gli animali con il simbolo della Terra sono da lavoro, quelli con il simbolo di Marte da guerra (e permettono la guerra lampo). Nera: un minerale, lusso, petrolio o uranio, si sfrutta con la prospezione, ma solo se hai lo stadio di tecnologia indicato sull'icona (per esempio metallurgia 4 per il petrolio del Medio Oriente).
+- Oceano, piattaforma e continente: un esagono con un cerchio blu pieno è oceano permanente e non può ospitare città di terra; uno con l'anello blu è piattaforma (può essere sommerso da un mare); tutti gli altri sono continentali.
+- Ghiaccio permanente: a nord della fila più settentrionale c'è una fila di cerchi bianchi; non è abitabile e può impedire il movimento nell'estremo nord.
+## Migranti, città, cubetti e chip
+- Migranti: sulla mappa sono cacciatori-raccoglitori; nel tableau, su uno spazio del dissenso, sono dissidenti. Si prendono dalla tua riserva quando ti diffondi. Se un migrante viene tolto dalla mappa torna nella riserva oppure, con il caos, diventa un dissidente.
+- Città: i tuoi 10 parallelepipedi stanno sulla traccia di urbanizzazione del tuo colore. Quando fondi una città prendi il primo da sinistra e lo metti sulla risorsa dell'esagono; se una città viene distrutta torna nel primo spazio libero da destra della traccia. La traccia mostra il tuo punteggio di urbanizzazione.
+- Cubetti: segnano il tuo stadio sulle sei tracce delle tecnologie e la diversità. Il cubetto viola segna la filosofia.
+- Chip del clima: segnano gli esagoni non abitabili per il clima. Quando il clima cambia, un chip si toglie, si gira sull'altro lato e si mette in un nuovo esagono con l'anello di quel colore.
+- Gettoni vittoria: si assegnano con il punteggio delle comete.
+## I limiti dei pezzi
+Tutti i pezzi sono limitati a quelli della scatola, con queste eccezioni:
+- Se finisci i migranti puoi comunque fare un'azione con i migranti (diffondere, urbanizzare, transazione): immagina che il migrante ci sia e che sparisca dopo l'azione.
+- Se un mazzo del mercato finisce, quella colonna del mercato non si riempie più.
+- Se finisci le città, quando urbanizzi devi prendere il parallelepipedo da una tua città già fondata. Senza parallelepipedi non puoi assediare, predicare o schiavizzare una città.
+
+# Preparazione
+## Preparare la partita
+- 1. Ogni giocatore riceve a caso una specie e prende i suoi 10 parallelepipedi, i 7 cubetti, i 12 migranti e le 7 pedine, con la placca della specie e quella del cervello.
+- 2. Mette 4 pedine nelle emozioni, 2 nel vocabolario e 1 nel Libero Arbitrio.
+- 3. Mette un migrante sullo spot di terra del suo colore; gli altri 11 vanno nella sua riserva.
+- 4. Mette un cubetto sul primo stadio di ognuna delle sei tracce delle tecnologie e sul numero 1 della diversità, e i 10 parallelepipedi sulla sua traccia di urbanizzazione. Le riserve della mistica sono vuote.
+- 5. Il cubetto viola va al centro del diagramma della filosofia, sulla casella di partenza.
+- 6. Si mettono i chip del clima sugli anelli con le stelle: in 4 giocatori solo sugli anelli con 4 stelle (16 chip), in 3 giocatori su quelli con 3 o 4 stelle (20 chip), in 2 giocatori su tutti (32 chip).
+- 7. Si forma il mazzo delle sfide e il mercato delle idee, e si distribuiscono le corone.
+## Il mazzo delle sfide
+Si dividono le carte sfida per epoca e per ogni epoca se ne pescano a caso tante quanti sono i giocatori (in 4 giocatori solo 3 per epoca, tranne l'epoca I). Si impilano coperte con l'epoca I in cima, mettendo una cometa sotto ogni epoca.
+- Gioco base: nell'epoca I una sfida per giocatore.
+- Gioco avanzato: nell'epoca I due sfide per giocatore.
+> Esempio: in 3 giocatori con il gioco base il mazzo, dall'alto, ha 3 sfide dell'epoca I, una cometa, 3 sfide dell'epoca II, una cometa, 3 dell'epoca III, una cometa, 3 dell'epoca IV e l'ultima cometa, quella del punteggio finale. Nel gioco avanzato l'epoca I ha 6 sfide invece di 3.
+Le carte sfida avanzate (quelle non entrate nel mazzo) restano da parte: servono nel gioco avanzato per i cicli di Milankovitch.
+## Il mercato delle idee
+[img regole/ori_mercato.webp | Il mercato delle idee: tre colonne, tre file]
+Le idee si dividono per disciplina (cultura, politica, industria) e per epoca: dodici mazzetti, mescolati e messi coperti in una griglia. Si girano tre carte da ognuno dei tre mazzi dell'epoca I e si mettono in colonna sotto il loro mazzo: è il mercato, una griglia di 3 per 3.
+
+Le tre file del mercato contano: per inventare un'idea della fila in basso basta un anziano, per una di quella di mezzo ne servono due, per una della fila in alto tre.
+## Le corone
+Le corone sono numerate da 1 a 4: in 2 giocatori si usano la 1 e la 2, in 3 giocatori la 1, la 2 e la 3, in 4 giocatori tutte. Ogni giocatore ne riceve una a caso e la mette sulla colonna del colore della corona: è la sua classe dirigente iniziale. Poi tutti girano la corona sul lato con lo spazio del dissenso, e da quel lato resta per tutta la partita.
+
+Comincia il giocatore con la corona 1. Chi ha la corona 4 (industria) fa subito un'azione gratuita di encefalizzare.
+> Nella versione digitale la preparazione la fa il programma: tu scegli nel menu dei posti chi gioca (umano, IA con la sua forza o nessuno), il nome di ogni posto e se giocare il gioco base o quello avanzato. Si gioca con la mappa classica e con i popoli di terra.
+
+# Le sei arene, il caos e le rivoluzioni
+## Il mercato delle idee
+Il mercato è una griglia di 3 colonne (cultura, politica, industria) e 3 file: di solito ci sono 9 idee visibili. Nelle attività usi specializzare per mettere i tuoi anziani sulle idee che ti interessano; poi, con l'azione inventare, reclami un'idea che ha abbastanza anziani sopra.
+
+Il numero minimo di anziani (tuoi e degli altri insieme) che devono stare su un'idea per inventarla dipende dalla fila: 1 nella fila in basso, 2 in quella di mezzo, 3 in quella in alto. Almeno uno deve essere tuo.
+## La mappa
+I tuoi migranti rappresentano tribù di cacciatori-raccoglitori o popolazioni di passaggio. Le azioni delle tue carte li mettono sulla mappa, li spostano da uno spot all'altro (di terra o d'acqua) o li trasformano in città in un esagono.
+
+Ogni esagono mostra le risorse animali, minerali o vegetali che si possono urbanizzare. Quando costruisci una città la metti sopra la risorsa che sfrutta. Un esagono può contenere una sola città. Ogni città alza di uno la tua urbanizzazione.
+## Le tecnologie
+[img regole/ori_tecnologie.webp | Le sei tracce delle tecnologie]
+Ogni giocatore segna i suoi progressi su sei tracce, divise in sei stadi. Ogni stadio ha un valore stampato, ed è quel valore che conta in tutte le regole (per esempio «energia 5» o «marittimo 2»). Si avanza sempre di uno stadio alla volta e non si torna mai indietro.
+- Impronta: 1, 2, 3, 4, 6, 8 (dai cacciatori-raccoglitori alla rivoluzione verde).
+- Energia: 3, 4, 5, 6, 7, 8 (dal fuoco al nucleare).
+- Metallurgia: 1, 2, 3, 4, 5, 6 (dalla pietra all'alluminio e alla plastica).
+- Immunologia: 1, 2, 4, 6, 8, 10 (dalla fasciatura ai vaccini).
+- Marittimo: 0, 1, 2, 3, 5, 8 (dal nuoto allo spazio).
+- Informazione: 1, 2, 3, 4, 5, 6 (dal racconto a radio e Internet).
+## A che cosa servono le tecnologie
+- Impronta (orma): quanti segnalini (migranti e città) puoi mantenere in un esagono.
+- Energia (fulmine): di quanti spot si muovono i tuoi migranti quando si diffondono.
+- Metallurgia: quanto sono forti i tuoi migranti in guerra; serve anche per la prospezione di molte risorse.
+- Immunologia: la resistenza alle malattie.
+- Marittimo (ancora): quanti spot d'acqua può attraversare un tuo migrante.
+- Informazione (lente): quanti anziani crei con un'azione specializzare e, nel gioco avanzato, quante invenzioni puoi tenere.
+## Mistica, urbanizzazione e diversità
+Nel terzo inferiore della mappa ci sono le tracce che servono durante la partita e per il punteggio finale:
+- Mistica: il numero di pedine nella tua riserva della mistica. Aumenta con la preghiera e diminuisce con l'arte.
+- Urbanizzazione: il numero più alto scoperto sulla tua traccia, cioè il numero delle tue città.
+- Diversità: il numero di arcobaleni non coperti nel tuo tableau.
+## Il tableau
+Il tableau è la placca della specie più tre colonne di carte, i settori culturale, politico e industriale della tua civiltà. Le carte sono fondazioni (orizzontali) o idee (verticali, nel gioco avanzato). La corona indica quale colonna è attiva per le tue attività: quella della classe dirigente.
+
+Ogni nuova fondazione si mette nella colonna del colore della sua banda in alto, sovrapposta a metà sotto l'ultima fondazione della colonna, così che resti visibile la banda.
+> Consiglio: le fondazioni sono la parte più importante del tableau, perché si perdono solo con il genocidio o la purga. Le idee invece diventano spesso obsolete e vengono scartate.
+## Il caos
+Alcuni eventi e transazioni ti fanno subire caos. Per ogni caos subito prendi un migrante dalla mappa o dalla tua riserva e lo metti come dissidente su uno spazio del dissenso vuoto della colonna della tua classe dirigente.
+- Atti di Dio: i migranti e le città distrutti da una rivoluzione, una malattia, una catastrofe, un cambio di clima, una carestia o una predicazione non generano caos.
+- Da dove vengono: prendi i dissidenti dalla mappa (a tua scelta); se non bastano dalla riserva; se non bastano ancora sposti tutti quelli che puoi. Non prendi mai più migranti di quanti spazi del dissenso ci sono nella classe dirigente.
+- Dove vanno: sugli spazi del dissenso vuoti delle fondazioni della colonna dirigente, a tua scelta. Anche la corona ha uno spazio del dissenso, che ospita un dissidente.
+- Troppo caos: se gli spazi del dissenso non bastano, prima riempi tutti quelli che puoi (gli altri migranti si spendono), poi sopprimi tutti i dissidenti e infine subisci una rivoluzione caotica.
+Una fondazione con il dissidente sull'arcobaleno è spenta: le sue azioni non si possono usare e il suo arcobaleno non conta per la diversità.
+> Esempio: hai 4 dissidenti, compreso quello sulla corona, e non hai spazi del dissenso vuoti. Subisci 2 caos: il primo non trova posto e fa scattare la rivoluzione caotica; sopprimi tutti i dissidenti e la classe dirigente cambia.
+## La soppressione dei dissidenti
+Sopprimere vuol dire reprimere con la forza un dissidente: il suo migrante torna nella tua riserva. Per ogni dissidente soppresso subisci una perdita, a tua scelta:
+- Perdita di un anziano: spendi un tuo anziano (o, nel gioco avanzato, un emissario).
+- Perdita di una città: distruggi una tua città (senza caos). Ogni volta che una tua città viene distrutta puoi aggiungere un profugo, un migrante su uno spot libero dello stesso esagono.
+- Perdita di un migrante: spendi un migrante sulla mappa. Ma non puoi farlo se hai ancora città o anziani da perdere, e il tuo ultimo migrante sulla mappa è sacrosanto.
+## Le rivoluzioni
+Una rivoluzione è un cambio della classe dirigente: la corona si sposta in un'altra colonna. Ce ne sono di due tipi:
+- Quieta: un cambio volontario, dopo un'elezione o dopo aver vinto un'asta e messo la nuova fondazione in un'altra colonna. La nuova colonna la scegli tu.
+- Caotica: un cambio involontario, perché hai ricevuto più caos degli spazi del dissenso della classe dirigente. La nuova colonna è imposta.
+In entrambi i casi:
+- 1. Sopprimi ogni dissidente, con le perdite della pagina precedente.
+- 2. Golpe (solo nella rivoluzione caotica): la fondazione più in basso (la più recente) della colonna dirigente si ribella. Esce dalla colonna, si gira di 180 gradi così che l'altro colore sia in alto, e va nella colonna di quell'altro colore, sotto l'ultima fondazione. È quella la nuova classe dirigente. Le altre fondazioni restano dove sono.
+- 3. La corona va nella nuova colonna.
+- 4. Nel gioco avanzato, le invenzioni che hanno un verso del colore della nuova classe dirigente passano nella nuova colonna, girate da quel verso, nello stesso ordine; gli emissari sopra restano. Le altre invenzioni sono obsolete: vanno in cima alla tradizione e i loro emissari tornano ai proprietari.
+- 5. La rivoluzione interrompe il gioco finché non è risolta. Se avviene durante le tue attività, il tuo turno finisce subito.
+Se nella rivoluzione caotica non hai fondazioni nella colonna dirigente, sopprimi il dissidente della corona e scegli tu in quale delle altre due colonne spostarla.
+> Una rivoluzione quieta non gira e non sposta mai le fondazioni; una caotica gira e sposta sempre una fondazione, se ce n'è una nella colonna dirigente.
+## La diaspora
+Se stai per perdere il tuo ultimo segnalino sulla mappa, invece di perderlo lo diffondi su uno spot libero come migrante. Puoi invocare la diaspora anche se tutti i tuoi segnalini sono intrappolati e non possono né muoversi né diffondersi.
+- Il tuo ultimo migrante è sacrosanto: non può essere preso come perdita nelle soppressioni.
+- Destinazione: se possibile uno spot abitabile secondo le regole della diffusione, ignorando i limiti di marittimo, dei chip del clima e dei migranti nemici; altrimenti lo spot libero e abitabile più vicino. Lo spot non deve superare la tua impronta.
+> Esempio: hai solo una città in Francia e nessun migrante. Un predicatore converte la città e il suo profugo non trova uno spot abitabile nell'esagono: scatta la diaspora. Gli spot abitabili più vicini sono l'Islanda e le Canarie, e scegli le Canarie. Ci puoi arrivare anche con marittimo a zero: la disperazione permette imprese eroiche.
+
+# Fase 1: la sfida agli dei
+## Le scelte della fase
+Nella prima fase del tuo turno decidi se sfidare, reclamare la cometa, usare la globalizzazione o saltare la fase e passare alle attività.
+- Sfidare: si può solo se la carta in cima al mazzo è una carta sfida e se hai almeno un anziano (o un emissario) con cui offrire. Peschi la carta, applichi i suoi eventi a tutti i giocatori e la metti all'asta come fondazione.
+- Reclamare la cometa: si può solo se in cima al mazzo c'è una cometa. Tutti subiscono caos, il mercato si rinnova e si assegnano i gettoni vittoria.
+- Globalizzazione: si può solo se hai almeno un presagio. Lo scarti e sposti la filosofia di uno o due passi.
+## Gli eventi
+[img origins/ch2_05.webp | Gli eventi sono le due icone tonde della carta]
+Ogni carta sfida mostra due eventi (le icone tonde): malattia, catastrofe, raffreddamento, riscaldamento, deforestazione, forestazione, inquinamento, carestia, crisi o dittatore. Si eseguono da sinistra a destra e sono globali: colpiscono tutti i giocatori.
+
+Le perdite si scelgono cominciando da chi ha sfidato e proseguendo in senso orario. Le città perse tornano sulla traccia di urbanizzazione, i migranti nella riserva, gli anziani nel Libero Arbitrio. Gli eventi sono atti di Dio e non generano caos. Nell'esagono di una città perduta puoi mettere un profugo.
+## Malattia
+Ci sono due tipi di malattia, con gli stessi effetti ma condizioni diverse:
+- Malattia da folla: una pandemia infetta ogni giocatore con l'urbanizzazione maggiore del suo stadio di immunologia.
+- Zoonosi: una malattia portata dagli animali infetta ogni giocatore con lo stadio di impronta maggiore del suo stadio di immunologia.
+Chi è infettato perde metà delle sue città (senza caos) e metà dei suoi anziani, arrotondando a suo favore. Poi, per l'immunità acquisita, avanza di uno stadio di immunologia.
+> Esempio: hai un anziano e una città e ti colpisce una malattia. Non perdi niente, perché si arrotonda a tuo favore, ma avanzi comunque di uno in immunologia.
+## Catastrofe
+Si cerca sulla mappa l'esagono epicentro con lo stesso nome della catastrofe, segnato dalla stella a 20 punte (può anche essere sotto un chip del clima). Si distruggono la città dell'esagono, se c'è, e tutti i migranti sui suoi spot, senza caos.
+
+Se l'esagono della catastrofe ha un chip del clima, chi ha sfidato lo toglie, lo gira e lo mette in un altro esagono con l'anello di quel colore.
+> Attenzione: al contrario dei cambi di clima, la catastrofe distrugge sia i migranti sia le città del suo esagono.
+## I cambi di clima
+- Raffreddamento: chi ha sfidato toglie un chip blu (mare) dalla mappa, lo gira sul lato bianco (ghiaccio) e lo mette su un esagono con l'anello bianco che non ha già il ghiaccio.
+- Riscaldamento: toglie un chip bianco (ghiaccio), lo gira sul lato blu (mare) e lo mette su un esagono con l'anello blu senza mare.
+- Deforestazione: toglie un chip verde (giungla), lo gira sul lato arancio (deserto) e lo mette su un esagono con l'anello arancio senza deserto.
+- Forestazione: toglie un chip arancio (deserto), lo gira sul lato verde (giungla) e lo mette su un esagono con l'anello verde senza giungla.
+In tutti i casi la città che c'era nel nuovo esagono viene distrutta, senza caos; i migranti sugli spot non vengono toccati. Nel gioco avanzato, se non ci sono chip da girare o posti dove metterli, valgono i cicli di Milankovitch (capitolo del gioco avanzato).
+## Inquinamento e carestia
+- Inquinamento: se la tua urbanizzazione è maggiore del tuo stadio di energia, subisci un caos e in più spendi un anziano oppure distruggi una città (senza caos).
+- Carestia: se la tua urbanizzazione è maggiore del tuo stadio di impronta, perdi metà delle città (senza caos) e metà degli anziani, arrotondando a tuo favore.
+## Crisi
+[img regole/ori_filosofia.webp | Il diagramma della filosofia: la posizione decide la crisi]
+Si guarda l'icona della casella dove si trova la filosofia: decide il tipo di crisi.
+- Genocidio (a destra): ogni giocatore con più dissidenti della sua mistica sceglie una fondazione del suo tableau (se ne ha) e la scarta dal gioco, sopprimendo il suo dissidente.
+- Guerra civile (in alto e al centro): tutti aggiornano la diversità contando gli arcobaleni scoperti del tableau; chi ha i dissidenti in numero uguale o maggiore della sua diversità subisce 2 caos.
+- Crisi economica (a sinistra): chi ha dissidenti più mistica in numero maggiore della sua urbanizzazione subisce 2 caos.
+## Dittatore
+Con il dittatore si salta l'asta. La carta va al giocatore con più mistica (dittatore di destra) o con più dissidenti (dittatore di sinistra), come indicato sulla carta. In caso di parità si comincia da chi ha sfidato e si procede in senso orario. I dittatori portano un'Eureka speciale: la purga.
+> Esempio: sfidi e giri un dittatore di sinistra. Dopo aver risolto l'evento di crisi si salta l'asta e si controlla chi ha più dissidenti. Tu ne hai uno e anche un avversario; gli altri nessuno. La carta va a te, perché nello spareggio vieni prima tu. Scegli il verso della carta e fai la purga.
+## L'asta
+La carta sfida va all'asta. Ogni giocatore fa un'offerta oppure passa. Vince chi offre di più, usando come moneta gli anziani (e nel gioco avanzato gli emissari). Chi vince spende gli anziani offerti. L'offerta può essere aumentata dalla mistica e dalla globalizzazione, ma bisogna sempre spendere almeno una pedina per vincere. Chi vince prende la carta come nuova fondazione.
+- Vincere un'asta è l'unico modo per avere una fondazione. Una fondazione, una volta presa, si perde solo con la purga o il genocidio.
+- Le pedine sulla placca del cervello non si usano mai per offrire.
+- Un solo giro: cominciando da chi ha sfidato e proseguendo in senso orario, ognuno fa un'offerta o passa, una sola volta. L'offerta minima è 1, con almeno un anziano; ogni offerta deve superare la precedente (contando gli aumenti); non puoi offrire più di quanto puoi pagare.
+- Se nessuno offre, la carta si scarta dal gioco.
+- Paga solo chi vince: spende gli anziani offerti, che tornano nel Libero Arbitrio. Gli aumenti sono gratis.
+> Consiglio: gli anziani «secchi», fermi su un'idea che non serve più, si recuperano offrendoli nelle aste, spendendoli con la biblioteca o l'elezione, o sacrificandoli nelle soppressioni.
+## Gli aumenti dell'offerta
+- Aumento mistico: se la carta è religiosa (ha l'icona religiosa nell'angolo), ogni giocatore aggiunge automaticamente la sua mistica all'offerta.
+- Aumento della globalizzazione: se la filosofia non è al centro, ogni giocatore con la classe dirigente della disciplina favorita dalla posizione della filosofia (il colore del «+» sulla casella) aggiunge automaticamente 1 alla sua offerta, a meno che passi.
+> Esempio: sfidi e la carta è «Corredo funerario», religiosa. La tua mistica è 2: offri un anziano, che vale 3. La filosofia è su una casella con il «+» rosso e la tua classe dirigente è l'industria: un altro +1. Il tuo avversario dovrebbe offrire 5 per battere la tua offerta di un solo anziano.
+## Eureka, requisiti e verso della fondazione
+- Eureka: chi vince l'asta esegue subito l'avanzamento (o gli avanzamenti) dell'Eureka scritti sulla carta.
+- Requisito: se la carta ha un requisito di tecnologia o di cervello (dopo «REQ.») che non hai, puoi partecipare all'asta lo stesso. Se vinci ricevi l'Eureka, ma la carta si scarta dal gioco invece di entrare nel tableau. Se però è proprio l'Eureka a darti il requisito, lo hai e puoi tenere la carta.
+- Verso: la carta vinta entra nel tableau come fondazione e scegli uno dei suoi due versi. Le azioni capovolte sono disattivate.
+- Stessa classe dirigente: se il verso scelto è quello della classe dirigente, la carta va sotto l'ultima fondazione della colonna e la sostiene: aggiunge uno spazio del dissenso. Il caos resta com'è.
+- Rivoluzione quieta: se il verso scelto non è la classe dirigente, c'è una rivoluzione quieta che sposta la classe dirigente nella colonna scelta. Si interrompe il gioco, si risolve la rivoluzione (sopprimendo tutti i dissidenti) e poi si mette la carta.
+> Esempio: vinci una carta sfida e scegli un verso che non è la tua classe dirigente. Hai un dissidente, che sopprimi spendendo un anziano non usato nell'offerta. Poi metti la nuova fondazione, sposti la corona e passi alle attività.
+## Reclamare la cometa
+[img origins/ch4_10.webp | Le carte del mazzo delle sfide: la cometa chiude ogni epoca]
+Le quattro comete, I, II, III e IV, sono girate in modo diverso dalle altre carte del mazzo, così tutti vedono quando una sta per arrivare. Il primo che sfida quando la cometa è in cima la riceve senza asta e fa cominciare l'epoca successiva:
+- 1. Caos del futuro: cominciando da chi l'ha reclamata e in senso orario, ogni giocatore subisce un caos.
+- 2. Rinnovo del mercato: si scartano dal gioco (non nella tradizione) tutte le idee del mercato senza anziani sopra, e i tre mazzi del mercato vengono sostituiti da quelli dell'epoca successiva.
+- 3. Si riempie il mercato con le idee della nuova epoca.
+- 4. Punteggio della cometa: si assegnano i gettoni vittoria.
+- 5. Presagio: chi l'ha reclamata tiene la cometa, girata sul lato del presagio.
+L'ultima cometa (la IV) chiude subito la partita e si passa al punteggio finale.
+## Il punteggio delle comete
+- Cometa I: ogni giocatore confronta la sua mistica con quella degli altri e prende un gettone vittoria per ogni avversario che ne ha meno. I gettoni vanno nel punteggio culturale.
+- Cometa II: come sopra, ma si confronta l'urbanizzazione; i gettoni vanno nel punteggio politico.
+- Cometa III: si confronta la diversità; i gettoni vanno nel punteggio industriale.
+Ogni gettone vale un punto nel punteggio finale. Con l'ultima cometa non si assegnano gettoni.
+> Esempio: sei Neanderthal in 3 giocatori. Alla cometa I hai più mistica di entrambi gli avversari: prendi 2 gettoni, che vanno nel tuo punteggio culturale.
+## La globalizzazione
+Invece di sfidare, se hai almeno un presagio puoi scartarlo dal gioco e spostare la filosofia di uno o due passi in qualsiasi direzione. Serve per favorire la tua classe dirigente nelle aste o per cambiare il tipo della prossima crisi.
+
+# Fase 2: le attività
+## Come si svolgono le attività
+Nella seconda fase esegui le icone delle attività scritte sulla parte colorata visibile delle carte della colonna della classe dirigente. Azioni e avanzamenti sono volontari e riguardano solo te: puoi saltare una riga.
+- Dal basso verso l'alto: si eseguono nell'ordine in cui compaiono nella colonna dirigente, dalla carta più in basso a quella più in alto. Le carte sono le fondazioni, la placca della specie (un'azione per ciascuna delle sue due righe) e, nel gioco avanzato, le invenzioni.
+- Fondazioni spente: una fondazione con il dissidente sullo spazio del dissenso non si può usare. Il dissidente sulla corona non spegne niente.
+- Alternative: le opzioni separate da «/» sono alternative; ne scegli una sola.
+- Conseguenze: dopo alcune azioni compare il segno «>» seguito da un'altra icona, di solito un avanzamento o un caos. Se esegui l'azione, devi ricevere l'avanzamento o subire il caos, dopo gli altri effetti dell'azione.
+- Se durante le attività subisci una rivoluzione, il tuo turno finisce subito dopo.
+- Se usi una carta con sopra l'emissario di un avversario, lui riceve subito una negoziazione.
+- Se elimini del tutto un avversario dalla mappa, lui fa subito la diaspora.
+[img regole/ori_tableau.webp | Il tableau: si legge dal basso verso l'alto]
+> Esempio: la tua classe dirigente è la politica, con due fondazioni, la riga della specie e un'invenzione. Dal basso: salti la prima fondazione, fai l'esogamia della seconda, scegli inventare nella riga inferiore della specie, scegli diffondere nella riga superiore e avanzi l'energia con l'invenzione.
+## Le azioni della conoscenza
+Le quattro azioni più importanti stanno nella riga inferiore di ogni placca della specie (e, nel gioco avanzato, come azioni degli anziani su idee e fondazioni). Si chiamano azioni della conoscenza e spostano gli anziani da e verso il mercato: specializzare, inventare, biblioteca ed eleggere.
+## Specializzare
+Crea nuovi anziani nel mercato. Prendi pedine dal tuo Libero Arbitrio e scegli su quale idea o idee del mercato metterle: lì diventano anziani. Puoi metterle anche su idee dove ci sono già anziani tuoi o degli avversari. Il numero massimo di pedine che metti con una specializzazione è uguale al tuo stadio di informazione.
+- L'informazione non limita quanti anziani hai nel mercato, ma quanti ne aggiungi con ogni specializzazione. Nel mercato puoi averne quanti vuoi.
+- Si specializzano solo pedine del Libero Arbitrio: non quelle delle emozioni o del vocabolario, non i mistici, gli emissari o gli anziani già nel mercato.
+> Esempio: la tua informazione è 3 e hai 2 pedine nel Libero Arbitrio. Potresti specializzarne 3, ma ne hai solo 2: ne metti una su un'idea culturale della fila da 1 e l'altra su una della fila da 2.
+## Inventare
+Prendi dal mercato un'idea su cui hai almeno un anziano. Ottieni la sua Eureka e ogni avversario con un anziano sopra la copia. Poi l'idea si scarta (o, nel gioco avanzato, entra nel tuo tableau come invenzione) e tutti gli anziani sopra si spendono.
+- Anziani necessari: sull'idea devono esserci almeno tanti anziani quanti ne chiede la sua fila (1, 2 o 3). Possono essere tuoi e degli avversari, ma almeno uno deve essere tuo.
+- Eureka: è l'avanzamento scritto nella parte bassa della carta. È obbligatoria e la ricevi sempre, anche se non soddisfi i requisiti di tecnologia e anche se non tieni l'idea come invenzione. Il «+» si legge come una «e» obbligatoria.
+- Eureka copiata: gli avversari con un anziano sull'idea ricevono anche loro l'Eureka. Si riceve una sola volta, anche con più anziani.
+- Scarto: si spendono tutti gli anziani dell'idea (tornano nel Libero Arbitrio dei proprietari) e l'idea va in cima al mazzo della tradizione, a meno che nel gioco avanzato non diventi un'invenzione.
+> Esempio: un'idea della seconda fila culturale ha un anziano arancio e uno bianco. Tu, Bianco, la inventi: tu e Arancio ricevete l'Eureka (un'astrazione). Le due pedine tornano nei rispettivi Liberi Arbitri e l'idea va nella tradizione.
+## Biblioteca ed eleggere
+- Biblioteca: spendi dal mercato tanti anziani quanto il tuo stadio di informazione (tornano nel Libero Arbitrio) e avanzi l'informazione di uno stadio (al massimo 6).
+- Eleggere: se hai almeno un anziano (o un emissario), li spendi tutti, metti la classe dirigente nella disciplina che preferisci e sopprimi tutti i dissidenti. Ogni dissidente soppresso costa una città, o un migrante se non hai città. Se la classe dirigente cambia, le invenzioni passano o diventano obsolete come in una rivoluzione. Poi continui le attività nella nuova colonna, con la carta successiva verso l'alto.
+> Esempio: alla fine dell'epoca III, per alzare la diversità prima del punteggio, eleggi spendendo il tuo unico anziano nel mercato. Sopprimi tutti e tre i dissidenti, ma non cambi la classe dirigente: i tuoi arcobaleni tornano scoperti.
+## Le azioni dei migranti
+Ci sono tre tipi di azioni dei migranti: diffondere, urbanizzare e, nel gioco avanzato, le transazioni. Creano un nuovo migrante e lo muovono, muovono un migrante che c'è già, oppure trasformano un migrante in una città.
+- Nuovo migrante: prendi un migrante dalla riserva, mettilo sopra un tuo segnalino sulla mappa (migrante o città) e diffondilo con le regole della diffusione.
+- Migrante esistente: invece di crearne uno nuovo puoi muovere un migrante che non si è ancora mosso in questo turno.
+- Città: quando urbanizzi sostituisci un migrante (che torna nella riserva) con una città, sopra una delle risorse di uno dei 3 esagoni a cui il migrante è adiacente.
+Le città non si muovono mai da un esagono all'altro.
+## Diffondere: portata e mare
+Con un'azione diffondere muovi un nuovo migrante o un migrante esistente da uno spot all'altro, seguendo i lati bianchi degli esagoni.
+- Portata: un migrante si sposta al massimo di tanti spot quanto il tuo stadio di energia. Se parte da una città, il primo spot deve essere uno di quelli dell'esagono della città. L'ultimo spot deve essere di terra.
+- Mare: un migrante attraversa al massimo tanti spot d'acqua quanto il tuo stadio marittimo. All'inizio della partita quindi non puoi attraversare l'acqua.
+> Esempio: Nero ha marittimo 2 ed energia 4: può muovere un migrante fino a 4 spot, di cui al massimo 2 d'acqua, finendo su uno spot di terra.
+## Diffondere: blitzkrieg e nemici
+- Regola della blitzkrieg: non puoi diffondere da un migrante che si è già mosso in questo turno, né da una città costruita in questo turno, a meno che tu abbia una città di animali da guerra, una città di petrolio o una città di uranio. Vale anche per le transazioni che usano la diffusione. Puoi invece urbanizzare con un migrante appena diffuso.
+- Spot nemici: non puoi entrare in uno spot occupato da un migrante avversario senza il suo permesso, se non con una transazione riuscita. L'ultimo spot deve essere libero, salvo appunto le transazioni.
+- Il mondo è rotondo: chi entra in uno degli spot con il nome all'estremo est della mappa (Beringia, Musicians Seamounts, Hawaii) è anche nello spot con lo stesso nome all'estremo ovest, e viceversa.
+> Esempio: non hai città di animali da guerra. Diffondi un migrante nell'esagono degli elefanti in India e li addomestichi nello stesso turno. Hai un'ultima diffusione e puoi partire dalla nuova città, perché ora hai una città di animali da guerra.
+## Diffondere: il clima
+[img regole/ori_clima.webp | I chip del clima chiudono i passaggi]
+In generale un migrante non può passare lungo un lato che sta tra due esagoni coperti da chip del clima. Si può passare tra un esagono abitabile e uno inabitabile. Chi è avanzato più volte in impronta, energia o marittimo ha delle eccezioni (vedi «Abitabile» nel glossario).
+- L'oceano permanente è inabitabile anche senza chip: muoversi lungo una costa tra oceano e un esagono inabitabile non è permesso senza marittimo 2 o più.
+- Shangri-La: un migrante che non può muoversi perché circondato da chip del clima resta isolato, finché non viene tolto (per esempio con una soppressione) o liberato dalla tecnologia.
+- Terra incognita: l'Artide, a nord della fila di esagoni più settentrionale, conta come ghiaccio permanente; le altre zone fuori dagli esagoni contano come oceano.
+## Urbanizzare
+Si costruisce una città addomesticando, coltivando o con la prospezione. Ognuna di queste azioni trasforma un tuo migrante su uno spot di un esagono in una città di quell'esagono, che deve essere abitabile (senza chip del clima). Spendi il migrante, togli il cubo più a sinistra dalla traccia di urbanizzazione e mettilo sopra la risorsa dell'esagono.
+- Addomesticare: su una risorsa animale (marrone).
+- Coltivare: su una risorsa vegetale (bianca: orticoltura o biocarburante).
+- Prospezione: su una risorsa nera (lusso, metallo, petrolio, uranio), solo se hai lo stadio di tecnologia minimo indicato nella legenda della mappa. La prospezione «lusso» vale solo per le gemme, quella «metallo» solo per i metalli.
+- Una città per esagono: se urbanizzi la seconda risorsa di un esagono, la prima città deve essere tua e usi il suo cubo: la prima città viene distrutta e fa da migrante per la seconda.
+- Si può riurbanizzare una risorsa su cui hai già la città, solo per ottenere la conseguenza.
+- Se urbanizzi quando hai già 10 città, prima ne distruggi una.
+> Esempio: hai un'azione di prospezione dei metalli con la conseguenza «metallurgia fino a 3». Un tuo migrante accanto a una risorsa di metallo diventa una città e avanzi di uno in metallurgia. Oppure, se hai già una città d'oro, la riprospetti solo per avanzare.
+## L'urbanizzazione bonus del gioco base
+Come scritto sulla placca della specie, nel gioco base ogni disciplina ha un'opzione di urbanizzazione in più:
+- Cultura: addomesticare, ma solo se il tuo ambiente (impronta più energia) è almeno 5.
+- Politica: coltivare, ma solo se il tuo ambiente è almeno 6.
+- Industria: prospezione.
+> Esempio: la tua classe dirigente è la politica, con impronta 2 ed energia 3. Non puoi usare la coltivazione bonus perché l'ambiente è 5, uno in meno del necessario. Poi una rivoluzione porta la classe dirigente alla cultura: ora puoi addomesticare con la placca della specie.
+## Gli avanzamenti
+Gli avanzamenti migliorano il cervello, la tecnologia o la filosofia, oppure sfoltiscono il tableau. Arrivano come Eureka o come azioni durante le attività. Sono otto:
+[img regole/ori_cervello.webp | La placca del cervello: le frecce indicano gli avanzamenti]
+- Encefalizzare: sposta una pedina dalle emozioni al vocabolario. È una crescita evolutiva della corteccia, un potenziamento dell'hardware. Le pedine nel vocabolario non si usano ancora.
+- Astrazione: sposta una pedina dal vocabolario al Libero Arbitrio.
+- Arte: sposta una pedina dalla riserva della mistica al Libero Arbitrio.
+- Preghiera: sposta una tua pedina da qualsiasi zona della placca del cervello nella riserva della mistica.
+- Tecnologia X: avanza di un passo sulla traccia indicata, fino a un massimo di X. Se sei a impronta 2 e ricevi «impronta 4», vai a 3, non a 4; se sei già a 4 non succede niente.
+- Bonus del vapore e del petrolio: chi entra nell'energia 6 (carbone e vapore) o 7 (petrolio ed elettricità) ottiene come conseguenza un avanzamento gratuito su un'altra traccia (non l'energia).
+- Sfoltire (I) o (II): devi scartare in cima alla tradizione un'idea del tuo tableau dell'epoca indicata o precedente. Se non ne hai, non succede niente.
+- Purga: solo sui dittatori. Mettendo la fondazione in una colonna si scartano dal gioco tutte le altre fondazioni di quella colonna (non la placca della specie). Per ogni fondazione purgata si sopprime il suo dissidente, se c'era.
+- Demagogo: sposta la filosofia di un passo al massimo, in qualsiasi direzione.
+
+# Fase 3: impronta, mercato e diversità
+## Il controllo dell'impronta
+Ogni esagono può mantenere solo una certa popolazione; se ce n'è troppa, l'eccesso muore di fame. I popoli con tecnologia bassa, come i cacciatori-raccoglitori, hanno bisogno di più terra e rischiano di più.
+- Fame: per ogni esagono dove hai migranti o città, conta tutti i segnalini presenti, tuoi e degli avversari. Se sono più del tuo stadio di impronta, togli tuoi migranti o città finché la popolazione è uguale all'impronta.
+- Muoiono di fame solo i tuoi segnalini, mai quelli nemici.
+- Caos della fame: scegli tu cosa distruggere. Ogni migrante distrutto torna nella riserva e ti dà un caos; ogni città distrutta torna sulla traccia dell'urbanizzazione e ti dà un caos, più (a scelta) un profugo.
+- Le città contano per l'impronta solo nell'esagono in cui stanno, non in quelli adiacenti.
+- Uno spot tocca fino a tre esagoni: un migrante conta in ognuno di essi.
+> Esempio: l'Hobbit, con impronta 3, ha appena addomesticato i cavalli e costruito una città. Tu, Arancio, hai impronta 1 e il tuo migrante adiacente rischia la fame. Nel tuo turno lo sposti al sicuro con una diffusione. In alternativa potresti inventare un'idea che ti porti a impronta 2. Le zone artiche a nord non sono esagoni: due migranti lassù non condividono un esagono e non muoiono di fame.
+## Rifornire il mercato e la diversità
+- Mercato: se nel mercato ci sono buchi, fai scorrere le carte verso il basso (lontano dal mazzo) per riempirli, poi pesca dal mazzo e riempi ogni buco con una carta scoperta. Alla fine ci sono di nuovo nove carte in una griglia 3 per 3.
+- Diversità: puoi chiedere agli altri di aggiornare il loro cubo sulla traccia della diversità secondo il numero di arcobaleni scoperti nel tableau. È importante nel finale, perché la diversità conta per la cometa III e per il punteggio finale.
+> Nella versione digitale mercato e diversità si aggiornano da soli.
+
+# Il punteggio finale
+## Quando finisce la partita
+Se nell'epoca IV qualcuno sfida l'ultima cometa, la partita finisce subito: niente caos, niente rinnovo del mercato e niente punteggio della cometa. Ogni giocatore calcola il punteggio culturale, quello politico e quello industriale: il più alto dei tre è il suo punteggio finale.
+- Vince chi ha il punteggio finale più alto. In caso di parità si confronta la somma dei tre punteggi (anche quelli bloccati dalla filosofia); se c'è ancora parità si condivide la vittoria.
+- Filosofia: se la filosofia è su LIBERTÀ o ABOLIZIONISTA nessuno può usare il punteggio politico; su UGUAGLIANZA o AGNOSTICO nessuno può usare quello culturale; su UNITÀ o PACIFISTA nessuno può usare quello industriale.
+## I tre punteggi
+- Punteggio culturale: 1 punto per ogni tuo gettone vittoria della cometa I, più la tua mistica, più i tuoi stadi delle due tracce dell'ambiente (impronta ed energia).
+- Punteggio politico: 1 punto per ogni tuo gettone della cometa II, più la tua urbanizzazione, più i tuoi stadi delle due tracce del benessere (metallurgia e immunologia).
+- Punteggio industriale: 1 punto per ogni tuo gettone della cometa III, più la tua diversità (arcobaleni scoperti), più i tuoi stadi delle due tracce dell'economia (marittimo e informazione).
+> Esempio: un avversario prende la cometa IV. La filosofia è su AGNOSTICO, quindi non conti il punteggio culturale. Politico: nessun gettone, urbanizzazione 5, benessere 3 + 4 = 7, totale 12. Industriale: 1 gettone, diversità 5, economia 0 + 5 = 5, totale 11. Il tuo punteggio finale è 12. L'avversario ha 12 anch'egli: si sommano i tre punteggi di ciascuno e lui vince lo spareggio.
+
+# Il gioco avanzato
+## Che cosa cambia
+Il gioco avanzato aggiunge tutte le regole che nel regolamento originale sono scritte in blu. Le icone delle azioni avanzate hanno un bordo spesso e rigonfio. Le novità sono:
+- gli emissari e le negoziazioni;
+- i dittatori;
+- le invenzioni: le idee inventate si possono tenere nel tableau;
+- le transazioni: commercio, predicazione, guerra e schiavitù;
+- la moralità della filosofia;
+- le azioni degli anziani: esogamia, razzismo, guerra fredda, artigiani, costituzione, scienza e pseudoscienza;
+- i cicli di Milankovitch;
+- due sfide per giocatore nell'epoca I.
+> Nella versione digitale scegli il gioco avanzato nel menu della partita; c'è anche un tutorial dedicato.
+## I cicli di Milankovitch
+Oltre ai loro effetti normali, raffreddamento e riscaldamento possono far piombare il mondo in una glaciazione profonda o in un interglaciale caldo.
+- Se una sfida mostra un raffreddamento, chi sfida gira la carta successiva fra le sfide non usate della stessa epoca. Se mostra anche lei un raffreddamento, il mondo entra in glaciazione; altrimenti si risolve il raffreddamento normale. La carta guardata torna in fondo alle sfide non usate.
+- Lo stesso vale per il riscaldamento: un secondo riscaldamento porta all'interglaciale.
+- Glaciazione: chi sfida gira tutti i mari (chip blu) sul lato bianco e li mette su esagoni di ghiaccio come nel raffreddamento.
+- Interglaciale: chi sfida gira tutti i ghiacci (chip bianchi) sul lato blu e li mette su esagoni della piattaforma come nel riscaldamento.
+- Ciclo bloccato: non si guarda la carta per il raffreddamento se i chip sono già tutti bianchi, né per il riscaldamento se sono già tutti blu.
+- Glaciazione secca: se devi raffreddare ma non ci sono mari da gelare o posti per il ghiaccio, subisci invece una deforestazione. Se non ci sono foreste da desertificare o posti per il deserto, non succede niente.
+- Interglaciale umido: se devi riscaldare ma non c'è ghiaccio da sciogliere o posti per il mare, subisci invece una forestazione. Se anche questa è impossibile, non succede niente.
+## Le invenzioni
+Un'invenzione è un'idea che aggiungi al tableau con l'azione inventare, per usarne le azioni e gli avanzamenti nelle attività. L'idea passa dal mercato alla colonna della classe dirigente, sotto la carta più in alto (la placca della specie o un'altra idea), girata in modo che il colore visibile sia quello della classe dirigente. In alternativa puoi scartarla nella tradizione. In ogni caso gli anziani sopra si spendono. Per tenerla devi soddisfare tutti i requisiti:
+- Menopausa: la tua specie sviluppa la menopausa quando hai 2 pedine o meno nelle emozioni (con preghiera o encefalizzazione). Se l'idea richiede la menopausa e non ce l'hai, ricevi l'Eureka ma l'idea va nella tradizione.
+- Tecnologia o città: se l'idea richiede uno stadio di tecnologia o una città di un certo tipo (qualsiasi, animali da guerra, animali da lavoro, biocarburante, orticoltura, metallo, petrolio, uranio) che non hai, ricevi l'Eureka ma l'idea va nella tradizione.
+- Verso: uno dei due versi dell'idea deve essere del colore della tua classe dirigente.
+- Anziani: come per ogni invenzione, gli anziani necessari della sua fila.
+- Obsolescenza: puoi tenere al massimo tante idee (non fondazioni) quanto il tuo stadio di informazione. Se la nuova invenzione supera il limite, scarti un'idea a scelta nella tradizione.
+> Esempio: hai ancora 3 pedine nelle emozioni e non sei in menopausa. Inventi un'idea con l'Eureka «encefalizzare»: le emozioni scendono a 2 e puoi tenere l'idea come invenzione.
+
+> Esempio: inventi le trasmissioni radio, con il requisito «biocarburante / petrolio»: per tenerla ti serve una città di biocarburante o di petrolio.
+## Gli emissari e le negoziazioni
+Un emissario è una pedina di un avversario su un'idea del tuo tableau, messa lì con l'esogamia. Rappresenta matrimoni misti, legami di famiglia, trattati, regine straniere. Una carta può avere un solo emissario per giocatore.
+- Se nelle tue attività usi una carta con l'emissario di un avversario, lui riceve una negoziazione.
+- Gli emissari si spendono volontariamente offrendoli nelle aste, e involontariamente con le soppressioni, le idee obsolete o il razzismo. Sono immuni a malattie, inquinamento e carestia.
+La negoziazione è un'azione bonus. Si sceglie una di queste:
+- un avanzamento in una tecnologia in cui sei dietro al tuo partner (fino al suo stadio);
+- spostare una pedina delle emozioni o del vocabolario nel Libero Arbitrio;
+- togliere un caos (un dissidente torna nella riserva).
+La negoziazione si fa prima della conseguenza dell'azione. Nel commercio prima negozia chi commercia, poi il partner. Si può rinunciare.
+## Le transazioni
+Una transazione si fa contro un migrante o una città nemica. Contro un migrante diffondi fino al suo spot; contro una città diffondi un migrante accanto alla città, e il migrante si spende. Predicazione, guerra e schiavitù possono essere colpite dalla moralità.
+- Commercio: diffondi un migrante fino a un segnalino nemico (un migrante o uno spot dell'esagono di una città). Spendi il tuo migrante; poi prima tu e poi il partner scegliete una negoziazione; infine si applica la conseguenza.
+> Esempio: fai un commercio con la conseguenza «marittimo fino a 2». Diffondi un mercante dalla tua città fino a una città nemica vicina. Come negoziazione togli un caos; il partner, che ha impronta più bassa della tua, avanza di uno in impronta. Poi avanzi il marittimo a 2 e spendi il mercante.
+## La predicazione
+Si può predicare solo se la tua mistica è maggiore di quella dell'avversario. La predicazione è un atto di Dio: le perdite non generano caos.
+- Predicare a un migrante: il migrante nemico (nella normale portata della diffusione) viene convertito, cioè distrutto senza caos, e il tuo resta.
+- Assedio di una città: devi avere almeno un migrante su uno spot dell'esagono della città. La predicazione converte la città: quella nemica si distrugge senza caos e al suo posto metti una tua città.
+> Esempio: hai mistica 1 e nella colonna dirigente hai diffondere, preghiera e predicare. L'avversario ha mistica 1. Prima diffondi un migrante accanto a una sua città, poi preghi e la tua mistica sale a 2, infine predichi e la città diventa tua.
+## La guerra
+Si diffonde fino a un segnalino nemico e si attacca:
+- Attacco a un migrante: confronti la tua metallurgia con quella del difensore. Se la tua è più alta, il suo migrante muore e diventa un dissidente (e può causare una rivoluzione caotica). Se sono uguali muoiono entrambi e diventano dissidenti. Se la tua è più bassa muore solo il tuo.
+- Assedio di una città: devi avere metallurgia più alta del difensore e almeno un migrante su uno spot dell'esagono. La città nemica si distrugge con caos (è un atto dell'uomo) e al suo posto metti una tua città.
+- Bombardamento con missili: con marittimo 8 (l'ultimo stadio) puoi assediare una città senza migrante adiacente e con portata illimitata; serve sempre la metallurgia più alta.
+- Bomba nucleare: con energia 8 (l'ultimo stadio) puoi distruggere la città dell'esagono in cui diffondi, qualunque sia la metallurgia. Con energia e marittimo all'ultimo stadio puoi distruggere qualsiasi città della mappa (con caos).
+> Importante: se la guerra ha una conseguenza, la ottieni comunque, che tu vinca, pareggi o perda. È un motivo per attaccare anche quando la sconfitta è certa.
+
+> Esempio: Verde ha addomesticato i rinoceronti da guerra e ha metallurgia 2, più di Arancio. Diffonde un migrante nell'esagono di una città arancio e la conquista con la guerra, avanzando la metallurgia a 3. Arancio subisce un caos e mette un profugo: ora nell'esagono ci sono tre segnalini e Verde, con impronta 2, nella fase dell'impronta subisce la fame.
+## La schiavitù
+Si può ridurre in schiavitù solo se la tua urbanizzazione è maggiore di quella dell'avversario.
+- Schiavizzare un migrante: il migrante nemico muore e diventa un caos per il suo proprietario (può causare una rivoluzione caotica). Il tuo resta.
+- Assedio di una città: con almeno un tuo migrante su uno spot dell'esagono, la città nemica si distrugge con caos e al suo posto metti una tua città.
+## La moralità
+Alcune posizioni della filosofia aggiungono un caos come conseguenza a certe transazioni violente, dopo tutti gli altri effetti:
+- Abolizionista: nelle due caselle «+1 caos se schiavitù», chi riduce in schiavitù subisce un caos.
+- Agnostico: nelle due caselle «+1 caos se predicazione», chi predica subisce un caos.
+- Pacifista: nelle due caselle «+1 caos se guerra», chi fa la guerra subisce un caos.
+## Le azioni degli anziani
+Otto azioni agiscono sugli anziani o sul tableau invece che sulla popolazione:
+- Esogamia: prendi una pedina dal Libero Arbitrio e mettila come emissario su un'idea nel tableau di un avversario.
+- Razzismo: spendi l'emissario di un avversario che sta nel tuo tableau.
+- Guerra fredda: spendi un anziano o un emissario e fai subire un caos a un avversario con benessere (metallurgia più immunologia) minore del tuo.
+- Artigiani: prendi una pedina dal Libero Arbitrio e mettila su una qualsiasi idea del mercato.
+- Costituzione: gira una fondazione e spostala dalla sua colonna in fondo all'altra colonna del suo nuovo colore, togliendo i suoi dissidenti senza effetti. Non è una rivoluzione e la classe dirigente non cambia.
+- Inventare: quando inventi puoi tenere l'idea come invenzione invece di scartarla, se soddisfi i requisiti.
+- Scienza: cerchi nel mazzo della tradizione e, come conseguenza, recuperi un'idea con un verso rosso. La aggiungi come invenzione in fondo alle idee, subito sopra la placca della specie, così diventa l'idea più vecchia della colonna (senza la sua Eureka). Devi soddisfarne i requisiti.
+- Pseudoscienza: come la scienza, ma l'idea recuperata ha un verso bianco.
+
+# Consigli e glossario
+## Consigli per giocare
+Puntare tutto sulle aste e sulle fondazioni ignorando le idee ti lascia debole negli avanzamenti, nell'urbanizzazione, negli artigiani e nel commercio. Puntare tutto sulle idee invece frena lo sviluppo del cervello e ti espone alle rivoluzioni caotiche, che spesso scartano molte idee.
+- Sbloccare le astrazioni: nell'epoca I di solito si accumulano pedine nel vocabolario o nella mistica; le astrazioni sono rare e il Libero Arbitrio cresce davvero dall'epoca II. Se hai molte pedine bloccate nel vocabolario, passa alla cultura e usa preghiera e arte. Ma l'arte diventa rara più avanti, e la mistica accumulata può essere difficile da smaltire.
+- Liberare il cervello: se non vinci le sfide, con il passare della partita diventa sempre più difficile togliere pedine dalle emozioni.
+- Informazione: arriva a informazione 2 al più tardi nell'epoca II, di solito con le idee; se non ci riesci usa la biblioteca. Poi sfida gli dei per gli avanzamenti.
+- Urbanizzare: le città danno punti nella cometa II e nel punteggio politico, decidono chi può schiavizzare chi e sono requisiti di molte idee dall'epoca II. All'inizio la classe migliore per costruire città è la cultura; il biocarburante è una risorsa preziosa.
+- Prospezione: più avanti alza la metallurgia per costruire città con la prospezione. Petrolio e uranio sono requisiti di idee molto utili.
+- Commercio: è più facile con la classe dirigente culturale o, meglio ancora, industriale.
+- Predicazione: sfida se i tuoi dirigenti sono politici o, meglio, culturali, nelle epoche I, II e III.
+- Guerra o schiavitù: sfida se i tuoi dirigenti sono politici o, nell'epoca IV, culturali.
+## Se le cose vanno male
+Non disperare se, per guerre, schiavitù o predicazioni, ti ritrovi con un solo migrante della diaspora braccato sulla mappa e senza modo di urbanizzare:
+- Vittoria industriale: usa la biblioteca per l'informazione e vinci più sfide che puoi. Alza il marittimo, che spesso richiede energia 4. Più impronta aiuta a difendere le città.
+- Vittoria culturale: offri molto sulle sfide religiose, poi usa preghiera e predicazione per contrattaccare e danneggiare il punteggio politico dell'avversario. Preghiera e predicazione si trovano soprattutto sulle carte sfida e sulle idee culturali. Biblioteca e mistica aiutano a dominare le aste.
+## Glossario (prima parte)
+- Abitabile: un esagono è abitabile per una città se non ha chip del clima e non è oceano o ghiaccio permanente. Un migrante non può finire la diffusione su uno spot inabitabile né passare tra due chip inabitabili, con queste eccezioni: con impronta 3 i deserti contano come abitabili per la diffusione; con energia 5 il ghiaccio; con immunologia 4 le giungle; con marittimo 2 i mari e l'oceano permanente.
+- Anziano: una pedina su un'idea del mercato.
+- Atto di Dio: perdita causata da malattia, catastrofe, clima, carestia, predicazione o rivoluzione. Non genera caos.
+- Atto dell'uomo: perdita causata da fame, guerra o schiavitù. Genera caos.
+- Buco: uno spazio vuoto nella griglia 3 per 3 del mercato.
+- Classe dirigente: la colonna con la corona. Decide le azioni delle attività; tutte le invenzioni e tutti i dissidenti stanno sempre nella classe dirigente.
+- Conseguenza: l'icona dopo «>»: si ottiene (o si subisce) solo se si esegue l'azione, dopo gli altri effetti.
+## Glossario (seconda parte)
+- Distrutto: una città distrutta torna sulla traccia dell'urbanizzazione; puoi mettere un profugo nel suo esagono.
+- Diversità: il numero di arcobaleni visibili nel tableau, sulle fondazioni o sulla corona. Un arcobaleno coperto da un dissidente non conta. Sale aggiungendo fondazioni o togliendo dissidenti.
+- Emissario: una pedina di un avversario su un'idea del tuo tableau.
+- Epoca: le carte sono divise in quattro epoche, I-IV. Ogni cometa fa avanzare l'epoca e le idee vecchie senza anziani lasciano il mercato.
+- Eureka: l'avanzamento ottenuto inventando un'idea o vincendo un'asta. Non richiede mai i requisiti della carta.
+- Filosofia: il segnalino sul diagramma della filosofia. Decide la crisi, l'aumento della globalizzazione, i punteggi bloccati e la moralità.
+- Profugo: quando una tua città viene distrutta puoi mettere un tuo migrante su uno spot libero e abitabile del suo esagono.
+- Sopprimere: un dissidente torna nella riserva e subisci una perdita (anziano, città o migrante).
+- Spendere: un migrante torna nella riserva del proprietario, una pedina nel suo Libero Arbitrio.
+- Tradizione: il mazzo degli scarti delle idee, scoperto; la scienza e la pseudoscienza vi pescano.

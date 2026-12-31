@@ -54,7 +54,7 @@ func _ridisegna() -> void:
 	match schermata:
 		"prepara": prepara()
 		"fine": _fine()
-		"regole": regole(_pagina_regole)
+		"regole": pass
 		"intro": tutorial_intro(_pagina_intro)
 
 func _pagina() -> Control:
@@ -414,49 +414,16 @@ func _rivedi(i: int) -> void:
 	for k in voci.size():
 		UI.metti(strato, UI.bottone(voci[k][0], voci[k][1], 20, voci[k][2]), Rect2(20 + k * (bw + 12), by, bw, 58))
 
-# ================================================================ regolamento a pagine
-const REGOLE := [
-	["Lo scopo", "Bios: Origins racconta l'evoluzione della coscienza umana, dall'uscita dall'Africa (100.000 anni fa) alla cometa di Halley. Ogni giocatore guida una specie: Sapiens (nero, parte dallo Zimbabwe), Neanderthal (bianco, Spagna), Denisova (arancio, Cina), Hobbit (verde, Indonesia).\n\nAlla fine ognuno calcola tre punteggi e tiene il migliore:\n• culturale: gettoni della cometa I + misticismo + impronta + energia;\n• politico: gettoni della cometa II + urbanizzazione (le città in mappa) + metallurgia + immunologia;\n• industriale: gettoni della cometa III + diversità (le fondazioni senza dissidente) + marittimo + informazione.\nLa filosofia può bloccare uno dei tre punteggi per tutti. A parità vince chi ha la somma più alta.\n\nLa partita finisce quando qualcuno reclama la Cometa IV."],
-	["Il cervello e gli anziani", "Ogni giocatore ha 7 pedine. All'inizio stanno sulla placca del cervello: 4 nelle emozioni, 2 nel vocabolario, 1 nel Libero Arbitrio.\n• Encefalizzare: un'emozione va nel vocabolario.\n• Astrazione: dal vocabolario al Libero Arbitrio.\n• Preghiera: una pedina del cervello va nel misticismo (che conta per il punteggio culturale e nelle aste delle carte religiose).\n• Arte: dal misticismo al Libero Arbitrio.\n\nCon Specializzare le pedine del Libero Arbitrio vanno sulle idee del mercato e diventano anziani. Gli anziani servono per le offerte nelle aste e per inventare: un'idea della riga in basso si inventa con 1 anziano, quella in mezzo con 2, quella in alto con 3 (almeno uno tuo). Chi inventa riceve l'Eureka dell'idea, e la ricevono anche gli altri che hanno anziani lì; poi gli anziani tornano al Libero Arbitrio.\n\nLa Biblioteca spende tanti anziani quanta è l'informazione per alzarla di uno; Eleggere li spende tutti per cambiare la classe dirigente."],
-	["Il turno: 1. la sfida", "All'inizio del turno puoi:\n• Sfidare gli dei, se in cima al mazzo c'è una carta sfida e hai almeno un anziano. Si applicano a tutti i due eventi della carta, poi c'è un'asta: un giro solo a partire da te, si offrono anziani. Nelle carte religiose (stella) ognuno aggiunge il suo misticismo; chi ha la classe dirigente favorita dalla filosofia aggiunge 1. Chi vince spende gli anziani, prende l'Eureka e, se ha il requisito, mette la carta come fondazione scegliendo il verso: la banda in alto decide la colonna (cultura, politica o industria). Se la colonna non è quella della classe dirigente c'è una rivoluzione quieta: si sopprimono i dissidenti e la corona passa alla nuova colonna.\n• Reclamare la cometa, se è in cima al mazzo: tutti subiscono un caos, il mercato passa all'epoca seguente, chi ha più misticismo (I), città (II) o diversità (III) degli altri prende gettoni vittoria, e chi l'ha reclamata la tiene come presagio.\n• Globalizzazione: scarta un presagio e sposta la filosofia di uno o due passi.\n\nI dittatori saltano l'asta: la carta va a chi ha più misticismo (destra) o più dissidenti (sinistra) e la sua Purga scarta le altre fondazioni della colonna."],
-	["2. le attività", "Poi usi le carte della colonna della classe dirigente, dalla fondazione più recente fino alla placca della specie (due righe): su ogni carta al massimo una delle azioni separate dalla barra. Una fondazione con un dissidente sull'arcobaleno è spenta. Un conseguente (la freccia) si applica dopo l'azione.\n\n• Diffondere: un migrante (o uno nuovo sopra un tuo migrante o una tua città) si muove lungo i lati degli esagoni per tanti spot quanta è l'energia; può attraversare spot d'acqua fino al marittimo, ma deve finire sulla terra. Non si passa fra due esagoni inabitabili (chip clima, oceani e ghiacci) salvo con la tecnologia giusta, né sugli spot dei nemici. Un migrante già mosso o una città nuova non si diffondono di nuovo, a meno di avere una città su un animale da guerra, petrolio o uranio.\n• Addomesticare, coltivare, prospezione: un tuo migrante diventa una città in un esagono abitabile che tocca, su una risorsa marrone, bianca o nera (con la tecnologia richiesta).\n• Guerra, predicare, schiavizzare, commerciare: transazioni contro un migrante nemico o una città vicina (metallurgia, misticismo o urbanizzazione più alta)."],
-	["3. impronta, eventi e caos", "Alla fine del turno, in ogni esagono che ha più segnalini (migranti e città di tutti) della tua impronta perdi i tuoi in eccesso, con caos. Poi il mercato scala verso il basso e si riempie.\n\nEventi delle sfide:\n• malattie di folla e zoonosi: chi ha urbanizzazione (o impronta) maggiore dell'immunologia perde metà città e metà anziani, poi +1 immunologia;\n• carestia: urbanizzazione maggiore dell'impronta, stessa perdita;\n• inquinamento: urbanizzazione maggiore dell'energia, un caos e un anziano o una città;\n• catastrofe: l'esagono indicato perde città e migranti;\n• raffreddamento, riscaldamento, deforestazione, forestazione: chi sfida sposta un chip clima girato su un nuovo esagono (la città lì è distrutta);\n• crisi: genocidio, guerra civile o crisi economica secondo la filosofia.\n\nCaos: un tuo migrante diventa dissidente su uno spazio di dissenso della colonna dirigente (la corona o una fondazione). Se non c'è posto scoppia la rivoluzione caotica: si sopprimono i dissidenti (ognuno costa un anziano o una città), la fondazione più recente si capovolge e la classe dirigente cambia; le attività finiscono."],
-	["Tecnologie e filosofia", "Tecnologie (gli Eureka e le carte le alzano):\n• Impronta 1-8: segnalini per esagono; con 3 si attraversano i deserti.\n• Energia 3-8: lunghezza della diffusione; con 5 i ghiacci; a 6 e a 7 dà un avanzamento in un'altra tecnologia; con 8 la bomba distrugge le città nemiche.\n• Metallurgia 1-6: forza in guerra.\n• Immunologia 1-10: contro le malattie; con 4 si attraversano le giungle.\n• Marittimo 0-8: spot d'acqua attraversabili; con 2 i mari.\n• Informazione 1-6: anziani per specializzazione e costo della biblioteca.\n\nLa filosofia parte dal centro. In alto (legge naturale, abolizionismo, libertà) favorisce l'industria; a sinistra (legge umana, agnosticismo, uguaglianza) la politica; a destra (legge soprannaturale, pacifismo, unità) la cultura. Le due caselle più lontane di ogni braccio bloccano un punteggio (politico, culturale, industriale) e danno un caos a chi schiavizza, predica o fa la guerra. Si sposta con la demagogia e la globalizzazione."],
-	["Il gioco avanzato", "Scegliendo «Gioco avanzato» nella preparazione:\n• Invenzioni: chi inventa un'idea, dopo l'Eureka, la tiene nel tableau se ha i requisiti (REQ.: menopausa, cioè al massimo 2 emozioni; tecnologie; tipo di città) e se uno dei due versi dell'idea è del colore della sua classe dirigente. Le invenzioni si usano nelle attività dopo la placca, dalla più vecchia; se ne tengono al massimo quante l'informazione. Le altre idee finiscono nella tradizione (lore).\n• Cull: alcune Eureka obbligano a scartare nella tradizione un'idea del tableau dell'epoca indicata o precedente.\n• Emissari: con l'esogamia metti una pedina del Libero Arbitrio come emissario su un'invenzione di un avversario. Quando lui usa quella carta, tu ricevi una negoziazione. Gli emissari contano come anziani nelle aste, nell'eleggere, nella guerra fredda e nelle soppressioni. Il razzismo caccia un emissario avversario dal tuo tableau.\n• Scienza e pseudoscienza: prendi dalla tradizione un'idea industriale (scienza) o culturale (pseudoscienza) di cui hai i requisiti e la metti come invenzione più vecchia.\n• Rivoluzioni: le invenzioni che hanno un verso del colore della nuova classe dirigente si girano e passano con lei, le altre vanno nella tradizione (e i loro emissari tornano ai proprietari).\n• Clima (cicli di Milankovitch): un raffreddamento senza mari diventa deforestazione, un riscaldamento senza ghiacci diventa forestazione. Se dopo un raffreddamento restano mari, si guarda una carta avanzata dell'epoca: se anche lei raffredda arriva l'era glaciale e tutti i mari ghiacciano (lo stesso, al contrario, per il riscaldamento).\n• Requisiti di città sulle idee: il cubo vale una città qualsiasi; poi animali da guerra, animali da lavoro, biocarburante (la lampada: balena, foca, cera d'api, colza, jojoba, cocco, arachide), orticoltura, metallo, petrolio, uranio. Alcune idee hanno la prospezione solo di metallo."],
-	["Questa versione e la campagna", "Il gioco base: le idee inventate danno solo l'Eureka e si scartano; niente emissari, esogamia, razzismo, scienza e pseudoscienza. Oltre alle azioni del gioco base ci sono le transazioni della placca e delle carte (guerra, predicare, schiavizzare, commerciare) e le azioni artigiano, costituzione e guerra fredda. Le scelte minori (quali anziani o città perdere, quale migrante diventa dissidente) le fa il gioco con le priorità del regolamento.\n\nCampagna della trilogia: dopo Genesis e Megafauna, ogni giocatore porta in Origins la forma del creeple che ha sviluppato il linguaggio (o con più emozioni): gli scavatori partono con immunologia 2, i volatori con marittimo 2, i corazzati vincono i pareggi in guerra nell'epoca I. Si hanno 7 migranti invece di 12 e tante emozioni quante ne aveva la specie diventano vocabolario. In ogni gioco si prende un punto ultimo per ogni giocatore battuto: chi ne ha di più vince la trilogia."],
-]
-
+# ================================================================ regolamento illustrato completo
 var _origine_regole := ""
 
-func regole(pag := 0) -> void:
+func regole(_pag := 0) -> void:
 	if schermata != "regole":
 		_origine_regole = schermata
 	schermata = "regole"
-	_pagina_regole = clampi(pag, 0, REGOLE.size() - 1)
 	var c := _pagina()
-	var W := _dim().x
-	var H := _dim().y
-	var pw := minf(W - 40, 1300)
-	var ph := minf(H - 40, 880)
-	var px := (W - pw) / 2
-	var py := (H - ph) / 2
-	UI.metti(c, UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true), Rect2(px, py, pw, ph))
-	var p: Array = REGOLE[_pagina_regole]
-	UI.metti(c, UI.titolo(("Regolamento · %s" % p[0]).to_upper(), 30 if pw > 1000 else 22), Rect2(px + 30, py + 24, pw - 60, 44))
-	var fs := 22 if ph > 760 and pw > 1100 else 17
-	var testo: String = p[1]
-	while fs > 12 and UI.font_txt.get_multiline_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, pw - 60, fs).y > ph - 190:
-		fs -= 1
-	UI.metti(c, UI.testo(testo, fs), Rect2(px + 30, py + 84, pw - 60, ph - 180))
-	var by := py + ph - 80
-	UI.metti(c, UI.bottone("Chiudi", _chiudi_regole, 24), Rect2(px + 30, by, 200, 58))
-	UI.metti(c, UI.testo("Pagina %d di %d" % [_pagina_regole + 1, REGOLE.size()], 20, UI.GRIGIO, UI.font_cond_b, false), Rect2(px + pw / 2 - 80, by + 16, 200, 30))
-	var prec := UI.bottone("Indietro", func(): regole(_pagina_regole - 1), 22)
-	prec.disabled = _pagina_regole == 0
-	UI.metti(c, prec, Rect2(px + pw - 450, by, 200, 58))
-	var succ := UI.bottone("Avanti", func(): regole(_pagina_regole + 1), 22, UI.LIME)
-	succ.disabled = _pagina_regole == REGOLE.size() - 1
-	UI.metti(c, succ, Rect2(px + pw - 230, by, 200, 58))
+	var lib := Libro.apri(c, "res://assets/regole/origins.txt", "Bios: Origins", "origins/copertina.webp")
+	lib.chiudi.connect(_chiudi_regole)
 
 func _chiudi_regole() -> void:
 	if solo_regole:

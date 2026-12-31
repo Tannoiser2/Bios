@@ -1,0 +1,375 @@
+# Introduzione
+## Di che cosa parla il gioco
+[img genesis/copertina.webp | Bios: Genesis]
+Bios: Genesis racconta la nascita e l'evoluzione della vita nei primi quattro miliardi di anni della storia della Terra, dall'Adeano al Proterozoico. Ogni turno corrisponde a 200 milioni di anni.
+
+Ogni giocatore è una delle quattro proprietà della vita:
+- Rosso, il metabolismo: i cicli che si sostengono da soli. I suoi mattoni sono gli amminoacidi.
+- Giallo, la specificità: la capacità di scegliere i propri componenti, cioè l'identità individuale e la selezione naturale. I suoi mattoni sono le vescicole di lipidi.
+- Verde, l'entropia negativa: l'energia lontana dall'equilibrio. I suoi mattoni sono i pigmenti (gli idrocarburi aromatici).
+- Blu, l'ereditarietà: la capacità di trasmettere caratteri a una nuova popolazione. I suoi mattoni sono le basi azotate.
+Si parte dalla chimica prebiotica dei rifugi, si crea la vita autocatalitica, poi con un doppio ai dadi nasce la vita darwiniana (un batterio). I batteri comprano mutazioni, le promuovono in eucarioti, combattono i parassiti e alla fine possono diventare macroorganismi, prima marini e poi terrestri.
+## Come si vince
+Alla fine della partita vince chi ha più punti:
+- un punto per ogni cubetto sui propri organismi (cromosomi, mutazioni, organi, anche i cromosomi di sistema stampati sui macroorganismi);
+- un punto per ogni proprio bionte in un organismo;
+- un punto per ogni trofeo, cioè ogni proprio organismo estinto;
+- i macroorganismi danno punti in più, divisi fra chi ha bionti dentro (capitolo del punteggio).
+La partita finisce quando sono finiti gli eventi, oppure prima se si arriva all'Armageddon.
+> Nella versione digitale tutti i conteggi, i tiri di dado e le scelte minori (quali cubetti perdere in un'atrofia, quali manna animare) li fa il programma secondo le priorità del regolamento: a te restano le decisioni importanti.
+
+# La sequenza del gioco
+## I cinque passi del turno
+Ogni turno ha cinque fasi, in quest'ordine:
+- 1. Eventi: si gira l'evento successivo. Si attivano o disattivano le terre, si rimescolano i mazzi delle mutazioni delle terre attive e si applicano gli eventi a tutti i giocatori, da sinistra a destra. Se è una scossa, si gira anche l'evento successivo e si applicano entrambi.
+- 2. Assegnazione (in ordine di gioco): si mettono bionti e catalizzatori sui rifugi attivi o di casa, si attaccano i parassiti, si mettono antiossidanti sugli organismi, si spostano bionti con l'HGT.
+- 3. Rollo autocatalitico (rifugio per rifugio): si tirano i dadi su ogni rifugio con bionti per organizzare la manna (vita) e disorganizzarla (morte e biosintesi). Con un doppio si può prendere il rifugio come batterio.
+- 4. Rollo di Darwin (in ordine di gioco; i parassiti subito dopo il loro ospite): ogni microorganismo tira i dadi per produrre catalizzatori, ma rischia errori che causano atrofie.
+- 5. Acquisti (in ordine di gioco; i parassiti subito dopo il loro ospite): ogni bionte fa un acquisto per il suo organismo: una mutazione, una promozione, un macroorganismo, un attacco della Regina Rossa o un organo.
+Poi comincia il turno successivo: sono passati altri duecento milioni di anni.
+## I nomi dei pezzi
+Lo stesso pezzo ha nomi diversi secondo dove si trova:
+- Cubetto: sul rifugio è una manna; su un batterio, una mutazione o un parassita è un cromosoma (sul parassita un cubetto malato); su un macroorganismo è un organo.
+- Dischetto: nella riserva del tableau è un catalizzatore; su un rifugio è un enzima; su un organismo è un antiossidante (rosso, giallo o blu) o una vitamina (verde).
+- Cupola: nella riserva è un bionte non assegnato; su un rifugio è un bionte; su un organismo è un bionte (proprio) o un gene straniero (di un avversario); su un macroorganismo può essere un bionte trofico o un endosimbionte.
+> Attenzione: anche se manna e cromosomi hanno i colori dei giocatori, non appartengono al giocatore di quel colore né contano per lui.
+## L'ordine di gioco
+Sopra le icone di ogni evento c'è una fila di quattro icone colorate (in caso di scossa, quella dell'evento dopo la scossa). La prima a sinistra indica il primo giocatore, che agisce per primo in ogni fase; poi si segue la fila.
+- In 2 o 3 giocatori, se il primo colore non è in gioco, comincia il colore successivo nella fila.
+- Primo per lascivia: all'inizio di ogni fase, chi ha più lascivia di tutti gli altri può dichiararsi primo; poi si prosegue con l'ordine della fila. La lascivia è il numero di icone HGT sulle mutazioni dei tuoi microorganismi e sui microorganismi in cui hai geni stranieri.
+- Nella fase degli acquisti un parassita compra subito dopo il suo ospite.
+- Nelle fasi di assegnazione e acquisti si può passare.
+
+# I componenti
+## Bionti, cubetti e dischetti
+- 16 cupole di legno sono i bionti. Si comincia con 3 bionti del proprio colore in 4 giocatori, con 4 negli altri casi: rosso il bionte metabolico, giallo quello cellulare, verde quello che assorbe energia, blu quello replicativo.
+- 64 cubetti di legno, 16 per colore: rosso gli amminoacidi, giallo le vescicole di lipidi, verde i pigmenti, blu le basi azotate.
+- 48 dischetti, 12 per colore, sono i catalizzatori: rosso i peptidi, giallo le micelle di lipidi, verde i tioesteri, blu i nucleotidi.
+- 12 dadi a sei facce, per i rolli autocatalitici, di Darwin e del cancro.
+I cubetti e i dischetti non usati stanno nel brodo, una ciotola comune. Quando si perdono tornano nel brodo. Se finiscono, si usano dei sostituti.
+## Le carte e le placche
+- 4 terre (cosmo, oceano, costa, continente).
+- 24 eventi, divisi in tre eoni: Adeano, Archeano e Proterozoico.
+- 20 mutazioni a doppia faccia: il lato procariote (non promosso) e il lato eucariote (promosso).
+- 4 parassiti, uno per colore.
+- 8 macroorganismi, ognuno con il lato marino e il lato terrestre.
+- 16 placche: da un lato un rifugio, dall'altro un batterio.
+[img genesis/ref0.webp | Un rifugio: manna organizzata, disorganizzata e caselle della morte]
+[img genesis/bat0.webp | Lo stesso pezzo girato: un batterio]
+## Il tableau e gli organismi
+Un organismo è un batterio, un parassita o un macroorganismo con almeno un bionte. Il tuo tableau contiene le placche e le carte dei tuoi batteri e macroorganismi, a destra le carte delle loro mutazioni e a sinistra le carte dei loro parassiti (che appartengono ad altri giocatori).
+- Nel tableau puoi avere fino a 4 organismi, più un parassita (di un altro giocatore) per ognuno.
+- Il tableau contiene anche i tuoi catalizzatori, con cui tu (e i parassiti che ospiti) fate gli acquisti.
+## La riserva del tableau
+Ogni giocatore ha una riserva per i bionti non assegnati e i catalizzatori. Ogni bionte nel tuo tableau (anche quelli stranieri, come i parassiti) spende da questa riserva, e ogni tuo organismo che produce catalizzatori nel rollo di Darwin li aggiunge qui.
+- Il tuo parassita paga con i catalizzatori dell'ospite.
+- Limite: in ogni riserva il numero di catalizzatori di ogni colore è al massimo 12 diviso il numero dei giocatori (in 3 giocatori, al massimo 4 dischetti rossi).
+- Nella biosintesi, per ogni due catalizzatori interi che non puoi prendere per il limite, puoi prenderne uno di un altro colore che non supera il limite.
+## I bionti
+Si comincia con 3 bionti in 4 giocatori, con 4 negli altri casi, tutti nella riserva. I bionti non si guadagnano e non si perdono mai: normalmente puoi averne uno solo assegnato ai rifugi e quanti vuoi sugli organismi.
+- Compenso: ogni volta che un tuo bionte torna nella riserva per la morte di una manna, per un'atrofia o per un'estinzione, aggiungi alla riserva un catalizzatore del tuo colore (con il limite della riserva).
+- Niente compenso per i bionti spostati in un altro organismo (per esempio un bionte trofico perduto) o riportati nella riserva con l'HGT.
+
+# Preparazione
+## Preparare la partita
+- 1. Ogni giocatore riceve a caso un colore, i suoi 3 o 4 bionti e la carta del parassita del suo colore.
+- 2. Tutti i cubetti e i dischetti vanno nel brodo. Ogni giocatore prende un catalizzatore del suo colore dal brodo e lo mette nella sua riserva.
+- 3. Mazzo degli eventi: si dividono i 24 eventi nei tre eoni e si mescolano. Si tolgono a caso, senza guardarli, 3 eventi adeani (ne restano 3). Si impilano il Proterozoico in fondo, poi l'Archeano, poi l'Adeano in cima. Si toglie senza guardarla la carta più in basso, così il Proterozoico ne ha solo 10.
+- 4. Rifugi: le 16 placche si dividono in quattro mazzi secondo l'icona della terra: 3 del cosmo, 3 dell'oceano, 5 della costa, 5 del continente. Si mescolano e si mettono in colonna, il cosmo in alto e il continente in basso, con il lato rifugio in su.
+- 5. Su ogni mazzo di rifugi si mette la sua carta della terra, dal lato inattivo. I rifugi sotto la terra non sono ancora in gioco.
+- 6. Mutazioni: si mescolano le 20 mutazioni e si fanno 4 mazzi da 5 carte, con il lato a filamento singolo (RNA) in su, in colonna a sinistra dei rifugi.
+- 7. Gli 8 macroorganismi formano un mucchio pubblico: qualsiasi carta (non solo quella in cima) si può guardare e comprare.
+- 8. Si gira il primo evento.
+> Partita corta: si tolgono dal fondo 4 eventi invece di uno.
+## Le varianti
+- Partita corta: come sopra.
+- Variante macro: nel rollo di Darwin l'errore viene solo con il 6 (non con il 5 e il 6) e l'icona del DNA conta come scudo contro gli errori. È più facile arrivare ai macroorganismi ed è consigliata per la campagna della trilogia.
+- Gioco introduttivo: si ignorano il clima (fa sempre caldo) e i macroorganismi, e si gioca solo nel mondo microscopico; per le prime partite si consiglia di non usare parassiti, Regina Rossa, endosimbionti e geni stranieri.
+- Solitario e cooperativo: nel regolamento originale i parassiti avversari sono guidati da un automa.
+> Nella versione digitale si scelgono la partita corta e la variante macro nella preparazione. Il solitario e il cooperativo con l'automa non ci sono: puoi giocare da solo contro le IA, o guardare una partita di sole IA.
+
+# Fase 1: gli eventi
+## Girare l'evento
+[img genesis/ev40.webp | Un evento: ordine di gioco, terre attive, effetti e clima]
+Si gira l'evento in cima e lo si mette scoperto sugli scarti. Gli eventi colpiscono tutti i rifugi e tutti gli organismi, anche nelle terre inattive. Ogni evento mostra:
+- in alto la fila dei quattro colori, cioè l'ordine di gioco del turno;
+- a sinistra le quattro icone delle terre: accese o spente;
+- al centro le icone degli eventi, da applicare da sinistra a destra;
+- in basso a destra l'eventuale cambio di clima (sole rosso o fiocco blu).
+## Eventi speciali
+- Scossa: si gira anche l'evento successivo e i suoi effetti si sommano a quelli della scossa. Ci possono essere più scosse di fila. Si applicano da sinistra a destra le icone della scossa, sommando gli eventi X e O2 di tutte le carte, poi quelle della carta successiva. Se l'ultima carta della partita è una scossa, si usa l'ordine di gioco del turno precedente.
+- Mondo d'acqua tropicale: dopo gli effetti la carta si mette sopra la terra del continente. Finché c'è, il continente resta inattivo (la tettonica delle placche si è fermata), gli eventi +terra saltano la riga del continente e vanno alla riga attiva sopra, e l'Armageddon della serra arriva con tre soli invece di quattro. La carta si toglie alla scossa successiva.
+- Strato di ozono: da quando si forma, per il resto della partita si ignorano gli eventi UV; solo l'impatto della cometa (carta 51) apre un buco e gli UV valgono per quel turno.
+- Il grande impatto: questa scossa ha lo scudo della cometa: i rifugi e gli organismi del cosmo non subiscono gli effetti dell'impatto con Theia.
+## Le terre attive
+Le quattro icone sul bordo sinistro dell'evento corrispondono alle quattro terre. Se un'icona è accesa la terra si gira dal lato attivo e il suo mazzo delle mutazioni si rimescola; se è spenta si gira dal lato inattivo.
+- In una terra attiva puoi assegnare bionti ed enzimi ai rifugi della sua riga.
+- Rimescolare un mazzo vuol dire prendere la carta in cima e metterla in fondo. Si rimescola ogni mazzo delle mutazioni accanto a una terra attiva: è una regola facile da dimenticare.
+> Nella versione digitale le terre attive sono evidenziate e i mazzi si rimescolano da soli.
+## In principio: +cielo e +terra
+[img genesis/ref5.webp | Un nuovo rifugio arriva con la sua manna disorganizzata]
+- Ogni +cielo è un nuovo rifugio che scende dall'alto (per esempio l'acqua portata dalle comete): si pesca la placca in cima al mazzo della riga attiva più in alto che ha ancora carte.
+- Ogni +terra (montagne create dalla tettonica) pesca la placca in cima al mazzo della riga attiva più in basso che ha ancora carte.
+- Il nuovo rifugio si mette come ultimo a destra nella sua riga. Si prendono dal brodo i cubetti della manna indicati e si mettono nella parte disorganizzata, dei colori indicati.
+- I rifugi arrivano solo dalle righe attive.
+> Esempio: ci sono due +cielo e il mazzo del cosmo ha una sola carta. Esce quella, e la seconda viene dalla riga attiva successiva verso il basso, l'oceano.
+## Il flagello
+L'icona del flagello è un'ondata di radiazioni: ogni rifugio, anche inattivo, perde l'enzima più a destra. Se non ha enzimi perde una manna: il colore perduto è quello più a sinistra sulla placca che ha ancora manna. Se lo stesso colore ha manna organizzata e disorganizzata, si toglie prima quella disorganizzata.
+- Un rifugio rimasto senza manna esce dal gioco; i bionti tornano ai proprietari senza compenso.
+- Tre rifugi, con lo scudo verde sulla placca, sono immuni al flagello.
+## La crisi degli estremofili (X)
+L'icona X indica temperature eccezionali che colpiscono tutti gli organismi; il numero di X è la gravità. Con una scossa la gravità è la somma delle X di tutte le carte girate, applicata alla prima X. In ordine di gioco ogni giocatore sottrae dalla gravità lo scudo termico di ogni suo organismo: se resta un numero positivo, l'organismo subisce altrettante atrofie.
+- Scudo termico di un microorganismo: i suoi cromosomi rossi più gli scudi rossi sulle sue mutazioni.
+- Scudo termico di un macroorganismo: i cromosomi rossi di sistema stampati sulla carta, gli altri cromosomi rossi (organi rossi, endosimbionti, bionti trofici) e gli organi o endosimbionti con lo scudo rosso.
+> Esempio: il tuo viroide ha un cubetto malato rosso, due bionti rossi e una mutazione blu con uno scudo rosso: il suo scudo termico è 4, abbastanza per sopravvivere anche alle scosse più estreme.
+## Il picco di ossigeno (O2)
+L'icona O2 è un attacco dell'ossigeno a tutti gli organismi; il numero di icone è la gravità (con una scossa si sommano tutte le carte). In ordine di gioco ogni giocatore sottrae lo scudo antiossidante di ogni suo organismo: se resta un numero positivo, l'organismo subisce altrettante atrofie.
+- Scudo antiossidante di un microorganismo: i suoi cromosomi verdi, gli scudi verdi sulle mutazioni e le sue vitamine.
+- Scudo di un macroorganismo: i cromosomi verdi di sistema, gli altri cromosomi verdi (organi, endosimbionti, bionti trofici) e gli organi o endosimbionti con lo scudo verde.
+- Solo per questo evento, le atrofie si possono pagare scartando antiossidanti o vitamine invece di cubetti o bionti.
+> Esempio: esce la scossa «gli oceani arrugginiscono», con due picchi. Un verme piatto ha un cromosoma verde di sistema e un antiossidante: è uno sopra lo scudo, subisce un'atrofia e perde l'antiossidante. Senza l'antiossidante si estinguerebbe e tornerebbe batterio.
+## Le radiazioni ultraviolette (UV)
+L'icona UV ha un numero da 0 a 4: è il numero massimo di mutazioni o organi che ogni organismo può avere. In ordine di gioco ogni giocatore scarta mutazioni o organi dai suoi organismi fino al limite.
+- Ogni carta mutazione, promossa o no, conta una mutazione. Con la carta si perdono anche i suoi cubetti, anche se sono cubetti malati di un parassita.
+- Scegli tu cosa perdere, ma un organismo senza immunologia deve perdere le mutazioni sane prima di quelle malate. Gli UV non causano atrofie.
+- Le mutazioni scartate vanno scoperte in fondo al mazzo della riga di casa dell'organismo, nell'ordine che preferisci.
+- Un macroorganismo con un organo o un endosimbionte con lo scudo UV è al sicuro.
+> Esempio: arriva il grande bombardamento tardivo, UV con limite 1. Un batterio con tre mutazioni ne perde due, un macroorganismo con due organi ne perde uno, un parassita con una sola mutazione è salvo; ma se era attaccato proprio alle due mutazioni perse dal batterio, perde i suoi due cubetti malati. La scossa continua con la nebbia di idrocarburi, UV con limite 2: non ha effetto, il limite 1 era già più severo.
+## Cancro e siccità
+- Cancro (il granchio): per ogni granchio ogni macroorganismo fa un rollo del cancro, un dado per ogni organo e due per ogni bionte. Ogni 5 o 6 è un errore. Se gli errori sono più del suo scudo contro gli errori (i suoi cromosomi blu), subisce un'atrofia per ogni errore in più. Con un organo con lo scudo del granchio gli errori vengono solo con il 6. Per ogni 1 tirato produce un catalizzatore del colore che vuoi.
+- Siccità: ogni macroorganismo terrestre subisce un'atrofia, a meno che abbia un organo o un endosimbionte con lo scudo della siccità. La siccità colpisce solo le creature terrestri.
+> Esempio: esce un granchio. La tua stella marina ha i mitocondri (un endosimbionte con lo scudo della morte cellulare programmata), cervello, occhi e reni: 2 bionti e 3 organi, tira 7 dadi. Ha 2 cromosomi blu di sistema, quindi tollera due errori (i 6). Esce 1, 1, 2, 5, 6, 6, 6: perde un organo ma guadagna due catalizzatori.
+## Riscaldamento e raffreddamento
+Un sole rosso in basso a destra indica un clima che si riscalda, un fiocco blu un clima che si raffredda. Il clima resta quello finché un evento non lo cambia, e decide quali facce dei dadi danno la vita nel rollo autocatalitico.
+- Armageddon: se alla fine della fase degli eventi le ultime quattro icone del clima sono soli rossi, la partita finisce con la serra fuori controllo dopo gli acquisti di questo turno; se sono quattro fiocchi, finisce con la Terra a palla di neve.
+- Gaia: prima che un'icona del clima provochi o prolunghi l'Armageddon, chiunque può chiedere una votazione segreta. Ognuno vota Gaia o Medea. Se tutti votano Gaia, chi ha catalizzatori o organismi deve dare un catalizzatore al brodo o subire un'atrofia, e l'Armageddon è annullato.
+- Medea: chi vota Medea, e così fa finire la partita distruggendo la Terra, perde metà dei suoi punti, arrotondando a suo favore.
+> Esempio: durante la glaciazione uroniana gli ultimi cinque eventi avevano tre raffreddamenti e due nessun cambio: la Terra diventa una palla di neve. Chi è ultimo chiede il voto. Rosso, in testa, vota Gaia perché con i punti dimezzati non vincerebbe; anche gli altri votano Gaia e l'Armageddon è evitato. Ma se il prossimo evento è un raffreddamento, o non cambia il clima, serve un altro voto.
+
+> Nella versione digitale gli scarti mostrano la fila delle icone del clima, così si vede quanto manca all'Armageddon.
+
+# Fase 2: l'assegnazione
+## Che cosa si fa nell'assegnazione
+In ordine di gioco ogni giocatore può assegnare tutti, alcuni o nessuno dei suoi bionti e catalizzatori. Ogni bionte si può assegnare, usare per soppiantare o spostare una volta sola in questa fase. Le possibilità sono:
+- mettere bionti ed enzimi sui rifugi;
+- attaccare il proprio parassita a un ospite, o soppiantare un parassita;
+- mettere antiossidanti e vitamine sui propri organismi;
+- spostare bionti con l'HGT.
+## Bionti ed enzimi sui rifugi
+Metti uno o più bionti su un rifugio, nella parte organizzata (in alto). Metti i catalizzatori come enzimi nella casella degli enzimi libera più a sinistra.
+- Da dove vengono i bionti: dalla riserva oppure da un rifugio di una riga attiva. Con l'abilità HGT puoi anche togliere i tuoi bionti da qualsiasi microorganismo (per esempio un gene straniero); se un microorganismo resta senza bionti si estingue.
+- Dove si possono mettere: solo sui rifugi di una riga attiva o di una riga dove hai un bionte (su un rifugio o in un organismo con quella riga di casa). Puoi anche riportare nella riserva, senza compenso, un bionte da un rifugio attivo.
+- I catalizzatori per gli enzimi vengono dalla tua riserva.
+- Gli enzimi restano finché non muoiono nel rollo autocatalitico, la manna organizzata finché non muore; entrambi possono essere tolti dal flagello.
+- Biosfera calda profonda: per ogni bionte messo su questo rifugio devi dare un catalizzatore al brodo, per le alte temperature sotterranee.
+- Spore: se un tuo bionte sta in un organismo con una mutazione con l'icona della spora, puoi assegnare dove vuoi, anche fuori dalle righe attive o di casa.
+> Esempio: all'inizio metti il tuo bionte e un catalizzatore su Marte. Sopravvivono al rollo, ma nel turno 2 il cosmo è inattivo: il bionte resta intrappolato su Marte. Puoi comunque aggiungere enzimi o un secondo bionte, perché è una riga dove hai un bionte.
+## Le righe di casa e il limite dell'entropia
+La riga di casa di un microorganismo è quella con l'icona della terra uguale a quella sul bordo sinistro della sua placca. Per un macroorganismo è l'oceano se è marino, il continente se è terrestre. Parassiti, geni stranieri ed endosimbionti hanno la riga di casa del loro ospite.
+- Limite dell'entropia: puoi avere sui rifugi un solo bionte. Ma se un tuo bionte vive in un organismo con cromosomi verdi (organi verdi compresi), dal turno successivo puoi averne tanti quanti i cromosomi verdi più uno. Conta solo l'organismo con più cromosomi verdi, anche se è un parassita o un organismo di un avversario.
+- Se hai più bionti sui rifugi di quanti ne permette il limite, non sei obbligato a toglierli: semplicemente non puoi aggiungerne.
+- Il limite vale solo per i rifugi: sugli organismi puoi avere quanti bionti vuoi. Gli enzimi su un rifugio sono limitati dalle sue caselle.
+> Esempio: all'inizio Verde può mettere un solo bionte sui rifugi. Crea un batterio, e il bionte verde su quell'organismo gli permette di metterne due dal turno successivo, sullo stesso rifugio o su due diversi.
+## Attaccare un parassita
+[img genesis/parRa.webp | Il parassita rosso, con le due caselle dei cubetti malati]
+Ogni giocatore ha una carta parassita del suo colore. Se non è in gioco, in questa fase puoi attaccarla come parassita a un ospite nel tableau di un altro giocatore, o come iperparassita in qualsiasi tableau, e metterci uno o due tuoi bionti. Scegli tu il lato della carta. Il parassita è un microorganismo: fa il rollo di Darwin e può comprare mutazioni, promozioni e attacchi della Regina Rossa.
+- Il parassita si mette a sinistra del suo ospite, che deve essere nel tableau di un altro giocatore e in una riga attiva o dove hai un bionte.
+- Cubetti malati: il parassita ha due caselle colorate. Per attaccarsi a un batterio deve rubare almeno un cubetto delle sue mutazioni del colore giusto, fino a due (da due mutazioni o da una mutazione promossa). Il cubetto malato non serve più all'ospite.
+- Se l'ospite ha già un parassita, diventi iperparassita o soppianti quello attaccato.
+- Non puoi attaccare il tuo parassita a un tuo organismo. Puoi però avere un iperparassita nel tuo tableau, attaccato al parassita di un tuo organismo: ruba dalle mutazioni del parassita.
+- Contro un macroorganismo il parassita ruba i cubetti dagli organi, e ne spegne le abilità.
+- Il parassita non si stacca se perde tutti i cubetti malati, né volontariamente: si stacca solo se viene soppiantato o si estingue, e si estingue se si estingue il suo ospite.
+- Anche se sta in un tableau altrui, il parassita è tuo finché ci hai almeno un bionte.
+> Esempio: Blu ha tre bionti e può metterne uno solo sui rifugi. Ne mette uno su un rifugio, e con un altro anima il suo virus e lo attacca a un ospite con una mutazione verde, rubando il cubetto verde. Ora Blu ha un cromosoma verde: dal turno successivo potrà avere due bionti sui rifugi, finché il parassita vive.
+## Soppiantare un parassita
+Ogni ospite può avere un solo parassita, ma il tuo può tentare di soppiantare quello già attaccato. Il nuovo parassita prende i suoi cubetti malati dalle mutazioni o dagli organi dell'ospite e dai cubetti malati del parassita attaccato. Riesce se ora ha più cubetti malati di quanti ne aveva l'altro: un parassita con due cubetti malati non si può soppiantare.
+- Il parassita soppiantato restituisce i cubetti malati all'ospite ma tiene le sue mutazioni e i suoi iperparassiti; può subito (fuori turno) attaccarsi o soppiantare altrove, in una riga attiva o dove ha un bionte. Se non ci riesce, si estingue.
+- Non puoi soppiantare un parassita attaccato a un ospite del tuo tableau, se non è un iperparassita.
+> Esempio: Rosso ha un batterio con la mutazione promossa «geni hox», a cui manca il cubetto «+» rosso rubato da un viroide. Verde manda il suo cianobatterio a soppiantarlo e prende due cubetti dalla mutazione, uno blu e uno rosso: ci riesce. Il viroide non trova un altro ospite e si dissolve; Blu riceve il compenso per il bionte perduto.
+## Antiossidanti, vitamine e HGT
+Puoi mettere uno o più catalizzatori come antiossidanti direttamente sulla placca di un tuo organismo. Servono nei picchi di ossigeno.
+- Gli antiossidanti rossi, gialli o blu si possono scartare per evitare un'atrofia da ossigeno.
+- Quelli verdi si chiamano vitamine: contano nello scudo antiossidante e in più si possono scartare. Una vitamina quindi può parare due atrofie da ossigeno.
+- I parassiti e i macroorganismi terrestri non possono avere antiossidanti.
+L'HGT (trasferimento genico orizzontale) è l'unico modo di spostare un bionte da o verso un microorganismo. Hai questa abilità se uno dei tuoi microorganismi, o uno in cui hai un gene straniero, ha l'icona HGT: puoi spostare un tuo bionte per ogni icona HGT, da un microorganismo a un altro microorganismo o rifugio, in una riga attiva o dove hai un bionte, oppure nella riserva (senza compenso).
+## Le regole dell'HGT
+- Blocco per lascivia: se tenti di entrare con l'HGT in un organismo di un avversario, lui può bloccarti se ha più lascivia (più icone HGT). Il bionte bloccato va in un altro microorganismo o nella riserva.
+- Con l'HGT puoi anche far estinguere un tuo microorganismo.
+- Requisizione: se un tuo microorganismo perde tutti i tuoi bionti ma ha un gene straniero, passa al tableau di quel giocatore (un batterio si sposta fisicamente, un parassita resta dov'è). Senza il permesso del proprietario l'unico microorganismo che puoi requisire è un parassita, perché la Regina Rossa può rubargli il bionte.
+- L'HGT non funziona da o verso un macroorganismo.
+- Un bionte assegnato o usato per soppiantare in questa fase non può usare l'HGT.
+> Esempio: hai due bionti in un batterio e ne mandi uno con l'HGT nella malaria di Giallo, che non ha icone HGT e non può bloccarti. Poi compri una Regina Rossa contro la malaria: non ha cubetti malati, quindi le rubi il bionte giallo come gene straniero e la requisisci.
+
+# Fase 3: il rollo autocatalitico
+## Come si tira
+Si fa un rollo autocatalitico per ogni rifugio con almeno un bionte, anche se il rifugio è inattivo. I risultati si applicano in quest'ordine rigoroso: vita, morte e biosintesi, creazione della vita darwiniana.
+- Ordine dei rifugi: si comincia dalla riga in alto, da sinistra a destra, poi la riga successiva.
+- Dadi: un dado per ogni cubetto organizzato e due dadi per ogni bionte organizzato. Ogni bionte conta come una sola manna, ma tira due dadi.
+- Rilancio: se il tuo bionte è da solo su un rifugio del tuo colore, subito dopo il rollo puoi rilanciare una volta tutti i dadi. Il secondo tiro è definitivo.
+- Si chiamano manna tutti i bionti e i cubetti su un rifugio, organizzati o no.
+## La vita
+[img genesis/ref2.webp | Al centro le facce della vita: col sole (caldo) e col fiocco (freddo)]
+Dopo il tiro guarda la parte centrale in alto della placca: accanto al sole ci sono le facce della vita per il clima caldo, accanto al fiocco quelle per il clima freddo. Per ogni dado con una faccia della vita del clima attuale devi far salire una manna dalla parte disorganizzata (in basso) a quella organizzata (in alto), se ce n'è. Scegli tu il colore.
+## La morte e la biosintesi
+Dopo la vita viene la morte. Le facce dei dadi disegnate nelle caselle degli enzimi scoperte sono i dadi della morte. Ce ne sono di due tipi: la morte della manna (cubetto e dischetto) e la morte degli enzimi (solo dischetto). Valgono solo le facce visibili prima del tiro, non coperte dagli enzimi: se tutte le caselle sono occupate, non muore niente.
+- Morte della manna: per ogni morte della manna togli una manna dalla parte organizzata. I cubetti scendono nella parte disorganizzata; i bionti tornano nella riserva del proprietario con il compenso. Scegli tu.
+- Biosintesi: ogni cubetto che scende nella parte disorganizzata ti dà un catalizzatore dello stesso colore, preso dal brodo, nella tua riserva (con il limite della riserva e lo scambio due per uno).
+- Morte degli enzimi: dopo la morte della manna, per ogni morte degli enzimi l'enzima più a destra torna nel brodo.
+- La stessa faccia può causare sia la morte della manna sia quella degli enzimi: per esempio in quasi tutti i rifugi ogni 6 scoperto uccide un enzima e disorganizza una manna.
+> Esempio: fa caldo e il vulcano di idrogeno anima con 1, 2, 3, 4. In basso ha una manna verde e una blu, in alto due rosse e un bionte verde, e due enzimi. Verde tira 4 dadi (2 per i cubetti organizzati e 2 per il bionte): 1, 4, 4, 6. Tre animazioni: salgono la verde e la blu. Ma i due 4 causano due morti della manna e il 6 una terza più una morte di enzima. Verde sceglie di far morire il suo bionte e di far scendere le due rosse, e guadagna un catalizzatore verde (il compenso) e due rossi.
+## La nascita della vita darwiniana
+Se nel rollo è uscito un doppio e il tuo bionte è ancora sul rifugio dopo aver applicato i risultati, puoi (non sei obbligato) prendere la placca nel tuo tableau, girata dal lato del microorganismo. È il tuo batterio, la vita darwiniana.
+- Cromosomi: tutte le manna organizzate passano dal rifugio ai quattro campi dei cromosomi del batterio, secondo il colore. Anche i bionti contano come manna. La manna disorganizzata torna nel brodo.
+- Tutti gli enzimi del rifugio tornano nel brodo.
+- Sul bordo sinistro del batterio c'è la sua riga di casa.
+- La nascita della vita e l'estinzione di un macroorganismo sono gli unici momenti in cui si aggiungono cubetti sulla placca del batterio. Dopo, la placca può perdere cubetti ma non guadagnarne; può guadagnare bionti con l'HGT o la Regina Rossa, e l'organismo può aggiungere cromosomi comprando mutazioni.
+> Esempio: Verde ha due bionti sulla sorgente alcalina e tira 3, 3, 3, 3. Prende il rifugio, girato: è il batterio che riduce la pirite. I suoi cromosomi iniziali sono i due bionti verdi.
+## I rifugi contesi
+Se all'inizio della fase su un rifugio ci sono bionti di più colori, i giocatori sono contendenti. È progenote chi ha più enzimi del suo colore più manna organizzata del suo colore. In caso di parità vince il colore più a sinistra nella struttura della manna stampata sulla placca.
+- Solo il progenote tira; gli altri no.
+- Il progenote prende tutte le decisioni su quali manna animare e quali far morire. Se uccide un bionte, il proprietario lo riprende con il compenso. Se fa scendere un cubetto, il catalizzatore prodotto lo dà a un altro contendente.
+- Chi era contendente all'inizio della fase resta contendente anche se il suo bionte muore.
+- Con un doppio è il progenote a decidere se prendere la placca come batterio. I bionti degli altri che restano diventano geni stranieri del nuovo batterio.
+- Progenote sostituto: se il progenote fa un doppio e uccide tutti i suoi bionti ma lascia vivi quelli degli altri, deve scegliere uno di loro che prende il batterio.
+> Esempio: sul cumulo d'argilla ci sono un bionte verde, uno rosso e uno blu. Ci sono due enzimi, rosso e blu, e nessuna manna organizzata: parità fra rosso e blu, e il rosso è stampato più a sinistra. Rosso è il progenote e tira 6 dadi. Anima due manna blu e poi, con due morti, le fa scendere dando un catalizzatore blu a ciascuno degli altri. Ha fatto un doppio e crea un batterio con un bionte di ciascuno dei tre contendenti.
+
+# Fase 4: il rollo di Darwin
+## Come si tira
+In ordine di gioco ogni giocatore fa un rollo di Darwin per ognuno dei suoi microorganismi (batteri e parassiti), nell'ordine che preferisce. Il rollo può creare catalizzatori con la biosintesi e causare atrofie e estinzioni con la catastrofe degli errori.
+- Dadi: un dado per ogni cubetto sul microorganismo e sulle sue mutazioni (anche i cubetti malati di un parassita) e due dadi per ogni bionte, anche straniero. Ogni bionte conta come un solo cromosoma ma tira due dadi.
+- Un ospite non tira mai per il suo parassita, né per i suoi cubetti malati o le sue mutazioni.
+> Esempio: il tuo batterio ha il tuo bionte, un bionte straniero e un cromosoma, più due mutazioni con un cubetto ciascuna: tira 7 dadi. Il tuo parassita ha il suo bionte, due cubetti malati e una mutazione promossa con due cubetti: tira 6 dadi.
+## Il rilancio della specificità
+Dopo il rollo di Darwin puoi rilanciare una volta alcuni dadi: tanti quanti sono i cromosomi gialli (la specificità) del microorganismo. I cromosomi gialli servono solo per il rollo di Darwin, non per gli altri rolli.
+> Esempio: il tuo microorganismo con un bionte rosso, un cromosoma blu e due gialli tira 5 dadi: 1, 2, 3, 4, 6. Rilanci il 6 e il 4 e ottieni 3 e 4.
+## La biosintesi
+Ogni 1 è un dado delle proteine. Per ogni 1 aggiungi alla riserva del tableau tanti catalizzatori quanti sono i cromosomi rossi (il metabolismo) del microorganismo. Per ogni tris aggiungi un altro catalizzatore.
+- Il colore dei catalizzatori di un batterio è quello del dischetto disegnato accanto ai «cromosomi del metabolismo» (in alto a sinistra); per un parassita è il colore della carta.
+- Non puoi prendere catalizzatori di un colore se la riserva è al limite.
+- Un microorganismo senza cromosomi rossi produce catalizzatori solo con i tris.
+> Esempio: Rosso tira per una vita del mondo dei lipidi (placca blu): ha un bionte rosso nel metabolismo e tre cubetti sulle mutazioni. Tira 1, 2, 2, 2, 2: l'1 gli dà due catalizzatori blu, il tris di 2 un altro. Con 1, 1, 1, 4, 5 ne avrebbe sei per gli 1 e uno per il tris, ma in 2 giocatori il limite è 6.
+## La catastrofe degli errori
+Ogni 5 o 6 è un errore. Se gli errori sono più dello scudo contro gli errori del microorganismo (i suoi cromosomi blu), subisce un'atrofia per ogni errore in più.
+- Abilità DNA: se il microorganismo ha l'abilità DNA (su tutte le mutazioni promosse), gli errori vengono solo con il 6. Il DNA non è uno scudo in più.
+- Variante macro: gli errori vengono solo con il 6 e il DNA conta come scudo contro un errore.
+> Esempio: una salmonella ha un bionte verde e un cubetto malato blu e tira 1, 5, 5. Due errori, uno parato: subisce un'atrofia. Non ha mutazioni e perde il cubetto malato, e con lui si scarta la mutazione a cui era attaccato.
+## Atrofia ed estinzione
+Un'atrofia è la perdita di un cromosoma (un cubetto o un bionte) da un organismo. L'ordine è fisso:
+- 1. prima i cubetti delle mutazioni (una mutazione non promossa che perde il cubetto si scarta, una promossa torna indietro);
+- 2. poi i cubetti dei cromosomi e degli organi;
+- 3. poi i bionti: cromosomi, geni stranieri, endosimbionti;
+- 4. per ultimi i bionti trofici.
+Nei picchi di ossigeno si possono scartare antiossidanti e vitamine al posto dei cubetti. Un cubetto malato non può mai essere perso dall'ospite a cui è stato rubato.
+
+Un organismo senza bionti si estingue: un batterio muore ma resta come trofeo del suo proprietario (vale un punto); un parassita muore e la sua carta torna al proprietario. Quando un tuo bionte torna nella riserva per un'atrofia o un'estinzione ricevi il compenso.
+> Nella versione digitale il programma sceglie i cubetti da perdere seguendo quest'ordine e salvando, quando può, quello che vale di più.
+
+# Fase 5: gli acquisti
+## Le regole generali
+Ogni giocatore può fare un acquisto per un organismo per ogni bionte che ha in quell'organismo. I microorganismi comprano mutazioni, promozioni e Regine Rosse; i macroorganismi comprano Regine Rosse e organi.
+- Costo: ogni acquisto costa un catalizzatore. Per comprare o promuovere una mutazione il colore deve essere quello della carta; per un organo, quello del cubetto comprato; per la Regina Rossa, quello del cubetto attaccato. Il macroorganismo si compra con un catalizzatore di qualsiasi colore.
+- Ordine: si compra in ordine di gioco, ma un parassita compra subito dopo tutti i bionti del suo ospite (compresi i geni stranieri).
+- Chemoselettività: per qualsiasi acquisto puoi pagare due catalizzatori dello stesso colore come se fossero uno di qualsiasi colore.
+- Cellule con nucleo: un organismo con una o più mutazioni «nucleo» ha l'abilità camaleonte: ogni suo acquisto si paga con un solo catalizzatore di qualsiasi colore.
+> Esempio di ordine: il tableau rosso ha un batterio rosso con un parassita blu; il tableau blu ha un batterio blu con un gene straniero rosso e un parassita rosso. L'ordine è rosso, blu: comprano il batterio rosso e il gene straniero rosso (nell'ordine che sceglie Rosso), poi il parassita blu (dopo tutti i geni del suo ospite), poi il batterio blu, infine il parassita rosso.
+## Chi paga
+Tutte le spese di un organismo si pagano dalla riserva del tableau in cui vive.
+- I parassiti pagano con la riserva del loro ospite (!), e i geni stranieri e gli endosimbionti con quella del proprietario dell'organismo (!).
+- Questi acquisti possono usare le abilità dell'organismo (spora, fissione, camaleonte). Per esempio con una mutazione di fissione ogni tuo bionte in quell'organismo fa due acquisti di fila invece di uno.
+- I parassiti usano le abilità delle loro mutazioni, non di quelle dell'ospite, nemmeno di quella da cui hanno rubato il cubetto.
+- Agenti di trasferimento genico: un parassita, un gene straniero o un endosimbionte può in qualsiasi momento donare catalizzatori alla riserva del tableau in cui vive.
+## Comprare una mutazione
+[img genesis/mut3a.webp | Una mutazione: lato procariote, con il colore della promozione in alto a destra]
+Paga un catalizzatore e prendi la carta in cima a un mazzo delle mutazioni della riga di casa dell'organismo o di una riga attiva, del colore del catalizzatore. Mettila dal lato non promosso (un solo colore) nel tableau, in fila a destra del batterio (a sinistra di un parassita).
+- Non si può guardare l'altro lato prima di comprarla: in alto a destra la carta indica il colore aggiunto dalla promozione.
+- Cubetto della mutazione: aggiungi un cubetto del colore della carta dove indicato. È un cromosoma del microorganismo.
+- Le abilità di una mutazione valgono subito, tranne la fissione, che vale dal turno dopo.
+- Un mazzo esaurito si riempie solo quando un organismo di quella riga scarta mutazioni o si estingue.
+- Sesso: con un'abilità del sesso, prima del prossimo acquisto puoi rimescolare un mazzo delle mutazioni di una riga attiva o di casa (una volta per ogni abilità del sesso).
+- Inquinamento: se compri una mutazione (o attacchi un parassita) con l'effetto «Inquinamento!», quell'organismo fa subito un picco di ossigeno contro tutti gli altri organismi della sua riga di casa (ospiti e parassiti compresi), con gravità uguale ai suoi cromosomi verdi. Gli altri inquinanti, come il metano, contano come l'ossigeno.
+## Promuovere una mutazione
+[img genesis/mut3b.webp | La stessa mutazione promossa: lato eucariote]
+Pagando un catalizzatore del colore della mutazione non promossa, la giri sul lato promosso.
+- Secondo cubetto: la promozione aggiunge un cubetto del nuovo colore (quello segnato con il «+») accanto al primo.
+- Le abilità che c'erano solo sul lato non promosso si perdono subito.
+- Tutte le mutazioni promosse hanno l'abilità DNA.
+- Anche una promozione può inquinare.
+> Esempio: il tuo batterio ha la mutazione verde «simbionte cloroplasto», senza cubetto perché un parassita l'ha rubato: non importa. Paghi un catalizzatore verde, la giri sul lato giallo-verde (corrente citoplasmatica) e aggiungi un cubetto giallo.
+## La Regina Rossa
+L'attacco della Regina Rossa lo compra un ospite contro il suo parassita, o il parassita contro il suo ospite. Al contrario degli altri acquisti, serve un'icona della Regina Rossa sull'organismo, e serve il permesso del bersaglio oppure più icone della Regina Rossa del bersaglio.
+- Contro un parassita microorganismo: rubi un suo cubetto malato e lo rimetti come cubetto sulla tua mutazione che l'aveva perso. Se non ha cubetti malati, rubi un suo bionte come gene straniero. Se gli rubi l'ultimo bionte si estingue (senza compenso: il bionte è ancora vivo).
+- Contro il parassita di un macroorganismo: rubi un cubetto malato come organo sano (se non hai la casella libera del colore giusto si scarta), oppure un bionte come endosimbionte.
+- Contro l'ospite: rubi un suo organo o cubetto di mutazione come cubetto malato, se hai la casella libera del colore giusto.
+- Costo: un catalizzatore del colore del cubetto rubato, dalla riserva in cui vive l'organismo. Giallo fa la Regina Rossa contro i parassiti gratis (le pareti cellulari sono la prima difesa).
+> Esempio: il tuo cianobatterio parassita ha una Regina Rossa, il suo ospite (un lombrico di Verde) nessuna. Spendi un catalizzatore rosso di Verde e rubi l'organo rosso del lombrico: ne infetti il cervello.
+## Comprare un macroorganismo marino
+[img genesis/mac5m.webp | Un macroorganismo: a sinistra i cromosomi di sistema, poi organi, endosimbionti e livelli trofici]
+Gli otto macroorganismi marini si comprano con un catalizzatore di qualsiasi colore, dal lato marino, e si mettono sopra una placca di batterio dove hai un bionte.
+- Requisiti: sul bordo sinistro ci sono i cromosomi di sistema: nervoso (rosso), circolatorio (giallo), digerente (verde), riproduttivo (blu). Il batterio deve avere almeno quel numero di cubetti sani di quei colori (anche i cubetti delle mutazioni, non i bionti). Questi cubetti si scartano: il macroorganismo ha i cromosomi di sistema stampati più i bionti e i cubetti in più.
+- Organi: ogni cubetto in più diventa un organo dello stesso colore, in una casella di quel colore (se non c'è, si scarta). Se tutti gli organi sono pieni, approdi subito sulla terraferma senza pagare.
+- Livello trofico: il bionte del proprietario diventa il bionte trofico e va nel livello trofico libero più basso: pianta, erbivoro, carnivoro.
+- Endosimbionti: tutti i bionti che il batterio sosteneva (parassiti e geni stranieri) diventano endosimbionti, nelle caselle del loro colore; i doppioni tornano ai proprietari con il compenso. Il parassita scompare: la carta torna al proprietario, le mutazioni in fondo al mazzo della riga.
+- Se il batterio diventa un macroorganismo con due tuoi bionti, uno è il bionte trofico e l'altro un endosimbionte.
+- Cascata: un iperparassita diventa parassita del macroorganismo (senza cubetti malati).
+- Il macroorganismo scarta le sue mutazioni (in fondo ai mazzi) e i suoi antiossidanti.
+- Un macroorganismo non fa più il rollo di Darwin e compra solo Regine Rosse e organi.
+## La crisi dell'ossigeno
+Chi crea il primo macroorganismo crea una pianta e fa entrare il gioco nell'Età dell'Ossigeno: se non si è ancora nel Proterozoico, si scartano dal gioco tutti gli eventi rimasti finché in cima ci sono solo eventi proterozoici.
+> Esempio: il tuo batterio ha un bionte rosso, un cubetto giallo, tre verdi e tre blu (compresi quelli delle mutazioni). Paghi un catalizzatore e compri la Dickinsonia, che chiede 1 giallo, 2 verdi e 3 blu. Restano il bionte rosso e un cubetto verde, che va nell'organo verde (rizomorfo) e ti protegge dagli UV. È il primo macroorganismo: il bionte rosso va nel livello della pianta e si scartano gli eventi fino all'Età dell'Ossigeno.
+## Gli organi e l'approdo
+Pagando un catalizzatore del colore dell'organo aggiungi un cubetto in una casella libera del tuo macroorganismo.
+- Alcuni organi ed endosimbionti danno scudi o abilità, indicati dal fumetto. Se un fumetto indica due organi, ne basta uno; con entrambi l'abilità vale doppio.
+- Un organo può essere infettato da un parassita.
+- Gli organi rossi e gialli alzano il metabolismo.
+- Approdo: un macroorganismo marino con tutti gli organi pieni si gira subito sul lato terrestre ed entra nell'ecosistema terrestre. Tutti i cubetti degli organi e i dischetti tornano nel brodo; i bionti diventano il bionte trofico o endosimbionti.
+- Se il marino ha un parassita, i suoi cubetti malati contano come organi per l'approdo: il parassita li perde ma resta attaccato.
+> Esempio: un trilobite ha bisogno di due organi per diventare un insetto: la cuticola di chitina e l'uovo con il guscio. Ha l'uovo, ma la chitina (verde) è vuota; però un prione gli ha rubato un cubetto verde. La cuticola malata conta: si tolgono il cubetto e il cubetto malato e il trilobite approda. L'approdo è automatico e non conta come acquisto.
+## I livelli trofici
+Ci sono tre livelli trofici nel mare e tre sulla terraferma: carnivoro (in alto), erbivoro, pianta (in basso). Ogni livello ospita un solo macroorganismo.
+- Il primo macroorganismo di un ecosistema va nel livello della pianta. Alla fine di ogni fase degli acquisti in cui un macroorganismo arriva, si estingue o cambia i cromosomi rossi o gialli, si riordinano i livelli per metabolismo crescente: il più lento è la pianta. In caso di parità si tira il dado.
+- Metabolismo: il numero di cromosomi rossi e gialli del macroorganismo, compresi quelli di sistema stampati.
+- Oceano sovraffollato: se un quarto macroorganismo arriva nel mare, tutti e quattro, in ordine di gioco, possono spendere i catalizzatori che vogliono per comprare gli organi mancanti e approdare (anche con i cubetti malati del parassita e i catalizzatori degli endosimbionti).
+- Se un ecosistema resta sovraffollato, il macroorganismo con il metabolismo più basso si estingue (parità: dado). Torna batterio, con i cromosomi di sistema come cubetti sulla placca, e il proprietario prende un trofeo.
+> Esempio: crei una stella marina (metabolismo 5) ma il mare è pieno: alghe, mangiate da una Dickinsonia, mangiata da un chetognato (metabolismo 3). Per fortuna delle alghe (metabolismo 0) la Dickinsonia paga i 3 organi mancanti e approda; altrimenti si estinguerebbero le alghe.
+
+# Il punteggio
+## Fine della partita
+La partita finisce alla fine dell'ultimo turno, quando il mazzo degli eventi proterozoici è finito, oppure con l'Armageddon (dopo gli acquisti del turno in cui scatta). Poi si contano i punti:
+- Cubetti: ogni cubetto sui tuoi organismi (batteri, parassiti, macroorganismi) e sulle loro mutazioni vale un punto. Anche i cromosomi di sistema stampati sui tuoi macroorganismi valgono un punto ciascuno.
+- Bionti: ogni bionte del tuo colore in un organismo vale un punto, anche se l'organismo è di un altro giocatore.
+- Trofei: ogni trofeo (le carte e le placche degli organismi estinti) vale un punto.
+- Dominio trofico: ogni macroorganismo vale 6 punti in più, 12 se occupa il livello trofico più alto del suo ecosistema (mare o terra). Se ha più bionti, questi punti si dividono in parti uguali (per difetto) fra i giocatori con almeno un bionte dentro.
+- Parità: vince chi ha più catalizzatori; se c'è ancora parità si condivide la vittoria.
+- Medea: chi ha votato Medea perde metà dei punti.
+> Esempio: hai delle alghe marine mangiate da un erbivoro di un altro giocatore: non sono in cima, valgono 6 punti, ma hanno un endosimbionte verde e si dividono: 3 a te e 3 a Verde. Le alghe hanno 4 cromosomi di sistema (4 punti) e un organo (1 punto); il tuo bionte trofico vale 1 punto, il bionte verde (il cloroplasto) 1 punto a Verde. Tu fai 3 + 4 + 1 + 1 = 9 punti, Verde 3 + 1 = 4.
+
+# Consigli e glossario
+## Consigli per giocare
+- All'inizio metti il bionte e un enzima su un rifugio con molte facce della vita per il clima attuale e poche facce della morte scoperte: gli enzimi coprono le morti da sinistra.
+- I rifugi del tuo colore ti permettono il rilancio: sono il posto migliore per tentare il doppio.
+- Un batterio con cromosomi blu sopravvive agli errori, con quelli rossi produce catalizzatori, con quelli gialli rilancia, con quelli verdi ti dà più bionti sui rifugi.
+- Promuovere le mutazioni dà il DNA: gli errori vengono solo con il 6.
+- Tieni d'occhio la fila del clima: quattro icone uguali di fila sono l'Armageddon, e votare Medea costa metà dei punti.
+- Il primo macroorganismo fa saltare all'Età dell'Ossigeno: arriva il Proterozoico, con i picchi di ossigeno. Prima di farlo, prepara scudi verdi e antiossidanti.
+- Il carnivoro in cima a un ecosistema vale 12 punti: il metabolismo (cromosomi rossi e gialli) decide chi mangia chi.
+## Glossario (prima parte)
+- Abilità: icona su una mutazione, un organo o un endosimbionte: DNA, HGT, sesso, fissione, spora, nucleo (camaleonte), Regina Rossa, scudi.
+- Atrofia: perdita di un cromosoma da un organismo; prima i cubetti delle mutazioni, poi quelli dei cromosomi e degli organi, poi i bionti, infine il bionte trofico.
+- Bionte: una cupola del tuo colore. Su un organismo altrui è un gene straniero; in un macroorganismo è il bionte trofico o un endosimbionte.
+- Brodo: la riserva comune di cubetti e dischetti.
+- Catalizzatore: un dischetto nella riserva del tableau; serve per pagare.
+- Compenso: un catalizzatore del tuo colore quando un tuo bionte torna nella riserva per morte, atrofia o estinzione.
+- Cubetto malato: un cubetto rubato da un parassita al suo ospite; non serve più all'ospite.
+- Enzima: un catalizzatore su un rifugio: copre una faccia della morte.
+## Glossario (seconda parte)
+- Estinzione: un organismo senza bionti muore; un batterio diventa un trofeo, un parassita torna al proprietario, un macroorganismo torna batterio e dà un trofeo.
+- Fissione: abilità che permette due acquisti per bionte, dal turno dopo l'acquisto.
+- Immunologia: un organismo con immunologia può perdere, negli UV, le mutazioni malate prima di quelle sane.
+- Lascivia: il numero di icone HGT sui tuoi microorganismi e su quelli in cui hai geni stranieri.
+- Manna: bionti e cubetti su un rifugio; organizzata in alto, disorganizzata in basso.
+- Progenote: in un rifugio conteso, chi ha più enzimi e manna organizzata del suo colore: tira e decide per tutti.
+- Rimescolare: spostare in fondo la carta in cima a un mazzo delle mutazioni.
+- Riga di casa: la riga della terra di un organismo (oceano per i marini, continente per i terrestri).
+- Scossa: un evento che fa girare anche quello successivo, sommando gli effetti.
+- Trofeo: un organismo estinto; vale un punto al suo vecchio proprietario.
+> Nella versione digitale tocca un rifugio o un organismo evidenziato per vedere le mosse possibili; il programma mostra sempre perché un'azione non è permessa.

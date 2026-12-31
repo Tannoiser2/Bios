@@ -51,7 +51,7 @@ func _ridisegna() -> void:
 	match schermata:
 		"prepara": prepara()
 		"fine": _fine()
-		"regole": regole(_pagina_regole)
+		"regole": pass
 		"intro": tutorial_intro(_pagina_intro)
 
 func _pagina() -> Control:
@@ -362,38 +362,13 @@ func _rivedi() -> void:
 	var H := _dim().y
 	UI.metti(strato, b, Rect2(20, H - 80, 280, 60))
 
-# ================================================================ regolamento a pagine
-const REGOLE := [
-	["Lo scopo", "Bios: Genesis racconta i primi quattro miliardi di anni della Terra. Ogni giocatore è una proprietà della vita: Rosso il metabolismo (amminoacidi), Giallo la specificità (lipidi), Verde l'entropia (pigmenti), Blu l'ereditarietà (acidi nucleici).\n\nSi comincia con i bionti (le cupole) e un catalizzatore (dischetto). Sui rifugi si crea la vita autocatalitica; con un doppio ai dadi la placca diventa un batterio, la vita darwiniana. I batteri comprano mutazioni, le promuovono, subiscono parassiti e alla fine possono diventare macroorganismi marini e poi terrestri.\n\nVince chi ha più punti: un punto per ogni cubetto sui propri organismi (anche i cromosomi di sistema dei macro), uno per ogni proprio bionte in un organismo, uno per ogni trofeo (organismo estinto); ogni macroorganismo vale 6 punti, 12 se è al vertice della catena alimentare, divisi fra chi ha bionti dentro."],
-	["Il turno: 1. Eventi", "Si gira l'evento. Se è una scossa si gira anche il seguente e si applicano entrambi. La carta dice:\n• l'ordine dei giocatori (il cerchio con l'1 è il primo; chi ha più icone HGT di tutti può mettersi primo);\n• quali terre sono attive (cosmo, oceano, costa, continente): solo lì si possono mandare bionti ed enzimi, e i mazzi delle mutazioni accanto alle terre attive si rimescolano (la prima carta va in fondo);\n• gli effetti, da sinistra: +cielo e +terra portano nuovi rifugi; il flagello toglie un enzima (o una manna) a ogni rifugio; la crisi degli estremofili (X) e il picco d'ossigeno (O2) causano atrofie a chi non ha scudi abbastanza; gli UV limitano le mutazioni; cancro e siccità colpiscono i macroorganismi; sole e fiocco cambiano il clima.\n\nQuattro icone del clima uguali di fila sono l'Armageddon: si vota Gaia o Medea. Se tutti scelgono Gaia, ognuno paga un catalizzatore e si continua; se qualcuno vota Medea la partita finisce e chi ha votato Medea perde metà dei punti."],
-	["2. Assegnazione", "Nell'ordine, ognuno può:\n• mettere bionti sui rifugi delle terre attive, o delle righe dove ha già un bionte o un organismo (limite: un solo bionte sui rifugi, di più con i cromosomi verdi: entropia);\n• mettere catalizzatori come enzimi nelle caselle dei rifugi, da sinistra: coprono le facce di morte;\n• attaccare il proprio parassita a un organismo altrui, rubandogli fino a due cubetti dei colori della carta (diventano cubetti malati), o soppiantare un parassita che ne ha meno;\n• mettere antiossidanti (dischetti) sui propri organismi: si consumano nei picchi d'ossigeno, quelli verdi (vitamine) contano anche come scudo;\n• spostare bionti fra microorganismi con l'HGT, uno per ogni icona HGT.\n\nSi tocca un rifugio o un organismo evidenziato per vedere le sue mosse."],
-	["3. Rollo autocatalitico", "Su ogni rifugio con bionti si tirano un dado per ogni manna organizzata (cubetti in alto) e due per ogni bionte. Se c'è un solo giocatore e il rifugio è del suo colore, può rilanciare tutto una volta.\n\n• Vita: ogni dado con una faccia di vita del clima attuale (sole o fiocco) porta una manna disorganizzata (in basso) nella parte organizzata.\n• Morte: ogni dado uguale a una casella di morte scoperta toglie una manna organizzata (il cubetto torna giù e dà un catalizzatore di quel colore; un bionte torna al proprietario con un catalizzatore di compenso) o un enzima.\n• Con più giocatori decide il progenote: chi ha più enzimi e manna del suo colore.\n• Se hai fatto un doppio e hai ancora un bionte sul rifugio, puoi prenderlo come batterio: la manna organizzata e i bionti diventano i suoi cromosomi (i bionti altrui sono geni stranieri)."],
-	["4. Rollo di Darwin", "Ogni microorganismo (batteri e parassiti) tira un dado per ogni cubetto (anche quelli delle mutazioni e quelli malati) e due per ogni bionte.\n• I cromosomi gialli permettono di rilanciare altrettanti dadi.\n• Ogni 1 dà tanti catalizzatori quanti sono i cromosomi rossi, del colore del batterio (per i parassiti, del colore della carta); ogni tris dà un catalizzatore in più.\n• Ogni 5 o 6 è un errore (solo i 6 con l'abilità DNA delle mutazioni promosse); ogni cromosoma blu ne blocca uno; gli altri sono atrofie.\n\nAtrofia: si perde prima un cubetto delle mutazioni (la mutazione non promossa si scarta, la promossa si retrocede), poi i cubetti cromosomici, poi i bionti. Senza bionti l'organismo si estingue e diventa un trofeo (il parassita torna al proprietario)."],
-	["5. Acquisti", "Ogni bionte in un organismo fa un acquisto per quell'organismo (due con la fissione), pagando dal tableau in cui l'organismo vive (i parassiti pagano con i catalizzatori dell'ospite):\n• una mutazione dalla cima di un mazzo della sua riga o di una terra attiva, pagando il colore della carta;\n• la promozione di una mutazione, pagando il suo colore: aggiunge il cubetto del colore «+»;\n• un macroorganismo marino, con un catalizzatore qualsiasi, se il batterio ha i cubetti richiesti (si scartano; quelli in più diventano organi);\n• un organo per un macroorganismo, del suo colore; con tutti gli organi il marino approda sulla terraferma;\n• la Regina Rossa contro il proprio parassita o il proprio ospite.\nDue catalizzatori uguali valgono uno di qualsiasi colore; con il nucleo ne basta uno qualsiasi.\n\nIl primo macroorganismo è una pianta e fa saltare all'Età dell'Ossigeno. Ogni ecosistema ha tre livelli (pianta, erbivoro, carnivoro) in ordine di metabolismo (cromosomi rossi e gialli): un quarto organismo fa estinguere il più lento, a meno che non approdi."],
-	["Campagna e varianti", "La partita finisce quando gli eventi sono finiti o con l'Armageddon.\n\nPartita corta: si tolgono quattro eventi proterozoici invece di uno.\nVariante macro: gli errori del rollo di Darwin vengono solo con i 6 e il DNA blocca un errore; è consigliata per la campagna.\n\nCampagna della trilogia: alla fine di Genesis ogni giocatore porta in Bios: Megafauna il suo macroorganismo migliore (decide il phylum), i suoi organi (diventano organi basali), gli endosimbionti e i punti fatti, che si sommano al risultato finale. Da Megafauna poi si passa a Bios: Origins.\n\nQuesta versione digitale applica da sola le scelte minori (quali cubetti perdere nelle atrofie, quali manna animare, chi muore sui rifugi), con le priorità del regolamento."],
-]
-
-func regole(pag := 0) -> void:
+# ================================================================ regolamento illustrato completo
+func regole(_pag := 0) -> void:
 	var torna_gioco := schermata == "gioco"
 	schermata = "regole"
-	_pagina_regole = clampi(pag, 0, REGOLE.size() - 1)
 	var c := _pagina()
-	var W := _dim().x
-	var H := _dim().y
-	var pw := minf(W - 40, 1300)
-	var ph := minf(H - 40, 860)
-	var px := (W - pw) / 2
-	var py := (H - ph) / 2
-	UI.metti(c, UI.pannello(UI.CARTA, Color.TRANSPARENT, 0, 18, true), Rect2(px, py, pw, ph))
-	var p: Array = REGOLE[_pagina_regole]
-	UI.metti(c, UI.titolo(("Regolamento · %s" % p[0]).to_upper(), 30 if pw > 1000 else 22), Rect2(px + 30, py + 24, pw - 60, 44))
-	var fs := 22 if ph > 760 and pw > 1100 else 17
-	var testo: String = p[1]
-	while fs > 13 and UI.font_txt.get_multiline_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, pw - 60, fs).y > ph - 190:
-		fs -= 1
-	UI.metti(c, UI.testo(testo, fs), Rect2(px + 30, py + 84, pw - 60, ph - 180))
-	var by := py + ph - 80
-	var chiudi_cb := func():
+	var lib := Libro.apri(c, "res://assets/regole/genesis.txt", "Bios: Genesis", "genesis/copertina.webp")
+	lib.chiudi.connect(func():
 		if solo_regole:
 			esci.emit()
 		elif m != null and not m.s.fine and torna_gioco:
@@ -401,17 +376,4 @@ func regole(pag := 0) -> void:
 		elif m != null and m.s.fine:
 			_fine()
 		else:
-			prepara()
-	UI.metti(c, UI.bottone("Chiudi", chiudi_cb, 24), Rect2(px + 30, by, 200, 58))
-	UI.metti(c, UI.testo("Pagina %d di %d" % [_pagina_regole + 1, REGOLE.size()], 20, UI.GRIGIO, UI.font_cond_b, false), Rect2(px + pw / 2 - 80, by + 16, 200, 30))
-	var prec := UI.bottone("Indietro", func(): _regole_vai(_pagina_regole - 1, torna_gioco), 22)
-	prec.disabled = _pagina_regole == 0
-	UI.metti(c, prec, Rect2(px + pw - 450, by, 200, 58))
-	var succ := UI.bottone("Avanti", func(): _regole_vai(_pagina_regole + 1, torna_gioco), 22, UI.LIME)
-	succ.disabled = _pagina_regole == REGOLE.size() - 1
-	UI.metti(c, succ, Rect2(px + pw - 230, by, 200, 58))
-
-func _regole_vai(p: int, torna_gioco: bool) -> void:
-	if torna_gioco:
-		schermata = "gioco"
-	regole(p)
+			prepara())
