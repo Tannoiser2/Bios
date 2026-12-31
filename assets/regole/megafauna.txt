@@ -1,0 +1,478 @@
+# Introduzione
+## Di che cosa parla il gioco
+[img copertina.webp | Bios: Megafauna]
+Bios: Megafauna racconta l'invasione delle terre emerse, da 450 milioni di anni fa (l'Ordoviciano) alla fine del Mesozoico, o nella partita lunga fino al Cenozoico. Ogni giocatore guida un phylum, cioè un tipo di scheletro:
+- Verde, citoscheletrici: piante e funghi (numero scheletrico 1);
+- Arancio, idroscheletrici: molluschi e vermi (numero scheletrico 2);
+- Nero, esoscheletrici: artropodi (numero scheletrico 3);
+- Bianco, endoscheletrici: vertebrati (numero scheletrico 4).
+Si parte da una sola specie, l'archetipo (le cupole). Con le mutazioni le specie guadagnano organi, che servono a vincere le contese per il cibo; con le promozioni nascono nuove specie di forme diverse: nuotatori, volatori, scavatori e corazzati. Le specie si disperdono sui continenti, mangiano e vengono mangiate, sopravvivono a mutageni, radiazioni ed epidemie, e possono sviluppare emozioni, strumenti e perfino il linguaggio.
+## I due giochi
+Il regolamento contiene due giochi:
+- Dente e Artiglio: il gioco consigliato per cominciare, e quello preferito da chi ama lo scontro diretto. Il clima non si simula, i continenti non si muovono, tutti hanno taglia 1 e due azioni per turno. Si usano solo tre eventi: mutageno, radiazione ed epidemia.
+- Achterbahn (in tedesco «montagne russe»): il gioco completo, con il clima (serbatoio di ossigeno, nuvole e atmosfera), i continenti alla deriva che si scontrano e si spaccano, i dischi di foreste, montagne e ghiacci, le carte biosfera, la taglia delle specie, i mostri, il veleno e Medea, il supercattivo.
+In questo regolamento le regole che valgono solo per Achterbahn sono segnalate come tali; nell'originale sono scritte in blu. Ci sono poi due varianti sui pianeti (Marte e Venere) e la campagna della trilogia Bios.
+> Nella versione digitale si sceglie il gioco nel menu della partita: Dente e Artiglio, Achterbahn, Marte e Venere, partita lunga e campagna da Genesis. I calcoli, le contese e gli spostamenti li fa il programma.
+## Come si vince
+Alla fine della partita vince chi ha più punti vittoria:
+- un punto per ogni fossile del tuo archivio fossile;
+- un punto per ogni tuo creeple vivo in mappa;
+- un punto per ogni carta del tuo tableau con l'icona del fossile (genotipi, strumenti, Medea);
+- un punto per ogni creeple ospite sulle tue carte di mutualismo;
+- un punto per ogni emozione, più 3 se hai il linguaggio;
+- nella campagna, i punti fatti in Bios: Genesis.
+Con un pareggio i giocatori dividono la posizione.
+
+# La sequenza del gioco
+## Le quattro fasi
+[img regole/mega_fasi.webp | Le fasi del turno sono scritte anche sulle carte]
+Ogni turno ha quattro fasi:
+- 1. Eventi: si gira la carta evento extraterrestre (e nel gioco Achterbahn, se la biosfera non è stabile, una carta biosfera) e si applicano gli eventi. Al primo turno questa fase si salta.
+- 2. Azioni: in ordine di gioco ogni giocatore fa tutte le sue azioni: mutare, promuovere, speciare, popolare, neotenia, taglia, resuscitare, Medea.
+- 3. Madri e dispersione: in ordine di gioco ogni giocatore sceglie una madre per ogni nuovo nato e lo disperde sulla mappa, con le eventuali contese.
+- 4. Sepolture e fossili: gli endotermi in pericolo si spostano, i creeple in pericolo vengono sepolti, alla fine dell'era si danno i fossili (o, all'ultima era, si fa il punteggio finale).
+## La fase degli eventi in dettaglio
+- Carta evento: si gira la carta in cima al mazzo degli eventi extraterrestri. Nel gioco Dente e Artiglio si ignorano tutti gli eventi tranne mutageno, radiazione ed epidemia.
+- Biosfera stabile: se l'evento extraterrestre ha l'icona della biosfera stabile non si pesca la carta biosfera; altrimenti (solo Achterbahn) si pesca una carta dal mazzo della biosfera del clima attuale: troppo caldo, riccioli d'oro o troppo freddo, secondo l'atmosfera del turno prima. Se il mazzo finisce si rimescolano le sue 12 carte.
+- Cratone colpito: collisione, deriva in latitudine e cratere colpiscono un solo cratone. Per la collisione è quello con l'icona sulla carta evento, se ha il dado della latitudine; per deriva e cratere è quello indicato in alto a sinistra della carta biosfera. Una deriva su un cratone senza dado si annulla.
+- Ordine: si risolvono gli eventi riga per riga, dall'alto e da sinistra, prima tutti quelli della carta extraterrestre e poi quelli della biosfera.
+- Fine dell'era: se la carta girata è la quinta e ultima dell'era, l'era avanza, si rimescolano i 15 eventi e se ne mettono 5 per la nuova era; i fossili si danno alla fine del turno.
+- Se l'atmosfera è cambiata, si cambia la striscia delle latitudini con quella del nuovo clima.
+- Alla fine della fase ogni creeple in un bioma dove non può vivere va in pericolo.
+## L'ordine di gioco
+In alto al centro di ogni carta evento c'è una fila di tre icone colorate: la prima a sinistra è il primo giocatore, poi il secondo colore e così via. Se il primo colore non è in gioco, comincia il secondo, e così via.
+- Il primo giocatore agisce per primo nelle fasi delle azioni, della dispersione e degli endotermi, e sceglie per primo le perdite negli eventi.
+- Al primo turno l'ordine va dal numero scheletrico più alto al più basso: Bianco, Nero, Arancio, Verde.
+## Le azioni e le ultime fasi
+- Numero di azioni: nel gioco Dente e Artiglio 2 per turno; in Achterbahn da 1 a 4, quante ne indica l'ingranaggio del livello d'ossigeno. Il Verde, in Achterbahn, ne ha quante ne indica l'ingranaggio del livello di serra dell'atmosfera.
+- Ogni giocatore fa tutte le sue azioni, anche la stessa più volte, su specie uguali o diverse, nell'ordine che vuole. Conviene fare prima le mutazioni.
+- Dopo le azioni di un giocatore l'esposizione delle mutazioni si riempie.
+- Nella dispersione, un nuovo nato che entra in un bioma sceglie subito se essere erbivoro o carnivoro; se c'è già qualcuno in quel ruolo si fa subito la contesa.
+- Nelle sepolture prima gli endotermi in pericolo si spostano, poi tutti i creeple in pericolo tornano fra i non nati.
+## Durata della partita
+La partita dura 10 eventi e finisce alla fine dell'era II, il Mesozoico. Finisce prima con l'effetto serra galoppante o con il linguaggio. Continua anche se tutti i giocatori sono Lazzaro.
+- Partita lunga (apocalisse di Chicxulub): si continua nell'era III, il Cenozoico; la carta «Cometa di classe Chicxulub» si mescola fra le 15 dell'era III. Quando esce, la partita finisce alla fine della fase degli eventi, ma si fanno comunque la dispersione degli endotermi e le sepolture per il punteggio. Dura da 11 a 15 eventi.
+- Partita corta (apocalisse del Permiano-Triassico): come la lunga, ma si saltano i 5 eventi dell'era II, così la partita può finire all'improvviso fra il settimo e l'undicesimo turno.
+> Nella versione digitale c'è la partita lunga; quella corta no.
+
+# Componenti e tavolo
+## Le carte
+- 92 mutazioni, di quattro colori: nervoso (rosso), circolatorio (giallo), digerente (verde), riproduttivo (blu). Ogni mutazione ha un lato non promosso e un lato promosso con due orientamenti.
+- 51 eventi: extraterrestri, troppo caldo, riccioli d'oro, troppo freddo.
+- 4 carte archetipo, una per colore, e 4 carte dei nuovi nati.
+- La carta Medea, la carta dell'era e 4 carte strumento (Pietra, Campana subacquea, Rete, Bastone).
+## Cratoni e biomi
+[img regole/mega_tavolo.webp | Gli esagoni dei biomi: in alto il posto del carnivoro, in basso quello dell'erbivoro]
+La mappa è fatta di cratoni, cioè blocchi di continente. Ogni esagono è un bioma: Mare (azzurro), Erbe (verde) o Palude (marrone). Il cubetto disegnato in cima all'esagono è il suo corridore: giallo (inseguimento) per Mare ed Erbe, rosso (agguato) per la Palude e per la foresta.
+
+Ogni esagono ha due posti, chiamati livelli trofici: in alto, sotto il triangolo del predatore, quello del carnivoro; in basso quello dell'erbivoro. Ognuno regge un solo creeple vivo. Un creeple in pericolo si mette sdraiato.
+- Sui cratoni del gioco Achterbahn le piattaforme al largo (i semicerchi bianchi sulla costa est) ospitano i dischi del carbonio e del plancton.
+- Ogni esagono ha un numero da 1 a 6, usato per i crateri.
+## I creeple e le forme
+Ogni giocatore ha 35 creeple, 7 per ognuna delle cinque forme: archetipo (la cupola), corazzato, nuotatore, volatore, scavatore.
+- Un creeple in mappa è vivo; sdraiato è in pericolo.
+- Sul genotipo della sua specie è un non nato; sulla carta dei nuovi nati è un nuovo nato.
+- Un carnivoro può mangiare solo un erbivoro della sua stessa forma, tranne gli archetipi, che possono essere mangiati da tutte le forme.
+Ogni specie ha un dado della taglia (solo in Achterbahn: nel gioco Dente e Artiglio la taglia è sempre 1).
+## Cubetti, dischi e limiti
+- 110 cubetti degli organi: 25 gialli, rossi, verdi e blu, 10 bianchi. Un organo sul genotipo è basale; uno sulla mutazione è un organo extra (il «+»).
+- Dischi del clima (solo Achterbahn): 12 neri (carbonio e montagne), 12 bianchi (acqua e ghiaccio), 18 verdi (ossigeno, foreste e plancton).
+- Segnalini: 16 fossili e 16 mostri.
+Tutti i pezzi sono limitati a quelli della scatola, con queste regole:
+- Deriva genetica: se mancano cubetti del colore che ti serve, li prendi da un'altra specie, anche avversaria: prima gli organi extra, poi (come neotenia involontaria) quelli basali.
+- I dischi non finiscono mai: si spostano fra la mappa e il serbatoio.
+- Se promuovi un mostro e i segnalini sono finiti, usa un sostituto.
+- Uno strumento si prende solo se una delle sue carte è disponibile.
+> Nella versione digitale cubetti, creeple e dischi non hanno limiti di quantità.
+
+# Preparazione
+## Preparare la partita
+[img regole/mega_cratoni.webp | I quattro cratoni di partenza]
+- 1. Si sceglie il gioco: Dente e Artiglio o Achterbahn (ed eventualmente le apomorfie sperimentali).
+- 2. Si dividono le carte: archetipi, nuovi nati e Medea a parte; gli strumenti formano un mazzo pubblico; le mutazioni in due mazzi, metabolismo (gialle e rosse) e Darwin (verdi e blu); gli eventi in extraterrestri, troppo caldo, riccioli d'oro e troppo freddo (questi tre solo per Achterbahn).
+- 3. Ogni giocatore riceve a caso un colore con i suoi 35 creeple, 5 dadi, la carta archetipo e quella dei nuovi nati. Mette sull'archetipo, dal lato continentale, i 7 archetipi (le cupole).
+- 4. Il giocatore con il numero scheletrico più basso riceve la carta Medea.
+- 5. Ogni giocatore mette un dado del suo colore a 1 nel riquadro della taglia.
+- 6. Si mettono i cratoni (vedi pagina seguente) e ogni giocatore mette un archetipo come erbivoro nell'esagono segnato con il suo colore.
+- 7. Si mescolano gli eventi extraterrestri e se ne mettono 5 coperti, con la carta dell'era sotto, dalla parte «Era I Paleozoico».
+- 8. Si mescolano i mazzi delle mutazioni e si girano 4 carte per fila (sopra il metabolismo, sotto Darwin), dal lato non promosso, con il mazzo a destra: sono 5 carte per fila, contando quella in cima al mazzo.
+- 9. L'Ordoviciano noioso: al primo turno si salta la fase degli eventi e si comincia dalle azioni, dal numero scheletrico più alto.
+## I cratoni
+- Dente e Artiglio, la Pangea: si usano solo i cratoni di partenza dei giocatori in gioco (Laurentia per l'Arancio, Siberia per il Nero, Baltica per il Verde, Gondwana per il Bianco), uniti a caso in un unico supercontinente. Gli altri non si usano.
+- Achterbahn, la fila dei cratoni: si usano sempre tutti e quattro, anche quelli vuoti, in fila in ordine casuale separati dall'oceano (l'ordine storico è Laurentia, Baltica, Siberia, Gondwana). Al centro di ogni cratone si mette un dado marrone a 4: tutti partono all'equatore.
+## Preparazione del clima (Achterbahn)
+[img regole/mega_serbatoio.webp | Il serbatoio: ossigeno, nuvole e atmosfera]
+- Dischi al largo: su ogni cratone un disco nero nella piattaforma più a nord e uno in quella più a sud (sulla Terra sono sulla costa est). Sopra i 4 dischi neri a sud si mette un disco verde: una fioritura di plancton.
+- Dischi continentali: un disco bianco al centro di Laurentia, Baltica e Gondwana; uno nero al centro della Siberia.
+- Striscia delle latitudini: «Riccioli d'oro: Eden», a sinistra della mappa, con ogni cratone allineato alla latitudine 4.
+- Serbatoio: 14 dischi verdi nell'ossigeno (7%), 6 bianchi nelle nuvole (albedo 0,4), 3 neri e 3 bianchi nell'atmosfera (Eden). I dischi si caricano dal basso; nell'atmosfera l'ordine non conta e, se se ne toglie uno, gli altri scendono.
+- Si mescolano i tre mazzi della biosfera.
+
+# Fase 1: gli eventi
+## Gli eventi del gioco Dente e Artiglio
+[img regole/mega_evento.webp | Carte evento: in alto l'ordine di gioco, poi le icone degli eventi]
+Nel gioco Dente e Artiglio di ogni carta evento contano solo tre icone: il mutageno, la radiazione e l'epidemia. Tutte le altre (clima, deriva dei continenti, crateri, serbatoio) appartengono al gioco Achterbahn.
+- Mutageno: si scartano dal gioco le 8 mutazioni esposte che non sono in cima ai mazzi e si sostituiscono con carte nuove. Poi si tira un dado più un dado per ogni era (2 dadi nell'era I, 3 nell'era II) e si tiene solo il risultato più alto: è il limite di organi, il cuore scuro, per tutti.
+- Radiazione e epidemia: come nelle pagine seguenti.
+> Esempio: nell'era I il tiro del mutageno è 1 e 2: il limite è 2. Nero ha l'archetipo con 2 organi basali e 3 cubetti sulle mutazioni, e una specie figlia con 5 organi basali. L'archetipo perde tutte le mutazioni, la figlia si estingue. Con un doppio 1, Nero sarebbe diventato Lazzaro.
+## Il mutageno
+Il mutageno scarta le 8 mutazioni esposte che non stanno in cima ai mazzi e le sostituisce. Poi ogni specie con troppi organi subisce l'atrofia delle mutazioni: perde organi finché è nel limite. Se perde un organo basale si estingue, e i suoi creeple muoiono subito (non vanno in pericolo).
+- Limite del cuore scuro (Achterbahn): per Nero, Bianco e Arancio il limite di organi è il cuore scuro più basso visibile nell'ossigeno.
+- Limite del cuore verde (Achterbahn): per il Verde è il cuore verde più basso visibile nelle nuvole.
+- Scudo bianco: ogni organo bianco della specie alza il suo limite di 2. Se una specie perde organi bianchi in un evento, il limite si abbassa subito dopo.
+- Mostri: se un mostro subisce un'atrofia, la specie rimpicciolisce di uno; solo a taglia 1 si toglie il segnalino.
+- Austorio: una specie con l'austorio di numero scheletrico 5 usa il cuore scuro, una con lo 0 il cuore verde.
+- Le atrofie si scelgono in ordine di gioco.
+> Esempio: l'ossigeno è al 4% e il cuore scuro è 2. Arancio ha un archetipo con 3 organi basali e un volatore con 2 basali e 3 extra: l'archetipo si estingue, il volatore perde i 3 organi extra.
+## Radiazione ed epidemia
+- Radiazione metabolica (rosso/giallo): ogni specie perde un organo extra rosso o giallo, a scelta del proprietario.
+- Radiazione darwiniana (verde/blu): ogni specie perde un organo extra verde o blu.
+- Una mutazione che perde il suo ultimo organo extra si scarta (tranne quelle nella personalità: il gatto del Cheshire). Le specie senza organi extra di quel colore sono immuni; le carte che promosse non hanno organi extra non si perdono mai.
+- Epidemia: la specie con più creeple in mappa (anche in pericolo) perde metà dei suoi creeple, per difetto. Il proprietario sceglie quali muoiono subito (tornano fra i non nati). Con un pareggio la subiscono tutte, scegliendo in ordine di gioco.
+> Esempio: c'è un'epidemia e il tuo archetipo è a pari merito con 5 creeple: ne perdi 2, e scegli quelli mangiati dagli uccelli di un avversario, così quei 2 carnivori vanno in pericolo.
+## Deriva, cratere e collisione (Achterbahn)
+[img regole/mega_collisione.webp | Collisione: le montagne nascono sul continente urtato]
+- Deriva in latitudine: il cratone colpito, se ha il dado della latitudine, si sposta a nord o a sud di una o due latitudini (freccia singola o doppia). Il dado va da 1 (nord) a 6 (sud).
+- Cratere: si tira un dado; nell'esagono del cratone colpito con quel numero scende un disco nero, una montagna (disco di Damocle).
+- Collisione o sorpasso: il cratone si muove verso est o ovest. Se un suo esagono è nella stessa latitudine di un altro continente, lo urta: avanza finché tocca una costa dell'altro nella stessa latitudine (anche sorpassando uno o due cratoni, anche facendo il giro del mondo). Altrimenti lo sorpassa: i due si scambiano di posto.
+- Orogenesi: nell'urto un disco nero scende su ogni esagono del continente urtato che tocca quello che si muove. Sul continente che si muove non nascono montagne.
+- Piattaforme schiacciate: i dischi sulle piattaforme fra i due continenti tornano nel serbatoio e i nuotatori lì vanno in pericolo.
+- I due cratoni diventano un continente: il dado della latitudine resta solo a quello che si muoveva.
+## Pangea, climax e diluvio (Achterbahn)
+- Spaccatura della Pangea: un continente di 3 o più cratoni si divide; ogni cratone riprende un dado della latitudine (fra 1 e 6) e i cratoni restano nello stesso ordine. Medea decide nei casi dubbi.
+- Climax: l'icona ha da una a tre facce di dado, le latitudini colpite. Nelle latitudini umide (dado verde) le erbe vuote diventano foreste: prima si liberano i dischi bianchi sulle erbe, poi scende un disco verde su ogni erba senza disco. Nelle latitudini aride (dado bianco) prima si liberano i verdi, poi scende un disco bianco (ghiaccio o deserto). I creeple non vengono disturbati.
+- Diluvio con il caldo o i riccioli d'oro: il mare sale e si liberano tutti i dischi sui mari (non sulle piattaforme).
+- Diluvio con il freddo: il mare scende e i mari diventano terra: si liberano i loro dischi e poi scende un disco bianco nelle latitudini aride o uno verde in quelle umide. Un mare con il disco verde è terra coperta di foresta.
+## Le frecce del serbatoio (Achterbahn)
+[img regole/mega_frecce.webp | Le frecce spostano un disco da un posto all'altro]
+Una freccia sposta un disco del suo colore dal posto a sinistra a quello a destra: ossigeno, nuvole, atmosfera, continenti (gli esagoni) o piattaforme al largo.
+- Microbi e incendi: un evento con l'icona dei microbi avviene solo con 6 dischi verdi o più nell'ossigeno (poco ossigeno: i batteri anaerobi lavorano); uno con l'icona degli incendi solo con 5 o meno.
+- Precipitazioni: un evento con questa icona avviene solo se le nuvole hanno almeno 3 dischi bianchi; sotto c'è la zona «niente precipitazioni».
+- Cielo coperto: un evento con questa icona avviene solo con le nuvole nella zona del cielo coperto, da 7 dischi in su.
+- Verso i continenti: il disco scende su un esagono scelto da Medea (verde foresta, nero montagna, bianco ghiaccio; uno per esagono), con i vincoli dell'ombra pluviometrica e della gerarchia di Damocle.
+- Verso le piattaforme: un nero su una piattaforma senza nero; un verde solo sopra un nero. Se si libera il nero, si libera anche il verde sopra.
+- Se cambia l'atmosfera, si cambia la striscia delle latitudini. Se alla fine degli eventi l'atmosfera è piena (13 dischi), la partita finisce alla fine del turno per l'effetto serra galoppante, e il Verde ha 5 azioni.
+## I superpoteri di Medea (Achterbahn)
+[img regole/mega_medea.webp | Medea, il supercattivo]
+Chi ha la carta Medea fa le scelte del clima:
+- Grilletto facile: se un evento ha l'icona della pistola, Medea può decidere che si spostano tutti i dischi di quel colore, non uno solo, per tutta la mappa. Se il Verde è in gioco, chi spara deve poi cedere la carta Medea a un altro giocatore a sua scelta (rimbalzo).
+- Biosfera: Medea sceglie in quale esagono scende un disco o da quale viene liberato.
+- Ombra pluviometrica: i dischi bianchi con questa icona scendono solo al centro di un cratone o in un esagono sottovento a una montagna (secondo il vento della sua latitudine). Se non c'è posto, l'evento si annulla.
+- Moria del plancton: se si toglie un disco verde da una piattaforma, i nuotatori lì vanno in pericolo. Se un verde deve scendere su una piattaforma ma non ce ne sono con il nero, l'evento si annulla.
+- Semina delle nuvole: un disco bianco liberato va nelle nuvole o nell'atmosfera, a scelta di Medea.
+- Riserva vuota: se manca il disco da prendere, Medea lo prende da un'altra riserva e poi da un esagono (non durante un grilletto facile).
+> Esempio: durante un'era glaciale un evento «deserto di CO2» porta un disco bianco nell'ombra pluviometrica. Tutti i centri dei cratoni hanno già dischi bianchi o neri; Medea lo mette su un mare sottovento a una montagna, dove vivono i nuotatori di un avversario, che vanno in pericolo: il mare è diventato salmastro.
+## I dischi di Damocle e il vento
+- Disco di Damocle: un disco bianco o nero che scende su un esagono. Ha la precedenza sui dischi più deboli: il nero batte il bianco, entrambi battono il verde. Non si mette un disco su uno dello stesso colore o più forte; quello più debole viene liberato. I creeple che non possono vivere nel nuovo bioma vanno in pericolo.
+- Vento forte: per questo turno il vento soffia in tutte le latitudini e in entrambe le direzioni; le zattere sono possibili ovunque.
+
+# Il clima (Achterbahn)
+## Il serbatoio
+[img regole/mega_serbatoio.webp | Ossigeno, nuvole e atmosfera]
+I dischi si impilano dal basso; contano i valori del primo posto libero sopra l'ultimo disco.
+- Ossigeno (dischi verdi): più dischi, meno ossigeno. L'ingranaggio dà le azioni di Arancio, Nero e Bianco (da 1 a 4); il cuore scuro è il loro limite di organi al mutageno. Con 6 dischi o più ci sono i microbi, con 5 o meno gli incendi.
+- Nuvole (dischi bianchi): l'albedo. Il cuore verde è il limite di organi del Verde al mutageno: le piante soffrono sia con troppe nuvole sia con troppo poche. Da 3 dischi ci sono le precipitazioni, da 7 il cielo coperto.
+- Atmosfera (neri e bianchi, in qualsiasi ordine): il clima. 0 dischi ghiacciaia, 1 era glaciale, 2-3 fresco, 4-6 Eden, 7-10 tiepido, 11-12 serra. L'ingranaggio dà le azioni del Verde. Con 13 dischi a fine eventi arriva l'effetto serra galoppante.
+- Il clima decide anche il mazzo della biosfera: troppo freddo con ghiacciaia ed era glaciale, riccioli d'oro con fresco ed Eden, troppo caldo con tiepido e serra.
+## Latitudini, umidità e venti
+[img regole/mega_strisce.webp | Le sei strisce delle latitudini, dalla ghiacciaia alla serra]
+La striscia delle latitudini va da 0 (polo nord) a 7 (polo sud) e cambia con il clima dell'atmosfera: ce ne sono sei, dalla ghiacciaia alla serra. Il dado della latitudine di un cratone dice dov'è la sua fila centrale (da 1 a 6): la fila nord è una latitudine sopra, la fila sud una sotto.
+- Il colore del dado sulla striscia dice se la latitudine è umida (verde) o arida (bianco). Decide il climax e la nicchia di umidità nelle contese fra erbivori.
+- Venti: soffiano solo nelle latitudini 1, 3, 4 e 6, nel verso indicato sulla striscia. Le zattere partono solo da una costa in quelle latitudini e nel verso del vento.
+## Dischi e biomi
+[img regole/mega_biomi.webp | Chi vive dove e quanto costa entrare]
+Un disco sull'esagono prende il posto del colore del bioma: verde = foresta, nero = montagna, bianco = ghiaccio (o deserto).
+- Foresta: ci vivono tutti tranne i nuotatori, corridore rosso; costa 1 (2 per i nuotatori).
+- Montagna e ghiaccio: nessuno ci può vivere; costano 2 (1 per i volatori).
+- Un mare con un disco verde è terraferma coperta di foresta.
+- Fioritura: una piattaforma al largo con un disco verde sopra il nero è un bioma a sé, come un mare per i nuotatori (erbivori e carnivori), con corridore giallo. Ci entra solo un nuotatore (1 punto), dall'esagono accanto, da una piattaforma vicina a nord o a sud o con la zattera. Per il resto le piattaforme si ignorano.
+
+# Fase 2: le azioni
+## Mutare
+[img regole/mega_mutazione.webp | Una mutazione e le due righe dell'esposizione]
+Scegli una carta dell'esposizione e mettila subito nel tableau di una tua specie: non c'è mano.
+- Costo: ogni posizione dell'esposizione ha un costo (scritto sulla carta dei nuovi nati): 0, 2, 4, 6 e 8 per la carta in cima al mazzo. La somma dei costi delle carte scelte per una specie in un turno non può superare il numero dei suoi non nati all'inizio della fase. I non nati non si spendono: al turno dopo il limite è di nuovo lo stesso.
+- Bonus delle emozioni: il costo è dimezzato se la specie, dall'inizio della fase, ha un'emozione del colore della carta. Con due o più emozioni di quel colore, vedi il capitolo dei tratti.
+- Organo extra: dopo aver messo la mutazione nel tableau, metti l'organo (a volte due) del colore indicato sulla casella con il «+».
+- Il Verde può prendere carte della fila del metabolismo (gialle e rosse) solo se hanno l'icona della pianta carnivora accanto al titolo.
+- Dopo tutte le azioni di un giocatore l'esposizione si riempie: le carte scorrono verso sinistra nei posti vuoti e si pescano carte nuove, così che ci siano di nuovo 5 carte per fila.
+> Esempio: hai 4 azioni e due specie, una con 2 non nati e una con 6. Per la prima prendi una carta da 2; per la seconda tre carte da 0, 0 e 6. Al turno dopo potrai di nuovo spendere 2 e 6.
+> Esempio: la tua specie ha 3 non nati e l'emozione blu (la gelosia). Vuoi due carte blu da 2 e da 4: con il costo dimezzato fanno 1 + 2 = 3, e le prendi entrambe.
+## Promuovere
+[img regole/mega_promozione.webp | La stessa mutazione, non promossa e promossa]
+Giri una mutazione non promossa della specie sul lato promosso.
+- Anteprima: in cima alla carta non promossa c'è un'anteprima del lato promosso, con due gruppi di icone, uno per orientamento.
+- Orientamento: scegli quale dei due orientamenti tenere dritto. Non puoi scegliere un orientamento con una taglia massima più bassa della taglia della specie (salvo una speciazione in kiwi). Se l'orientamento mostra una forma di creeple, è una speciazione.
+- Organi: l'organo extra del lato non promosso si sposta sul genotipo e diventa basale; poi metti gli organi extra del nuovo orientamento sulla carta.
+- Mostro: se l'organo extra ha l'icona del mostro, al posto del cubetto si mette un segnalino mostro del colore giusto, che vale tanti organi quanta è la taglia della specie.
+- Mutualismo: se l'orientamento ha l'icona del mutualismo, scegli un ospite (capitolo dei tratti).
+- Personalità: dopo ogni promozione puoi ridisporre le carte promosse della specie per formare emozioni (capitolo dei tratti), ma non puoi toglierne.
+> Esempio: hai una mucca da 2 tonnellate (taglia 5). L'unico organo extra verde della sua «ruminazione» è un mostro e vale 5 cubetti verdi: domina foreste ed erbe. Se la colpisce una radiazione, deve rimpicciolire a taglia 4 per perdere un organo verde.
+## Speciare: le nuove specie
+[img regole/mega_speciazione.webp | Una promozione con la sagoma di una forma crea una nuova specie]
+Se promuovi una mutazione verso un orientamento con la sagoma di una forma, nasce una nuova specie: la specie con la mutazione è la madre, la nuova è la figlia. Non si può fare se hai già creeple vivi di quella forma.
+- Promuovi la mutazione: i suoi cubetti vanno sul genotipo della madre come organi basali. Poi la carta lascia il tableau della madre e diventa il genotipo della figlia, la prima carta del suo tableau.
+- Eredità: la figlia riceve una copia di tutti gli organi basali della madre (non degli organi extra) e un dado della taglia uguale a quello della madre. L'organo extra della carta promossa diventa quindi basale sia della madre sia della figlia.
+- Recessione: se c'è l'icona della recessione di un colore, la figlia scarta uno dei suoi nuovi organi basali di quel colore (neotenia involontaria: non la estingue).
+- Nuovo nato: un creeple non nato della figlia sostituisce subito uno dei creeple della madre in mappa (anche in pericolo). Se era l'ultimo creeple della madre, la madre si estingue. Se la figlia non può vivere in quel bioma, è subito in pericolo. Gli altri creeple della figlia vanno sul suo genotipo.
+- Se la madre è più grande della taglia massima della figlia, la figlia diventa un kiwi con la forma dell'archetipo; se l'archetipo è già in uso, la promozione non è permessa.
+> Esempio: il tuo archetipo non ha organi basali e ha un organo extra rosso sull'elettrolocazione. Lo promuovi nel sensore a infrarossi e nasce uno scavatore: il cubetto rosso diventa basale della madre, e la figlia lo eredita.
+## Popolare, neotenia, taglia, resuscitare
+[img regole/mega_popola.webp | Gli organi blu fanno nascere più creeple]
+- Popolare: prendi un creeple non nato di una specie, più uno per ogni organo blu della specie, e mettili sulla carta dei nuovi nati. Andranno in mappa nella fase della dispersione.
+- Neotenia: ogni tua specie può scartare un organo basale, senza estinguersi. Serve a stare sotto il limite del mutageno.
+- Taglia (solo Achterbahn): ogni tua specie può cambiare il dado della taglia di un passo, in su o in giù. Se supera la taglia massima di una carta promossa, la carta si atrofizza.
+- Resuscitare: solo per chi è Lazzaro. Riporti in gioco la carta archetipo con la taglia 1 e metti un archetipo in un livello trofico libero e abitabile della mappa.
+- Medea (solo Achterbahn): usando tutte le azioni del turno prendi la carta Medea da chi la ha. Non sta nel tableau di una specie, non si perde se diventi Lazzaro e a fine partita vale un punto. Chi la ha annuncia anche le fasi.
+> Esempio: con tre azioni fai una speciazione (un corazzato vivo), poi popoli due volte: due nuovi nati archetipi e due corazzati.
+## La regola del kiwi
+Se dopo un cambio di taglia o una speciazione la taglia del genotipo supera la taglia massima stampata sulla sua carta, la specie diventa un kiwi: un nuovo archetipo che ha perso la capacità di volare, nuotare e così via.
+- Si può solo se il tuo archetipo è estinto (altrimenti la specie si estingue) oppure se hai cominciato come archetipo marino nella campagna.
+- Il genotipo va nell'archivio fossile e al suo posto si mette la carta archetipo, conservando tutti gli organi e le mutazioni. Tutti i creeple della specie diventano archetipi.
+> Esempio: la tua ultima specie è un volatore peloso con taglia massima 1. Lo porti di proposito a taglia 2: il genotipo è sostituito dall'archetipo, il pelo resta, e i 3 volatori in mappa diventano cupole.
+
+# Fase 3: madri e dispersione
+## Scegliere la madre
+[img regole/mega_movimento.webp | La dispersione da esagono a esagono]
+In ordine di gioco ogni giocatore sceglie una madre e disperde tutti i suoi nuovi nati, poi tocca al giocatore successivo.
+- Per ogni nuovo nato scegli come madre un creeple in mappa della stessa forma.
+- Catena di margherite: ogni nuovo nato appena piazzato può fare da madre al successivo.
+- Orfani: la madre può anche essere un creeple in pericolo.
+> Consiglio: entra da erbivoro in un esagono vuoto o dove vinci la contesa fra erbivori; entra da carnivoro dove c'è un erbivoro da mangiare e puoi battere gli altri carnivori. I carnivori non fanno mai male agli erbivori.
+## I punti di dispersione
+Partendo dalla madre, il nuovo nato si muove spendendo i suoi punti di dispersione (anche zero) e finisce in un bioma come erbivoro o carnivoro. Se non trova un posto abitabile torna fra i non nati.
+- Punti di dispersione: la taglia della specie più il numero dei suoi organi blu. Nel gioco Dente e Artiglio: 1 più gli organi blu.
+- Ogni esagono costa i punti indicati per il suo bioma; entrare in un esagono con altri creeple non costa di più.
+- Mare: 2 per archetipi, scavatori e corazzati, 1 per nuotatori e volatori. Erbe: 1, ma 2 per i nuotatori. Palude: 1 per tutti. Foresta: 1 (2 per i nuotatori). Montagna e ghiaccio: 2 (1 per i volatori).
+## Dove si può vivere
+[img regole/mega_abitabilita.webp | Abitabilità dei biomi per ogni forma]
+- Il Mare ospita solo i nuotatori; le Erbe tutti tranne i nuotatori; la Palude tutte le forme; la Foresta tutti tranne i nuotatori; montagne e ghiacci nessuno. Si può attraversare un bioma inabitabile, ma non fermarcisi.
+- Un creeple non può entrare in un bioma da carnivoro se lì non c'è un erbivoro adatto da mangiare.
+- Prede adatte: il carnivoro deve avere la stessa forma della preda, tranne gli archetipi, che tutti possono mangiare. Se la preda è velenosa, il carnivoro deve essere velenoso anch'esso o più grande.
+- Niente cannibalismo: non puoi entrare da erbivoro dove la stessa specie è carnivoro (anche in pericolo), e viceversa. Una tua specie può però essere carnivoro su un'altra tua specie.
+- Un erbivoro in pericolo non è una preda adatta. Un carnivoro che in qualsiasi momento resta senza prede adatte va in pericolo.
+## La zattera
+Un creeple può passare da una costa a un'altra costa nella stessa latitudine (anche facendo il giro del mondo), fra continenti diversi o anche fra due coste dello stesso continente, fermandosi alla prima costa che incontra.
+- Si può solo nelle latitudini con il vento, seguendo il vento (dritto a ovest o a est) e da una costa a un'altra.
+- Costa 1 punto per volatori e nuotatori, 3 per gli altri, più il costo per entrare nell'esagono. Verso una fioritura costa 1 in più (solo nuotatori).
+- Non si può saltare con la zattera sopra un bioma di un cratone.
+- Nel gioco Dente e Artiglio il vento soffia sempre verso ovest in tutte le latitudini; in Achterbahn soffia solo nelle latitudini 1, 3, 4 e 6, nel verso della striscia.
+## Erbivoro o carnivoro
+Arrivato nel bioma, il creeple sceglie se viverci da erbivoro o da carnivoro, qualunque cosa fosse la madre.
+- Da carnivoro: ci vuole una preda adatta; se c'è già un carnivoro, si fa subito una contesa fra carnivori.
+- Da erbivoro: se c'è già un erbivoro, si fa subito una contesa fra erbivori.
+- Se vince la sua contesa, il creeple non si muove più da quel bioma fino alla morte (a meno che sia o diventi endotermo). Può solo fare uno scambio trofico, da erbivoro a carnivoro.
+> Esempio: un tuo corazzato invade una foresta dove un avversario ha un archetipo erbivoro e un volatore carnivoro. Entrambi hanno più organi rossi di te: da carnivoro perderesti per la nicchia del corridore. Da erbivoro invece vinci, perché il volatore carnivoro non ti può mangiare.
+
+# Le contese
+## Contese fra erbivori
+[img regole/mega_contesa.webp | La contesa fra erbivori]
+Ogni bioma regge un solo erbivoro. Se dopo una dispersione ce ne sono due, si fa una contesa: si seguono questi passi nell'ordine, fermandosi al primo che decide; chi perde va in pericolo. I creeple in pericolo si ignorano.
+- 1. Commestibilità: solo se c'è un carnivoro vivo. Se uno solo dei due erbivori è mangiabile da lui (per forma o veleno), perde quello.
+- 2. Nicchia del corridore: solo se c'è un carnivoro vivo. Perde chi ha meno organi del colore del corridore del bioma (rosso per agguato, giallo per inseguimento; la foresta fa diventare rosso il corridore).
+- 3. Nicchia dell'umidità: perde chi ha meno organi del colore della latitudine, verde (umida) o bianco (arida). Nel gioco Dente e Artiglio è sempre verde.
+- 4. La taglia conta: perde il più piccolo.
+- 5. Spareggio dello scheletro: sopravvive chi ha il numero scheletrico più basso. Fra due specie dello stesso colore sceglie il proprietario.
+> Esempio: un'alce e uno scoiattolo (archetipi) stanno nelle erbe. Se l'alce è velenosa e c'è uno pterodattilo troppo piccolo per mangiarla, lo scoiattolo è l'unica preda e perde. Se invece il carnivoro può mangiare entrambi, si passa al corridore: è giallo e lo scoiattolo ha un organo giallo, quindi perde l'alce. Senza carnivori si passa all'umidità: lo scoiattolo ha 3 organi verdi e l'alce 2, quindi l'alce perde.
+## Lo scambio trofico
+Se un erbivoro perde una contesa fra erbivori, o il bioma non è abitabile per lui, può diventare carnivoro invece di andare in pericolo, se ha una preda adatta lì. Se c'è già un carnivoro, si fa subito la contesa fra carnivori. Lo scambio si fa solo da erbivoro a carnivoro, mai al contrario.
+## Contese fra carnivori
+[img regole/mega_contesa_c.webp | La contesa fra carnivori]
+Ogni triangolo del predatore regge un solo carnivoro. Se dopo una dispersione o uno scambio trofico ce ne sono due, si seguono questi passi; chi perde va in pericolo. I creeple in pericolo si ignorano.
+- 1. Nicchia del corridore: perde chi ha meno organi del colore del corridore del bioma.
+- 2. Taglia della preda: perde chi ha una differenza di taglia dalla preda maggiore dell'altro.
+- 3. La taglia conta: perde il più piccolo.
+- 4. Spareggio dello scheletro: sopravvive chi ha il numero scheletrico più alto (al contrario degli erbivori). Fra due specie dello stesso colore sceglie il proprietario.
+> Importante, il cerchio della vita: un creeple erbivoro rappresenta migliaia di individui e non va mai in pericolo perché viene mangiato. Può andare in pericolo solo per colpa di un altro erbivoro.
+> Esempio: su una fioritura un delfino e un coccodrillo vogliono fare il carnivoro. In mare il corridore è giallo: il delfino ha un organo giallo, il coccodrillo due, e il delfino perde.
+## Il dilemma del predatore
+Immagina una foresta con due erbivori, un bruco e un porcospino: il bruco mangia meglio e vince. Ma se entri da carnivoro mangiando i bruchi, la contesa fra erbivori passa per la commestibilità e il bruco perde: hai ucciso la tua preda preferita e resti senza cibo. A volte conviene aspettare che il porcospino si estingua. Non è una regola, ma una conseguenza delle regole.
+
+# Fase 4: sepolture, estinzioni e fossili
+## La dispersione degli endotermi
+[img regole/mega_sepoltura.webp | Creeple in pericolo, endotermi e sepolture]
+Una specie è endoterma se ha almeno un organo bianco o se ha taglia 6. In ordine di gioco ogni giocatore può spostare i suoi creeple endotermi in pericolo in biomi o livelli trofici liberi e abitabili, usando i loro punti di dispersione con le regole normali (zattera compresa). Può spostare carnivori in un posto da erbivoro e viceversa. Gli endotermi che non trovano posto vengono sepolti; i sopravvissuti si rialzano.
+- Un livello trofico occupato solo da creeple in pericolo conta come libero. Se l'endotermo finisce in un livello con un altro creeple in pericolo, si fa una contesa; il perdente viene sepolto, a meno che sia anche lui un endotermo che non ha ancora potuto muoversi.
+> Esempio: un evento fa scendere il ghiaccio sui tuoi volatori, che vanno tutti in pericolo. Nelle azioni promuovi una mutazione dei volatori che dà un cubetto bianco: nella fase 4 tutti i tuoi volatori in pericolo possono fuggire al sicuro.
+## La sepoltura dei creeple in pericolo
+- Un creeple in pericolo si rialza se è in un livello trofico abitabile e senza rivali.
+- Altrimenti tutti i creeple in pericolo vengono sepolti: tornano sul genotipo come non nati. Si seppelliscono anche i creeple in un bioma inabitabile.
+- Scambio trofico: un erbivoro in pericolo non viene sepolto se può sopravvivere diventando carnivoro, con il posto del carnivoro libero od occupato solo da creeple in pericolo (allora si fa una contesa fra carnivori).
+- Se più creeple in pericolo possono occupare lo stesso livello trofico senza rivali, fanno una contesa e i perdenti vengono sepolti.
+## L'estinzione
+Una specie si estingue se perde un organo basale o tutti i suoi creeple vivi. Le sue mutazioni si scartano; dadi, cubetti e segnalini tornano nella riserva; tutti i suoi creeple tornano fra i non nati della specie.
+- Archetipo estinto: la carta va nell'archivio fossile. Si può riusare diventando un kiwi o con il Lazzaro.
+- Fossili: ogni carta del tableau della specie estinta con l'icona del fossile in alto a destra (il genotipo, gli strumenti) va nell'archivio fossile. Vale un punto alla fine. Non conta se l'icona è capovolta.
+- Lazzaro: se era la tua ultima specie e non hai più creeple vivi, diventi un Lazzaro e puoi usare l'azione resuscitare.
+## I fossili di fine era
+[img regole/mega_punteggio.webp | Gli strumenti e la carta archetipo]
+Se nella fase degli eventi si è girato l'ultimo evento dell'era, alla fine del turno ogni giocatore conta la sua popolazione e riceve i fossili. All'ultima era invece si fa il punteggio finale.
+- Popolazione: tutti i tuoi creeple vivi in mappa, di tutte le specie, più i creeple ospiti sulle tue carte di mutualismo.
+- Fossili: per ogni giocatore che ha meno creeple di te, prendi un segnalino fossile e lo metti nel tuo archivio fossile: è un punto per sempre.
+> Esempio: finisce l'era I in 3 giocatori. Bianco e Arancio hanno 3 creeple ciascuno, il Verde 2: Bianco e Arancio prendono un fossile ciascuno, il Verde nessuno.
+
+# I tratti
+## Taglia massima, mutualismo e veleno
+I tratti sono adattamenti non ereditari, indicati da un'icona sulla mutazione. Veleno, emozioni e così via restano attivi anche se la carta perde l'organo extra (gatto del Cheshire); gli effetti del mostro finiscono se si toglie il segnalino.
+- Taglia massima: il dado in alto a destra di ogni carta promossa è la sua taglia massima. Se il genotipo cresce oltre, la carta si scarta con i suoi cubetti (se è nella personalità perde solo i cubetti). Se cresce oltre la taglia massima del genotipo, la specie si estingue o diventa un kiwi.
+- Mutualismo: quando, e solo quando, promuovi verso un orientamento con il mutualismo, scegli un ospite: un'altra specie che condivide un bioma con la tua (da preda o da predatore). Prendi uno dei suoi creeple non nati o nuovi nati e mettilo sulla tua carta: è un creeple ospite. Vale un creeple di popolazione per i fossili e un punto alla fine. Non puoi scegliere una specie senza non nati o nuovi nati; con due carte di mutualismo puoi scegliere due volte la stessa. Il Verde può scegliere come ospite qualsiasi specie con una mutazione non promossa con l'icona della pianta carnivora, anche lontana (regola del fungo magico). Se l'ospite si estingue, il creeple torna fra i non nati del suo colore.
+- Veleno: una specie con la vedova nera su una sua mutazione è velenosa. Un erbivoro velenoso può essere mangiato solo da un carnivoro velenoso, immune (uno strumento) o più grande.
+## Mostri e austorio
+[img regole/mega_mostri.webp | Due mutazioni con il mostro]
+- Mostro: il segnalino mostro, del colore indicato, si mette promuovendo verso un mostro. Vale tanti organi extra quanta è la taglia della specie, per tutti gli scopi. Se un mostro deve perdere un organo (radiazione, mutageno) la specie rimpicciolisce di uno; solo a taglia 1 il segnalino e la carta si possono togliere. I mostri sono Godzilla, Kong, Kraken, Drago e Yeti.
+- Austorio: una specie con l'austorio promosso (carta 56) ha un numero scheletrico suo, 0 o 5, che sostituisce quello del giocatore solo per questa specie. Negli spareggi ha sempre il numero più basso (pianta parassita) o più alto (fungo parassita). Al mutageno quella con il 5 usa il cuore scuro, quella con lo 0 il cuore verde.
+> Esempio: la tua specie di taglia 2 ha una testa tentacolare, un mostro verde che vale 2 organi extra. Un mutageno le fa subire due atrofie: la prima la paga rimpicciolendo a taglia 1, la seconda togliendo il mostro. La carta dei tentacoli si scarta, a meno che sia nella personalità.
+## Le emozioni
+[img regole/mega_emozioni.webp | Mezze faccine sulle carte promosse: una testa e una coda formano un'emozione]
+Molte carte promosse hanno una o due mezze faccine. Ogni coppia destra-sinistra dello stesso colore forma un'emozione: rabbia (rosso), paura (giallo), felicità (verde), gelosia (blu), curiosità (viola).
+- Teste, code e menti: una testa ha la mezza faccina sul bordo destro, una coda sul bordo sinistro, una mente su entrambi i bordi.
+- Personalità: una fila di due o più carte collegate da emozioni, a destra della colonna del tableau. Ogni coppia di carte vicine deve formare almeno un'emozione. A ogni promozione puoi controllare le carte promosse della specie e formare o allungare la personalità. Le faccine capovolte non contano.
+- Una sola personalità per specie (con più emozioni), con al massimo una testa e una coda: testa-coda, testa-mente-coda, mente-mente-coda e così via. Le faccine che non entrano si ignorano.
+- Le carte si possono inserire nella personalità per formare nuove emozioni, ma non se ne possono togliere per far posto.
+- Costo ridotto: con un'emozione rossa, gialla, verde o blu il costo delle carte di quel colore per la specie è dimezzato. Con due o più emozioni di un colore, tutte le carte di quel colore costano 1, tranne la prima a sinistra che è gratis.
+- Linguaggio: se una tua specie ha tre emozioni di almeno due colori, acquisisce il linguaggio e la partita finisce nella fase 4 del prossimo turno (dell'era III nella partita lunga); a fine partita vale 3 punti in più.
+- Gatto del Cheshire: le carte della personalità possono perdere i loro organi con le atrofie, ma non si scartano finché la specie non si estingue.
+> Esempio: il tuo uccello ha due carte promosse con la testa e un sistema limbico (una mente) che accetta una testa arrabbiata e una coda della paura. Unisci la testa cornuta arrabbiata alla mente e ottieni un uccello arrabbiato: d'ora in poi le carte rosse gli costano la metà.
+## Gli strumenti
+Per ogni curiosità (viola) acquisita puoi subito prendere uno degli strumenti pubblici non ancora presi: Pietra (corazzati), Campana subacquea (nuotatori), Rete (volatori), Bastone (scavatori). Scegli un lato della carta e mettilo nel tableau della specie.
+- Un carnivoro con lo strumento può cacciare la forma indicata.
+- Un erbivoro con lo strumento non può essere mangiato dai carnivori di quella forma (tranne quelli con lo strumento). Quando la specie prende lo strumento, si controlla subito se i carnivori che la mangiavano vanno in pericolo.
+- La campana subacquea permette al carnivoro di vivere in un mare o su una piattaforma se ci sono nuotatori da mangiare; non permette a un erbivoro di vivere in mare.
+- Antiveleno: con qualsiasi strumento il carnivoro ignora il veleno.
+- Uno strumento va nell'archivio fossile se la specie che lo usa si estingue.
+## Le apomorfie sperimentali
+Regole facoltative e sperimentali, per aiutare un principiante o chi ha un numero scheletrico intermedio:
+- Arancio immune alla radiazione darwiniana (verde/blu): il sistema idraulico richiede un sistema nervoso ridotto.
+- Bianco e Verde crescono sempre: possono fare un cambio di taglia gratis una volta per turno; se ingrandiscono un erbivoro, anche i suoi predatori possono farlo.
+- Nero e la metamorfosi: può fare una neotenia per turno senza spendere azioni, in qualsiasi momento (anche per salvarsi da un mutageno), cedendo però un fossile.
+> Nella versione digitale le apomorfie sperimentali non ci sono.
+
+# Il punteggio finale
+## Alla fine della partita
+All'ultima era, invece dei fossili di fine era, si contano i punti:
+- 1 punto per ogni fossile dell'archivio fossile (segnalini e carte);
+- 1 punto per ogni tuo creeple vivo in mappa;
+- 1 punto per ogni carta del tableau con l'icona del fossile (genotipi, strumenti, Medea);
+- 1 punto per ogni creeple ospite sulle tue carte di mutualismo;
+- 1 punto per ogni emozione, più 3 se hai il linguaggio;
+- nella campagna, i punti fatti in Bios: Genesis.
+Vince chi ha più punti; con un pareggio si divide la posizione.
+
+# Marte e Venere
+
+## Marte e Venere
+[img regole/mega_pianeti.webp | I cratoni di Marte e Venere]
+Due varianti del gioco completo Achterbahn su pianeti che perdono i loro oceani (parti K e L del regolamento).
+
+Solitario su Marte: tu giochi un animale (Arancio, Nero o Bianco) e accanto a lui c'è il Verde, una pianta aliena semiautomatica. Vinci se a fine partita sei vivo e i mari non sono evaporati; con almeno 15 punti è una vittoria decisiva. Si perde se i mari spariscono o se la pianta si estingue.
+
+Venere, pianta contro animale: due giocatori, uno è il Verde.
+
+Venere fra animali: due o tre animali, la pianta è automatica e la guida chi ha la carta Medea.
+
+Si gioca la partita lunga: tre ere, fino a 16 turni; nell'era III la cometa di Chicxulub chiude la partita. Su Venere vince chi ha più punti, ma solo se i mari ci sono ancora e nessuno si è estinto.
+## Preparazione sui pianeti
+Marte usa i cratoni Tharsis e Arabia, Venere Aphrodite e Ishtar, separati all'equatore. Ogni esagono è un altopiano o un bacino: nei bacini c'è un disco bianco, il mare (4 su Marte, 6 su Venere). Sulle tre piattaforme al largo della costa ovest di ogni cratone c'è un disco nero; quella più a nord di Tharsis è l'Olympus Mons, che non si toglie mai (salvo una collisione) e dove non vive nessuno.
+
+Marte ha 6 dischi neri e 6 bianchi, Venere 12 e 12; niente dischi verdi. I bianchi avanzati si dividono fra nuvole e atmosfera, i neri vanno in atmosfera.
+
+Gli animali partono come Lazzaro e al primo turno resuscitano. La pianta ha 5 creeple per forma (niente volatori) e mette due archetipi accanto al mare. I creeple verdi non nati stanno sulla traccia dell'ossigeno: fanno da dischi verdi, quindi più piante in mappa vogliono dire più ossigeno e più azioni per gli animali.
+## Piante, erbivori e carnivori
+Sui pianeti ci sono tre livelli: in basso le piante (solo il Verde), al centro gli erbivori, in alto i carnivori. Il Verde può essere pianta o erbivoro, mai carnivoro; gli animali sono erbivori o carnivori.
+
+Habitat delle piante aliene: la pianta di palude (archetipo) e il tubero (scavatore) a un esagono dal mare; l'alga (nuotatore) nel mare o su una piattaforma al largo con il carbonio; il cactus (corazzato) a uno o due esagoni dal mare. Una pianta fuori dal suo habitat appassisce e muore alle sepolture.
+
+Un erbivoro può vivere solo dove c'è una pianta da mangiare: della sua forma o un archetipo; chi ha almeno due organi verdi mangia anche i cactus. La contesa fra erbivori segue le regole dei carnivori, con la pianta come preda. Il corridore dell'esagono è quello della pianta: rosso per la pianta di palude e il tubero, giallo per l'alga e il cactus.
+
+Entrare in terraferma costa 1 (2 ai nuotatori), nel mare 2 (1 a nuotatori e volatori). L'umidità è sempre verde.
+## Eventi su Marte e Venere
+Prima degli eventi si pesca sempre una carta biosfera, secondo l'atmosfera. Cambiano:
+
+- niente climax; il diluvio conta solo dal clima tiepido in su e fa evaporare un disco bianco;
+- l'ombra pluviometrica fa sublimare un disco bianco;
+- si ignorano gli eventi sui dischi verdi, ma un grilletto facile che libera dischi verdi permette a Medea di far estinguere una specie della pianta (non l'archetipo);
+- gli eventi sui cratoni terrestri valgono solo per quello con lo stesso simbolo (su Marte Gondwana è Tharsis e Laurentia è Arabia, su Venere Baltica è Aphrodite e Siberia è Ishtar);
+- su Marte i vulcani (eruzione VEI 8, trappi di basalti, anello di fuoco) fanno nascere la montagna accanto all'Olympus Mons;
+- tettonica a lumaca: i continenti si muovono solo quando arriva un evento con la biosfera stabile, e con i movimenti della carta precedente;
+- la spaccatura della Pangea divide sempre i due cratoni;
+- la radiazione toglie un organo di entrambi i colori;
+- l'epidemia ignora le piante;
+- su Marte non c'è serra galoppante, su Venere solo con tutti i 24 dischi in cielo.
+## Medea, danza della pioggia e venti
+[img regole/mega_medea.webp | Medea]
+Su Marte la carta Medea è sempre tua; su Venere pianta contro animale la tiene la pianta, ma la semina delle nuvole la decide l'animale; fra animali parte da chi ha lo scheletro più basso e si può prendere con l'azione Medea, e chi la tiene guida anche la pianta.
+
+Danza della pioggia: se la popolazione di Medea supera il suo limite di organi (cuore scuro o verde, senza contare gli organi bianchi), alla fine degli eventi può far piovere un disco bianco dalle nuvole su un bacino, che torna mare; può anche spostare una montagna al largo (erosione). In quel turno la pianta ha un'azione in meno.
+
+Venti: su Marte soffiano verso est in tutte le latitudini, su Venere verso ovest; con il vento forte in entrambe le direzioni.
+
+Pianta semiautomatica: prende per prima la carta della pianta carnivora più economica, promuove per prime le carte con veleno o mutualismo, cresce soltanto e non resuscita; dove c'è già una pianta deve fare l'erbivoro, se può. Nel solitario su Marte, se metti il Verde su «Umano», la giochi tu senza questi vincoli.
+
+# La campagna della trilogia
+
+## La campagna della trilogia Bios
+Bios: Megafauna è il secondo gioco della trilogia: si può continuare la partita di Bios: Genesis (che si gioca a parte, su un tavolo vero o in un'altra app) e poi proseguire in Bios: Origins.
+
+Nella preparazione della partita tocca «Campagna da Genesis»: sotto ogni posto compare il pulsante «Genesis», dove scrivi come hai finito Genesis: il macroorganismo, i suoi organi, i bionti, gli endosimbionti e i punti.
+
+Conviene giocare la partita lunga (pulsante «Partita lunga»): tre ere, fino a 16 turni, con la cometa di Chicxulub nell'era III, che chiude la partita (A6a).
+
+A fine partita «Scarica il risultato» salva, insieme al LOG, il riassunto per continuare: punti e specie sopravvissute di ogni phylum, con organi, mutazioni, emozioni e strumenti.
+## Da Genesis a Megafauna (C2)
+Il macroorganismo decide il phylum:
+
+- muschi e funghi: Verde terrestre; Dickinsonia e alghe: Verde marino;
+- lumache e lombrichi: Arancio terrestre; brachiopodi e platelminti: Arancio marino;
+- euripteridi e insetti: Nero terrestre; trilobiti e chetognati: Nero marino;
+- anfibi: Bianco terrestre; stelle marine: Bianco marino;
+- onicofori: Arancio o Nero, a scelta (Opabinia è marino).
+
+Terrestre: l'archetipo parte con tanti organi basali quanti erano gli organi del macroorganismo, degli stessi colori, e con una mutazione non promossa (con un organo extra) per ogni bionte, del suo colore. Ogni due organi dello stesso colore se ne può fare uno bianco, una volta per colore.
+
+Marino: un solo organo iniziale, e al posto della cupola un nuotatore in un mare del suo cratone; al primo cambio di taglia la carta si gira sul lato di terra e diventa un archetipo (kiwi).
+
+La carta del macroorganismo va nell'archivio fossile (1 punto) e i punti di Genesis si sommano alla fine (colonna «Genesis»). Chi non ha un macroorganismo al primo turno prende solo carte a costo zero.
+## Endosimbionti e campagna in solitario
+Endosimbionti (C2k): se il tuo macroorganismo ospitava bionti endosimbionti di un altro giocatore di questa partita, uno dei tuoi creeple iniziali va sul genotipo del suo archetipo come ospite: per lui vale 1 di popolazione e 1 punto, come il mutualismo.
+
+Campagna in solitario (C3), con il solitario su Marte:
+
+- Genesis vinta da marino: l'animale parte come archetipo di terra, come nel solitario normale;
+- vinta da terrestre: l'archetipo risorge con una mutazione per ogni bionte, ma senza organi basali;
+- vinta da pianta: giochi anche la pianta, senza le regole della pianta semiautomatica;
+- persa: si parte normalmente, ma l'Ordoviciano non è noioso e al primo turno si gira un evento.
+
+Scelte di questa versione: se due posti scelgono macroorganismi dello stesso colore, il secondo prende il colore e l'altro passa al colore libero (conservando il suo risultato di Genesis); l'organo dell'archetipo marino è quello del colore con più organi.
+
+# La versione digitale
+
+## Scelte per il gioco Dente e Artiglio
+Dove il regolamento lascia una decisione al giocatore, il gioco digitale fa così:
+
+- la personalità si ricompone da sola, scegliendo la fila che dà più emozioni senza togliere carte già dentro;
+- lo scambio trofico si fa sempre quando è possibile, perché salva il creeple;
+- nelle contese fra due specie dello stesso colore resta la specie con più organi (a parità, chi c'era già);
+- i cubetti, i creeple e i dischi non hanno limiti di quantità (la «deriva genetica» del regolamento non serve);
+- veleno, mostri, Medea e taglia non si usano, come prevede il gioco Dente e Artiglio (ci sono nel gioco completo «Achterbahn»);
+- il solitario su Marte e le varianti di Venere hanno il loro capitolo in questo regolamento; Bios: Mesofauna, che è un gioco a sé, non è incluso.
+
+Bios: Megafauna è di Phil Eklund, Jon Manker e Andrew Doull (Sierra Madre Games, Ion Game Design). Versione digitale amatoriale, non ufficiale, con le carte tradotte in italiano sulla grafica originale. Font: Montserrat e Barlow (licenza OFL).
+## Scelte per il gioco Achterbahn
+Dove il regolamento lascia margine, il gioco digitale fa così:
+
+- la deriva o il cratere dell'icona in alto si risolve dopo le icone dell'evento extraterrestre e prima di quelle della carta biosfera;
+- Medea sceglie una volta per evento dove vanno (o da dove vengono) i dischi bianchi;
+- l'ombra pluviometrica considera i tre esagoni sottovento a una montagna, nelle latitudini con il vento;
+- dopo una spaccatura della Pangea i cratoni si separano di uno spazio d'oceano, mantenendo l'ordine;
+- le collisioni e le derive non fanno mai sovrapporre due cratoni: chi si muove si ferma accanto;
+- il globo ha una circonferenza di 24 esagoni; la mappa lo taglia nel tratto d'oceano più largo;
+- l'azione Medea si può scegliere solo come prima azione del turno.
+## Scelte per Marte e Venere
+- Bacini e altopiani dei quattro cratoni sono letti dalla grafica originale: Tharsis e Arabia hanno due bacini ciascuno, Aphrodite e Ishtar tre;
+- i due archetipi iniziali della pianta si mettono a caso accanto al mare;
+- nel solitario la pianta semiautomatica la gioca l'IA con i vincoli del regolamento (puoi giocarla tu mettendo il Verde su Umano);
+- il corridore delle piante aliene è rosso per la pianta di palude e il tubero, giallo per l'alga e il cactus;
+- nella contesa fra due piante resta quella con più organi verdi, poi la più grande; a parità quella che c'era già;
+- il globo dei pianeti è largo 16 esagoni;
+- su Venere fra animali la pianta non è in classifica e non riceve fossili;
+- nei premi fossili di Venere ogni creeple animale vale 2.

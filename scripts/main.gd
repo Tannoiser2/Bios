@@ -204,7 +204,7 @@ func _bottoni_menu(c: Control, W: float, H: float) -> void:
 		B.append(["Nuova partita", "Su questo schermo: contro l'IA o passandovi il dispositivo", func(): modo = "locale"; _prepara()])
 		B.append(["Tutorial guidato", "Dente e Artiglio con una guida che consiglia ogni mossa", func(): _tutorial("dente")])
 		B.append(["Tutorial Achterbahn", "Il gioco completo con il clima, guidato mossa per mossa", func(): _tutorial("achterbahn")])
-		B.append(["Regolamento illustrato", "Le regole di Dente e Artiglio e del gioco completo Achterbahn", func(): _regole()])
+		B.append(["Regolamento illustrato", "Le regole complete: Dente e Artiglio, Achterbahn, Marte e Venere, campagna", func(): _regole()])
 		B.append(["Riprendi con un codice", "Partita salvata online: il tuo codice è %s" % codice_partita, func(): _chiedi_codice()])
 		B.append(["Indietro", "Torna alla scelta del gioco della trilogia", func(): _sotto_menu = ""; _menu()])
 	var bh := minf((H * 0.82) / B.size() - 12, 104)
@@ -1085,10 +1085,13 @@ func _avvia_replay() -> void:
 
 # ---------------------------------------------------------------- regolamento e tutorial
 func _regole() -> void:
-	var r := Regole.new()
-	r.chiudi.connect(func(): r.queue_free())
+	var r := Control.new()
+	r.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	r.mouse_filter = MOUSE_FILTER_STOP
 	r.z_index = 300
 	add_child(r)
+	var lib := Libro.apri(r, "res://assets/regole/megafauna.txt", "Bios: Megafauna", "copertina.webp")
+	lib.chiudi.connect(func(): r.queue_free())
 
 func _tutorial(gioco := "dente") -> void:
 	modo = "tutorial"

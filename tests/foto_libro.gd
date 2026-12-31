@@ -12,7 +12,9 @@ func _giro() -> void:
 	root.add_child(main)
 	await create_timer(0.8).timeout
 	var gioco: String = OS.get_environment("GIOCO")
-	if gioco == "gen":
+	if gioco == "mega":
+		main._regole()
+	elif gioco == "gen":
 		main._genesis(false, "", "regole")
 	else:
 		main._origins(false, {}, "", "regole")
